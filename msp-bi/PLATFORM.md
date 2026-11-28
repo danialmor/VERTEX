@@ -107,3 +107,6 @@ AboutForm.cs and Connect.cs add About VERTEX ribbon dialog, installed build, bra
 - Plugin tab `#vxplVault`: Save online / Restore / Remove; auto-restore after sign-in on any device; masked display (last 3 chars). Admin profile view (admin/people.js) shows it masked.
 - Tested: save → refresh → restore; second device same user → restore; other subscription → nothing visible.
 - `shared/vault.js` (encrypted variant) stays in the repo, unused by the plugin tab.
+
+## 4.31.1 — MSP portfolio preview
+Encrypted subscription archive via existing VX_CLOUD, explicit passphrase, manual new/update selection, saved snapshot selection for analysis tabs. No raw MPP, no automatic identity or version history. Cloud KV is not authenticated tenant isolation; test data only. Browser and live persistence tests pending.
