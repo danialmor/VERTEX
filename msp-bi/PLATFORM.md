@@ -121,3 +121,9 @@ Read-only selected project, summary branch filter, search, status filters, 100-r
 - The old passphrase archive (`projectUI`, doc `msp-plugin-portfolio`) is no longer called.
 - Add-in note: the snapshot has no project GUID/FullName yet; adding `Project.GetServerProjectGuid`/`FullName` would make recognition independent of renaming.
 - Tested (mock cloud): ✗ → upload → ✓; changed → ! → upload → ✓ (2 versions); second schedule separate; reload → status kept; open version → Activities tab shows it.
+
+## Dashboard data source (VX-025)
+- Settings panel (#disp, rail gear) → "منبع داده‌ی داشبورد": `upload` | `plugin`; saved per subscription as `dashSource` in `msp-plugin-index` (cache `localStorage vxDashSrc`). `window.VXSRC.get()/set()`.
+- Code lives inside the main closure (before `window.VX_DATA`). Plugin mode: latest version of every repo schedule → `toT()` (snapshot task → dashboard task: dates→ms, TotalSlack minutes→days/480, cost/EVM fields) → `mkProj()`; code = `pr.link` or `PL<n>`. Uploaded `FILES` are kept in memory (`UP`) and restored on switch back; `saveFiles`/`storePush` are paused while plugin data is shown; `storePull` re-applies plugin mode after it loads.
+- Badge `#vxSrcBadge` in the top bar. Tested: plugin → Project Control timeline shows PL1/PL2; reload keeps plugin; switch back restores 1001/1002/1006.
+- Open: linking a plugin schedule to an existing dashboard project code (`pr.link`) for names/PM from dim/pinfo; per-tab source choice later.
