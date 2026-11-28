@@ -464,8 +464,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, hub.session(u))
         if seg == ['me', 'profile'] and m == 'PATCH':
             b = self.body(); pr = json.loads(u.get('profile') or '{}')
-            for k in ('phone', 'email', 'title', 'bio', 'avatar', 'photo', 'photo_t', 'birth', 'city', 'address', 'emergency', 'dept', 'start'):  # VX-015
-                if k in b: pr[k] = str(b[k])[:400 if k in ('bio', 'address') else 120]
+            for k in ('phone', 'email', 'title', 'bio', 'avatar', 'photo', 'photo_t', 'msp_token', 'msp_token_t', 'msp_dev', 'birth', 'city', 'address', 'emergency', 'dept', 'start'):  # VX-015
+                if k in b: pr[k] = str(b[k])[:4096 if k == 'msp_token' else 400 if k in ('bio', 'address') else 120]
             if isinstance(b.get('docs'), list): pr['docs'] = [{'name': str(d.get('name', ''))[:120], 'label': str(d.get('label', ''))[:80], 'size': int(d.get('size') or 0), 'ts': float(d.get('ts') or now())} for d in b['docs'][:40] if isinstance(d, dict)]
             hub.q('UPDATE users SET profile=?' + (',name=?' if b.get('name') else '') + ' WHERE id=?', (json.dumps(pr, ensure_ascii=False),) + ((str(b['name'])[:80],) if b.get('name') else ()) + (u['id'],))
             return self.send(200, hub.session(dict(hub.one('SELECT * FROM users WHERE id=?', (u['id'],)))))

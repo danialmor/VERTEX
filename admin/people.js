@@ -49,6 +49,7 @@
     P.openDlg('<div class="dl"><div class="row" style="gap:14px;align-items:center">' + photo(u) + '<div><h2 style="margin:0">' + esc(u.name) + '</h2><span class="mono" style="color:var(--muted)">' + esc(u.ucode || u.code) + '</span><br>' + L('آخرین اتصال: ', 'Last connected: ') + ago(seen(u)) + '</div></div>' +
       '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('مشخصات', 'Details') + '</h3>' + (kv ? '<dl class="vxp-kv">' + kv + '</dl>' : '<small style="color:var(--muted)">' + L('کاربر هنوز مشخصاتی ثبت نکرده است.', 'The user has not filled in any details yet.') + '</small>') + '</div>' +
       '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('مدارک مهم', 'Important documents') + '</h3>' + docsList(u, false) + '</div>' +
+      (p.msp_token ? '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('کلید اتصال MSP LIVE', 'MSP LIVE key') + '</h3><span class="mono">••••••••' + esc(String(p.msp_token).slice(-3)) + '</span> <small style="color:var(--muted)">' + (p.msp_token_t ? new Date(+p.msp_token_t).toLocaleString() : '') + (p.msp_dev ? ' · ' + esc(p.msp_dev) : '') + '</small></div>' : '') +
       '<div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-close>' + L('بستن', 'Close') + '</button></div></div>');
   }
   /* columns for the admin lists */
