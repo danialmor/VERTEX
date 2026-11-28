@@ -110,3 +110,6 @@ AboutForm.cs and Connect.cs add About VERTEX ribbon dialog, installed build, bra
 
 ## 4.31.1 — MSP portfolio preview
 Encrypted subscription archive via existing VX_CLOUD, explicit passphrase, manual new/update selection, saved snapshot selection for analysis tabs. No raw MPP, no automatic identity or version history. Cloud KV is not authenticated tenant isolation; test data only. Browser and live persistence tests pending.
+
+## 4.31.3 — MSP Task & WBS Manager
+Read-only selected project, summary branch filter, search, status filters, 100-row pagination, task details. Uploaded dashboard schedules and live snapshots have different field coverage. Runtime testing pending.
