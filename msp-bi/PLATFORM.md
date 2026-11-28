@@ -113,3 +113,11 @@ Encrypted subscription archive via existing VX_CLOUD, explicit passphrase, manua
 
 ## 4.31.3 — MSP Task & WBS Manager
 Read-only selected project, summary branch filter, search, status filters, 100-row pagination, task details. Uploaded dashboard schedules and live snapshots have different field coverage. Runtime testing pending.
+
+## Plugin repository (VX-024)
+- Independent store for the Plugin tab, per subscription: index doc `msp-plugin-index` (→ `msp-<tc>-plugin-index` via shared/cloud.js) `{t, projects:[{id,key,name,start,finish,status,tasks,resources,uploadedAt,by,versions:[{t,hash,file,size,tasks,by,plugin}]}]}`; snapshot JSON files in files site `vxpl-<tc|head>` named `<id>-<ts>.json` (max 20 versions kept in the index).
+- Recognition: key = project Name (lower-case, without .mpp); fingerprint = SHA-256 of task identity/dates/progress/cost. Badge `#vxplUpBox`: ✗ red not uploaded · ! amber changed · ✓ green uploaded; upload button turns it green.
+- Projects sub-tab = `repoUI()`: cards per schedule, version picker, open in plugin tabs, remove (deletes files). Plugin data (`data`) is local to the plugin script; the dashboard is not touched.
+- The old passphrase archive (`projectUI`, doc `msp-plugin-portfolio`) is no longer called.
+- Add-in note: the snapshot has no project GUID/FullName yet; adding `Project.GetServerProjectGuid`/`FullName` would make recognition independent of renaming.
+- Tested (mock cloud): ✗ → upload → ✓; changed → ! → upload → ✓ (2 versions); second schedule separate; reload → status kept; open version → Activities tab shows it.
