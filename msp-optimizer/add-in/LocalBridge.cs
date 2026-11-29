@@ -10,6 +10,11 @@ internal sealed class LocalBridge : IDisposable {
  readonly HttpListener listener=new HttpListener();
  readonly string token;
  volatile byte[] snapshot;
+ readonly object gate=new object();
+ readonly System.Collections.Generic.Dictionary<string,byte[]> projects=new System.Collections.Generic.Dictionary<string,byte[]>();
+ readonly System.Collections.Generic.Dictionary<string,object> metadata=new System.Collections.Generic.Dictionary<string,object>();
+ public string ActiveId { get; private set; }
+ public string ListProjects() { lock(gate) return new JavaScriptSerializer().Serialize(metadata); }
  public string Token { get { return token; } }
  public LocalBridge(ProjectSnapshot data) {
  token=DeviceToken.LoadOrCreate();
@@ -17,7 +22,17 @@ internal sealed class LocalBridge : IDisposable {
  listener.Prefixes.Add("http://127.0.0.1:18765/");
  try { listener.Start(); ThreadPool.QueueUserWorkItem(_=>Run()); } catch { listener.Close(); throw; }
  }
- public void Refresh(ProjectSnapshot data) { snapshot=Encoding.UTF8.GetBytes(new JavaScriptSerializer { MaxJsonLength=64000000 }.Serialize(data)); }
+ public void Refresh(ProjectSnapshot data) {
+ if(string.IsNullOrEmpty(data.ProjectId)) throw new InvalidOperationException("Project identity required.");
+ var bytes=Encoding.UTF8.GetBytes(new JavaScriptSerializer { MaxJsonLength=64000000 }.Serialize(data));
+ lock(gate) {
+ long total=bytes.Length; foreach(var p in projects) if(p.Key!=data.ProjectId) total+=p.Value.Length;
+ if(total>256L*1024*1024) throw new InvalidOperationException("Shared snapshot memory limit reached.");
+ projects[data.ProjectId]=bytes;
+ metadata[data.ProjectId]=new { data.ProjectId,data.Name,data.CapturedUtc,TaskCount=data.Tasks.Count };
+ ActiveId=data.ProjectId; snapshot=bytes;
+ }
+ }
  bool Authorized(string value) {
  if(value==null || value.Length!=token.Length) return false;
  int diff=0; for(int i=0;i<token.Length;i++) diff|=value[i]^token[i]; return diff==0;
@@ -34,7 +49,7 @@ internal sealed class LocalBridge : IDisposable {
  if(q.UserHostName!="127.0.0.1:18765" || q.Headers["Origin"]!=Origin) { r.StatusCode=403; return; }
  r.Headers["Access-Control-Allow-Origin"]=Origin;
  r.Headers["Vary"]="Origin";
- if(q.Url.AbsolutePath!="/v1/snapshot") { r.StatusCode=404; return; }
+ if(q.Url.AbsolutePath!="/v1/snapshot" && q.Url.AbsolutePath!="/v1/projects") { r.StatusCode=404; return; }
  if(q.HttpMethod=="OPTIONS") {
  if(q.Headers["Access-Control-Request-Method"]!="GET") { r.StatusCode=405; return; }
  r.Headers["Access-Control-Allow-Methods"]="GET, OPTIONS";
@@ -44,7 +59,13 @@ internal sealed class LocalBridge : IDisposable {
  }
  if(q.HttpMethod!="GET") { r.StatusCode=405; return; }
  if(!Authorized(q.Headers["Authorization"]!=null && q.Headers["Authorization"].StartsWith("Bearer ",StringComparison.Ordinal)?q.Headers["Authorization"].Substring(7):null)) { r.StatusCode=401; return; }
- r.ContentType="application/json; charset=utf-8"; var bytes=snapshot; r.ContentLength64=bytes.Length; r.OutputStream.Write(bytes,0,bytes.Length);
+ r.ContentType="application/json; charset=utf-8"; byte[] bytes;
+ lock(gate) {
+ if(q.Url.AbsolutePath=="/v1/projects") bytes=Encoding.UTF8.GetBytes(ListProjects());
+ else if(q.QueryString["projectId"]!=null) { if(!projects.TryGetValue(q.QueryString["projectId"],out bytes)) { r.StatusCode=404; return; } }
+ else bytes=snapshot;
+ }
+ r.ContentLength64=bytes.Length; r.OutputStream.Write(bytes,0,bytes.Length);
  }
  public void Dispose() { listener.Close(); }
 }
