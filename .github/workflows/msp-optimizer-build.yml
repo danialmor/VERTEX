@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/msp-optimizer
+      - feature/msp-multiproject-1.8
     paths:
       - '.github/workflows/msp-optimizer-build.yml'
       - 'msp-optimizer/**'
