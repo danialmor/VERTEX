@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/feature/msp-optimizer'
+    if: github.ref == 'refs/heads/feature/msp-optimizer' || github.ref == 'refs/heads/feature/msp-multiproject-1.8'
     runs-on: windows-2022
     timeout-minutes: 50
     steps:
