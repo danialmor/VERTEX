@@ -10,7 +10,7 @@ public sealed class TaskSnapshot {
  public Dictionary<string,object> Extra=new Dictionary<string,object>();
 }
 public sealed class ProjectSnapshot {
- public string Name;
+ public string Name, ProjectId, CapturedUtc;
  public Dictionary<string,object> Extra=new Dictionary<string,object>();
  public List<Dictionary<string,object>> Resources=new List<Dictionary<string,object>>();
  public List<Dictionary<string,object>> Assignments=new List<Dictionary<string,object>>();
