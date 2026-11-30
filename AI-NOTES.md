@@ -42,3 +42,6 @@
 ## VX-027/028
 - Header stat chips (.ms in efStats/dlStats/fiStats/pvStats/scStats/inStats) → 38px circles; tip #vxTip (data-vx-t/data-vxt, separate from the dashboard [data-tip]).
 - msp-bi VERSION now comes from shared/releases.json project-control; About also shows ecosystem version; releases changelog entries are prepended (dedupe by version+title — the old dashboard history reused 3.6x–3.7x numbers). Never bump VERSION/CHANGELOG in msp-bi by hand again; bump releases.json.
+
+## Dashboard sub-tabs (1405/09/09)
+- Visible sub-tab bar = DPAGES list (not the hidden [data-e] buttons). Removed e:perf and e:eff; their data lives in the SPI table (added stage, sub, efficiency columns). Saved views e:perf/e:eff fall back to e:spi.
