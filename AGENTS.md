@@ -1,5 +1,7 @@
 # AGENTS.md — start here
 
+> **⚠️ READ `DESIGN.md` FIRST.** It is the design law for the whole VERTEX ecosystem (every platform, the dashboard and the control panel). Read it fully before any change and follow it.
+
 This file is the entry point for any AI assistant or developer opening this repository.
 Read it fully, then read the documents it links. **Do not start from scratch**: most of the system exists and is tested.
 
@@ -13,6 +15,7 @@ One domain hosts several sites ("modules") that share **one login, one database,
 - Preference: free / low-cost solutions; one small VPS.
 
 ## Read next (in this order)
+0. **`DESIGN.md`** — mandatory design rules (read before anything else).
 1. `docs/STATUS.md` — what is done, what is half-done, known limitations, **what to do next**.
 2. `docs/ARCHITECTURE.md` — components, data model, API reference, integration layer, security.
 3. `docs/DECISIONS.md` — why things are the way they are (do not undo these without the owner's approval).

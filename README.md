@@ -1,5 +1,8 @@
 # VERTEX · Danimor Platform
 
+> **⚠️ READ `DESIGN.md` FIRST.** It is the design law for the whole VERTEX ecosystem (every platform, the dashboard and the control panel). Read it fully before any change and follow it.
+
+
 ورتکس مجموعه‌ای از ابزارهای کنترل پروژه، تقویم کاری، مدیریت فایل و ارتباطات تیمی است.
 
 | بخش | توضیح |

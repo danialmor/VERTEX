@@ -45,3 +45,6 @@
 
 ## Dashboard sub-tabs (1405/09/09)
 - Visible sub-tab bar = DPAGES list (not the hidden [data-e] buttons). Removed e:perf and e:eff; their data lives in the SPI table (added stage, sub, efficiency columns). Saved views e:perf/e:eff fall back to e:spi.
+
+## DESIGN.md (1405/09/10)
+- Root `DESIGN.md` is the mandatory design law (owner request). Read it before any UI change; update it when a design rule changes.
