@@ -73,3 +73,7 @@ Added msp-bi/vertex-local-projects.js and linked it in index.html on feature bra
 
 ## 2026-11-30 — Native Plugin Center
 Replaced floating panel with native themed project tab and registration dialog. See docs/PLUGIN_CENTER_DESIGN.md for frontend/backend contract, limitations, test evidence and rollback. JS syntax passed; browser runtime pending. No main deployment.
+
+
+## 2026-12-01 — Plugin-only visual refinement
+Scoped responsive project cards, four-column KPI layout, architectural vector placeholders and registration dialog styling to #v-plugin / #vp-dialog. No shared CSS, other tab markup or backend changes. JS syntax validated; browser visual comparison pending. Rollback: revert this commit. Central registry and real building photos remain pending.
