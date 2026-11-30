@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 50
     steps:
       - name: Checkout audited source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Install Inno Setup 6.4.0 (pre-commercial-license series)
@@ -40,7 +40,7 @@ jobs:
           }
       - name: Publish unsigned TEST artifact only (not a release)
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VERTEX-MSP-Windows-x64-TEST-UNSIGNED
           path: msp-optimizer/installer/output/VERTEX-MSP-Setup.exe
@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
       - name: Upload build diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VERTEX-MSP-Build-Log
           path: ${{ runner.temp }}/vertex-msp-build.log

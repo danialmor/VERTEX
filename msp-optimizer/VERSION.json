@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "installerSourceVersion": "1.7.2",
-  "nextTarget": "1.8.0",
+  "nextTarget": "1.8.0-beta.1",
   "releaseStatus": "development",
   "compiledDll": "1.7.2 hosted Windows x64 CI success; no install test",
   "ribbon": "user-confirmed Inspect and local connection",
   "productionInstaller": false,
   "cloudIntegration": "planned",
-  "updated": "2026-11-28",
+  "updated": "2026-11-30",
   "sourceMilestone": "1.7.2",
-  "updateStatus": "1.7.2 updater candidate compiled; runtime, rollback and security acceptance pending",
+  "updateStatus": "Bootstrap update acceptance pending; stable-only updater requires signed current recovery package",
   "updatePreferences": {
     "autoCheck": true,
     "autoDownload": true,

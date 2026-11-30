@@ -1,6 +1,9 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\build-local.ps1"
-if errorlevel 1 echo Build failed. Review the console output.
-pause
+set "RUNNER_TEMP=%TEMP%\VERTEX-MSP-%RANDOM%-%RANDOM%"
+mkdir "%RUNNER_TEMP%" || exit /b 1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0installer\build-hosted.ps1"
+if errorlevel 1 exit /b 1
+if not exist "%~dp0installer\output\VERTEX-MSP-Setup.exe" exit /b 1
+echo Unsigned TEST installer: "%~dp0installer\output\VERTEX-MSP-Setup.exe"
+exit /b 0
