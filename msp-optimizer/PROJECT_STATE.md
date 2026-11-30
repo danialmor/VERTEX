@@ -60,3 +60,7 @@ Purpose: preserve automatic and local Windows build routes before bootstrap acce
 
 ## 2026-11-30 — Separate connection and project sharing (1.7.2 source candidate)
 Connect.cs and LocalBridge.cs: separate token, path-based registration, sync and connection status; empty authenticated bridge returns 404 for missing snapshot. Existing callbacks retained. No durable UUID or cloud receipt claimed. Tests: source review only; Windows CI and runtime pending. User Build #12 reported Ribbon, About, Register/Sync, Update button and site connection working; multi-project untested. Rollback: revert commit. Next: dashboard project list and runtime verification.
+
+
+## 2026-11-30 — Dashboard local connection panel
+Added msp-bi/vertex-local-projects.js and linked it in index.html on feature branch only. Token kept in page memory; authenticated project list polls every five seconds and shows names, timestamps and task counts; read-only task outline preview. No cloud upload, no remote actions, no main deployment. Source review only; browser/MSP tests pending. Rollback: revert this commit. Next: verify local bridge in browser and integrate with existing project navigation.
