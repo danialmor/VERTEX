@@ -131,3 +131,6 @@ Read-only selected project, summary branch filter, search, status filters, 100-r
 
 ## 2026-12-01 — Plugin project workspace
 Production implementation preserves existing plugin analysis tabs and subscription cloud repository. Project identity dialog before explicit upload; editable display/code/short/manager/color on existing records; duplicate code validation within loaded subscription index. Scoped CSS and KPI cards. Existing name-based matching remains; central dashboard ingestion not yet enabled. Browser tests pending. Rollback: revert release commit.
+
+
+2026-12-01: Plugin-only workspace refinement: searchable grid/list, project creation, source identity dialog, architectural illustrative covers. Existing cloud repository and analysis callbacks retained. Not pixel exact; browser tests pending. Revert commit to roll back.
