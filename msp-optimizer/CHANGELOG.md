@@ -69,3 +69,7 @@ Connect.cs and LocalBridge.cs: separate token, path-based registration, sync and
 
 ## 2026-11-30 — Dashboard local connection panel
 Added msp-bi/vertex-local-projects.js and linked it in index.html on feature branch only. Token kept in page memory; authenticated project list polls every five seconds and shows names, timestamps and task counts; read-only task outline preview. No cloud upload, no remote actions, no main deployment. Source review only; browser/MSP tests pending. Rollback: revert this commit. Next: verify local bridge in browser and integrate with existing project navigation.
+
+
+## 2026-11-30 — Native Plugin Center
+Replaced floating panel with native themed project tab and registration dialog. See docs/PLUGIN_CENTER_DESIGN.md for frontend/backend contract, limitations, test evidence and rollback. JS syntax passed; browser runtime pending. No main deployment.
