@@ -4618,9 +4618,9 @@ document.getElementById('vxplForget').onclick=function(){if(!confirm('کلید �
 var tries=0;(function go(){load(true).then(function(){if(/خطا در خواندن/.test(st.textContent)&&++tries<6)setTimeout(go,1500)})})();})();</script>
 
 <style>/* VX-027: header stat chips → 38px circles (same as sort / enlarge / PDF); the label and an explanation open in a floating tip */
-.ms.vxc{box-sizing:border-box;width:38px!important;height:38px!important;min-width:38px;max-width:38px;margin:0 2px;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;font-size:0!important;gap:0!important;cursor:help;border:1.5px solid #d0d5dd;background:rgba(255,255,255,.75);vertical-align:middle;position:relative;flex:none}
-.ms.vxc b{font-size:12px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;max-width:34px;overflow:hidden;text-overflow:clip;white-space:nowrap}
-.ms.vxc.long b{font-size:10px}.ms.vxc.xl b{font-size:8.5px}
+[id$=Stats] .ms.vxc,.ms.vxc{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;box-sizing:border-box;width:var(--vxcs,38px)!important;height:var(--vxcs,38px)!important;min-width:var(--vxcs,38px)!important;max-width:var(--vxcs,38px)!important;min-height:0!important;margin:0 2px;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;font-size:0!important;gap:0!important;cursor:help;border:1.5px solid #d0d5dd;background:rgba(255,255,255,.75);vertical-align:middle;position:relative;flex:none}
+.ms.vxc b{display:block;margin:0!important;padding:0!important;text-align:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;max-width:34px;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.ms.vxc.long b{font-size:9.5px}.ms.vxc.xl b{font-size:8px}
 .ms.vxc.bad{border-color:#d6473b;color:#d6473b}.ms.vxc.bad b{color:#d6473b}
 .ms.vxc:focus-visible{outline:3px solid #7fb6ff;outline-offset:2px}
 html[data-theme=dark] .ms.vxc{background:rgba(255,255,255,.04);border-color:rgba(127,182,255,.35);color:#cfe0ff}
@@ -4630,15 +4630,16 @@ html[data-theme=dark] .ms.vxc{background:rgba(255,255,255,.04);border-color:rgba
 <script>(function(){'use strict';
 var DESC={'میانگین SPI':'میانگین شاخص عملکرد زمانی پروژه‌ها (پیشرفت کسب‌شده ÷ برنامه). ۱ یعنی طبق برنامه، کمتر از ۱ یعنی عقب.','پروژه‌ی ضعیف':'تعداد پروژه‌هایی که راندمانشان در سطح «ضعیف» یا «خیلی ضعیف» است.','روز تأخیر':'جمع روزهای تأخیر پایان پیش‌بینی نسبت به برنامه در همه‌ی پروژه‌های انتخاب‌شده.','روز تأخیر باز':'جمع روزهای تأخیرهای ثبت‌شده‌ای که هنوز بسته نشده‌اند.','تأخیر باز':'تعداد تأخیرهای ثبت‌شده‌ی باز.','پرخطر':'تأخیرهای باز بیش از ۱۰ روز.','پروژه':'تعداد پروژه‌ها.','نسخه':'تعداد نسخه‌های ذخیره‌شده.','به‌روز':'پروژه‌هایی که برنامه‌ی هفتگی‌شان به‌روز است.','مجموع امتیاز':'جمع امتیاز فعالیت کاربران در بازه.','فعال‌ترین':'کاربر با بیشترین امتیاز.','بازه':'بازه‌ی زمانی محاسبه.'};
 var IDS=['efStats','dlStats','fiStats','pvStats','scStats','inStats'];
-function conv(sp){if(sp.classList.contains('vxc'))return;var b=sp.querySelector('b');if(!b)return;var val=b.textContent.trim(),lab=sp.textContent.replace(val,'').trim();sp.classList.add('vxc');var n=val.replace(/[^\d۰-۹.,٫٬%-]/g,'').length;if(val.length>4)sp.classList.add('long');if(val.length>6)sp.classList.add('xl');sp.tabIndex=0;sp.setAttribute('role','img');sp.setAttribute('aria-label',lab+': '+val);sp.dataset.vxtT=lab+' · '+val;sp.dataset.vxt=DESC[lab]||'';sp.removeAttribute('title')}
-function scan(){IDS.forEach(function(id){var c=document.getElementById(id);if(c)c.querySelectorAll('.ms').forEach(conv)})}
+function conv(sp){if(sp.classList.contains('vxc'))return;var b=sp.querySelector('b');if(!b)return;var val=b.textContent.trim(),lab=sp.textContent.replace(val,'').trim();sp.classList.add('vxc');sp.textContent='';sp.appendChild(b);var n=val.replace(/[^\d۰-۹.,٫٬%-]/g,'').length;if(val.length>4)sp.classList.add('long');if(val.length>6)sp.classList.add('xl');sp.tabIndex=0;sp.setAttribute('role','img');sp.setAttribute('aria-label',lab+': '+val);sp.dataset.vxtT=lab+' · '+val;sp.dataset.vxt=DESC[lab]||'';sp.removeAttribute('title')}
+function size(){var b=[].slice.call(document.querySelectorAll('[data-vt]')).filter(function(x){return x.offsetWidth>16})[0];if(b)document.documentElement.style.setProperty('--vxcs',b.getBoundingClientRect().height+'px')}
+function scan(){size();IDS.forEach(function(id){var c=document.getElementById(id);if(c)c.querySelectorAll('.ms').forEach(conv)})}
 var tip=document.createElement('div');tip.id='vxTip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);var cur=null;
 function show(el){cur=el;tip.innerHTML='';var h=document.createElement('b');h.textContent=el.dataset.vxtT;tip.appendChild(h);if(el.dataset.vxt){var p=document.createElement('span');p.textContent=el.dataset.vxt;tip.appendChild(p)}var r=el.getBoundingClientRect();tip.classList.add('on');var w=tip.offsetWidth,hh=tip.offsetHeight;var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+hh>innerHeight-8)y=r.top-hh-8;tip.style.left=x+'px';tip.style.top=y+'px'}
 function hide(){cur=null;tip.classList.remove('on')}
 document.addEventListener('pointerover',function(e){var el=e.target.closest&&e.target.closest('.ms.vxc');if(el&&el!==cur)show(el);else if(!el&&cur)hide()});
 document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('.ms.vxc');el?show(el):hide()});
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.ms.vxc');if(el){cur===el?hide():show(el)}else hide()});
-addEventListener('scroll',hide,true);
+addEventListener('scroll',hide,true);addEventListener('resize',size);
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
