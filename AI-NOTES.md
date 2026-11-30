@@ -35,3 +35,6 @@
 
 ## VX-023 token vault
 - shared/vault.js; see msp-bi/PLATFORM.md for crypto, doc names, tests and limits.
+
+## VX-026 search autofill
+- auth.js guards every search-like input (type=search, placeholder/aria/id with جست/search/find, data-dlq, .tfq): autocomplete=off, readonly until pointerdown/focus/keydown, and clears a value not typed by the user during the first 13 s. vxplKey is now type=text with text-security so browsers do not pair it with a username.

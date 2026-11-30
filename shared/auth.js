@@ -105,6 +105,17 @@
       bar.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483001;border:0;border-radius:22px;padding:10px 18px;background:#1b6f52;color:#fff;font:600 14px Vazirmatn,Inter,system-ui,sans-serif;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);cursor:pointer';
       bar.onclick = function () { location.reload() }; document.body.appendChild(bar) }).catch(function () { }) };
     chk(); setInterval(chk, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) chk() }) })() } catch (e) { }
+  // VX-026: browsers put the saved username into search boxes (any text box near a password field). Search boxes stay read-only
+  // until the user touches them (browsers never autofill read-only fields), and a value the user did not type is wiped.
+  try { (function () {
+    var isFind = function (i) { if (!i || i.tagName !== 'INPUT' || i.type === 'password' || i.type === 'hidden') return false; return i.type === 'search' || /جست|جستجو|search|find/i.test((i.placeholder || '') + ' ' + (i.getAttribute('aria-label') || '') + ' ' + (i.name || '') + ' ' + (i.id || '')) || i.hasAttribute('data-dlq') || i.classList.contains('tfq') };
+    var guard = function (i) { if (i.__vxg || !isFind(i)) return; i.__vxg = 1; i.setAttribute('autocomplete', 'off'); i.setAttribute('data-1p-ignore', ''); i.setAttribute('data-lpignore', 'true'); if (!i.name) i.name = 'vx-q-' + Math.random().toString(36).slice(2, 8);
+      var typed = !!i.value; if (document.activeElement !== i) { i.readOnly = true; var un = function () { i.readOnly = false }; i.addEventListener('pointerdown', un); i.addEventListener('focus', un); i.addEventListener('keydown', un) }
+      i.addEventListener('input', function (e) { if (e.isTrusted && e.inputType) typed = true });
+      [300, 800, 1500, 2500, 4000, 6000, 9000, 13000].forEach(function (ms) { setTimeout(function () { if (!typed && i.value && document.activeElement !== i) { i.value = ''; try { i.dispatchEvent(new Event('input', { bubbles: true })) } catch (e) { } } }, ms) }) };
+    var scan = function (r) { (r || document).querySelectorAll && (r || document).querySelectorAll('input').forEach(guard) };
+    var go = function () { scan(); new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'INPUT') guard(n); else scan(n) } }) }) }).observe(document.documentElement, { childList: true, subtree: true }) };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go() })() } catch (e) { }
   // VX-021 icon button standard on every page
   try { var vxc = document.createElement('link'); vxc.rel = 'stylesheet'; vxc.href = ROOT + 'shared/ui-btn.css?v=1'; (document.head || document.documentElement).appendChild(vxc); document.documentElement.setAttribute('data-vxui', /\/admin\//.test(location.pathname) ? 'panel' : 'page') } catch (e) { }
   try { if (s0 && self === top && location.pathname.replace(/\/index\.html$/, '/') !== new URL(ROOT, location.href).pathname) { var vxd = document.createElement('script'); vxd.src = ROOT + 'shared/vxdock.js?v=3'; vxd.defer = true; (document.head || document.documentElement).appendChild(vxd) } } catch (e) { }   // VX-019 corner dock
