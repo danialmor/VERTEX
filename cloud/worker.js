@@ -13,7 +13,7 @@
      GET    /ai/v1/models                    → the allowed Workers AI models
      GET|PUT|DELETE /ai/cred                 → Cloudflare API token for Workers AI, kept only inside the worker (never returned)
    Names: doc [a-z0-9._-]{1,60}; site [a-z0-9-]{1,40}; file name ≤120 chars, no slashes, known extensions. */
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 // 1.5.1: hosts that speak the OpenAI Responses API only (RESP) get chat/completions translated to /responses and back (incl. stream)
 // 1.5.0: /relay/<host>/… — forwards AI API calls (OpenAI-compatible) to allow-listed hosts for sites the browser cannot reach directly (CORS / network)
 const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai'];
@@ -103,7 +103,7 @@ export default {
     const url = new URL(req.url), seg = url.pathname.split('/').filter(Boolean).map(decodeURIComponent), m = req.method;
     try {
       if (seg[0] === 'health') return json({ ok: true, version: VERSION, kv: !!env.VX }, 200, H);
-      if (seg[0] === 'ai' && seg[1] === 'v1') { if (seg[2] === 'models') return json({ object: 'list', data: AI_MODELS.map(id => ({ id, object: 'model' })) }, 200, H); if (seg[2] === 'chat' && seg[3] === 'completions' && m === 'POST') return aiChat(req, env, H); }
+      if (seg[0] === 'ai' && seg[1] === 'v1') { if (seg[2] === 'models') return json({ object: 'list', data: AI_MODELS.map(id => ({ id, object: 'model' })) }, 200, H); if (seg[2] === 'chat' && seg[3] === 'completions' && m === 'POST') return aiChat(req, env, H).catch(e => { const m = String(e && e.message || e); return json({ error: { message: /4006|neurons/.test(m) ? 'Cloudflare AI: daily free limit used up (resets 00:00 UTC)' : 'Cloudflare AI: ' + m.slice(0, 200) } }, /4006|neurons/.test(m) ? 429 : 500, H) }); }
       if (seg[0] === 'relay' && seg[1]) {
         const host = seg[1]; if (!RELAY.includes(host)) return json({ error: 'host-not-allowed' }, 403, H);
         const target = 'https://' + host + '/' + url.pathname.split('/').slice(3).join('/') + url.search;
