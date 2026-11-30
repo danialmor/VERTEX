@@ -127,3 +127,7 @@ Read-only selected project, summary branch filter, search, status filters, 100-r
 - Code lives inside the main closure (before `window.VX_DATA`). Plugin mode: latest version of every repo schedule → `toT()` (snapshot task → dashboard task: dates→ms, TotalSlack minutes→days/480, cost/EVM fields) → `mkProj()`; code = `pr.link` or `PL<n>`. Uploaded `FILES` are kept in memory (`UP`) and restored on switch back; `saveFiles`/`storePush` are paused while plugin data is shown; `storePull` re-applies plugin mode after it loads.
 - Badge `#vxSrcBadge` in the top bar. Tested: plugin → Project Control timeline shows PL1/PL2; reload keeps plugin; switch back restores 1001/1002/1006.
 - Open: linking a plugin schedule to an existing dashboard project code (`pr.link`) for names/PM from dim/pinfo; per-tab source choice later.
+
+
+## 2026-12-01 — Plugin project workspace
+Production implementation preserves existing plugin analysis tabs and subscription cloud repository. Project identity dialog before explicit upload; editable display/code/short/manager/color on existing records; duplicate code validation within loaded subscription index. Scoped CSS and KPI cards. Existing name-based matching remains; central dashboard ingestion not yet enabled. Browser tests pending. Rollback: revert release commit.
