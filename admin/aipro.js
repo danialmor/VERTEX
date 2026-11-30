@@ -101,13 +101,13 @@
             if (!hasCf()) await add(['cfai', 'Cloudflare Workers AI', CU + '/ai/v1', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'none']);
             fm.x.value = ''; ok('✓ Cloudflare اضافه شد' + (j.quota ? ' — ⚠ توکن امروز تمام شده؛ بعد از ساعت ۰۳:۳۰ خودش فعال می‌شود' : '')); return;
           }
-          var cands = T ? [T] : /^sk-/.test(tok) ? [['openai', 'OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini'], ['xingchi', 'XingChi API (星驰)', 'https://api.xingchiapi.com/v1', 'gpt-4o-mini'], ['deepseek', 'DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-chat']] : [['mistral', 'Mistral AI', 'https://api.mistral.ai/v1', 'mistral-small-latest'], ['cohere', 'Cohere', 'https://api.cohere.ai/compatibility/v1', 'command-r7b-12-2024'], ['openai', 'OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini']], last = '';
+          var cands = T ? [T] : /^sk-/.test(tok) ? [['xingchi', 'XingChi API (星驰)', 'https://api.xingchiapi.com/v1', 'gpt-4o-mini'], ['openai', 'OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini'], ['deepseek', 'DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-chat']] : [['mistral', 'Mistral AI', 'https://api.mistral.ai/v1', 'mistral-small-latest'], ['cohere', 'Cohere', 'https://api.cohere.ai/compatibility/v1', 'command-r7b-12-2024'], ['openai', 'OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini']], last = '';
           for (var i = 0; i < cands.length; i++) { var t = cands[i].slice();
             if (t[0] === 'xingchi') { try { var mr = await fetch(t[2] + '/models', { headers: { Authorization: 'Bearer ' + tok } }), mj = await mr.json(); var ids = ((mj && mj.data) || []).map(function (m) { return m.id }).filter(Boolean); if (ids.length) t[3] = ids.filter(function (x) { return /gpt|deepseek|claude|qwen|gemini/i.test(x) && !/embed|image|tts|whisper|dall/i.test(x) })[0] || ids[0] } catch (e) { } }
             try { var rr = await fetch(t[2] + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: t[3], max_tokens: 5, messages: [{ role: 'user', content: 'ok' }] }) }), jj = await rr.json().catch(function () { return {} }); var em = String((jj.error && (jj.error.message || jj.error)) || '');
               var q = /quota|exhaust|insufficient|credit|billing|payment|rate.?limit/i.test(em) || rr.status === 402 || rr.status === 429;
               if (rr.ok || q) { await add(t); fm.x.value = ''; ok('✓ ' + t[1] + ' اضافه شد' + (q ? ' — ⚠ توکن تمام شده (اعتبار یا سهمیه ندارد)' : '')); return }
-              last = t[1] + ': ' + (em || rr.status) } catch (er) { last = t[1] + ': در دسترس نیست' } }
+              last += (last ? ' | ' : '') + t[1] + ': ' + (em || ('HTTP ' + rr.status)) + (t[0] === 'xingchi' ? ' (مدل ' + t[3] + ')' : '') } catch (er) { last += (last ? ' | ' : '') + t[1] + ': در دسترس نیست از مرورگر (شبکه یا CORS)' } }
           throw new Error(last || 'کلید شناخته نشد');
         } catch (er) { o.innerHTML = '<span style="color:#c0392b">✗ ' + esc(er.message || er) + '</span>' }
       };
