@@ -32,22 +32,34 @@ public class Connect : IDTExtensibility2, IRibbonExtensibility {
  public void OnAddInsUpdate(ref Array custom) {}
  public void OnStartupComplete(ref Array custom) { UpdateChecker.Check(false); }
  public void OnBeginShutdown(ref Array custom) { StopBridge(null); if(panel != null && !panel.IsDisposed) panel.Close(); }
- public string GetCustomUI(string RibbonID) { return @"<customUI xmlns=""http://schemas.microsoft.com/office/2009/07/customui""><ribbon><tabs><tab id=""vertexOptimizer"" label=""VERTEX MSP""><group id=""snapshotGroup"" label=""Read-only tools""><button id=""inspectProject"" label=""Inspect project"" imageMso=""FileOpen"" screentip=""Read active project"" size=""large"" onAction=""InspectProject""/><button id=""refreshData"" label=""Refresh Data"" imageMso=""RefreshAll"" size=""large"" onAction=""RefreshData""/><button id=""startBridge"" label=""Register / Sync project"" imageMso=""FileSaveAs"" size=""large"" onAction=""StartBridge""/><button id=""projectManager"" label=""Shared projects"" onAction=""ShowProjects""/><button id=""stopBridge"" label=""Stop sharing"" imageMso=""CancelRequest"" size=""large"" onAction=""StopBridge""/><button id=""revokeToken"" label=""Revoke token"" onAction=""RevokeToken""/></group><group id=""lockGroup"" label=""WBS targets""><button id=""saveLock"" label=""Save WBS target"" imageMso=""FileSave"" size=""large"" onAction=""SaveLock""/><button id=""trialLock"" label=""Trial target"" imageMso=""CalculateNow"" size=""large"" onAction=""TrialLock""/></group><group id=""updateGroup"" label=""Updates""><button id=""updatePlugin"" label=""Update Plugin"" imageMso=""RefreshAll"" size=""large"" onAction=""UpdatePlugin""/></group><group id=""aboutGroup"" label=""About""><button id=""aboutVertex"" label=""About VERTEX"" imageMso=""FileOpen"" size=""large"" onAction=""ShowAbout""/></group></tab></tabs></ribbon></customUI>"; }
+ public string GetCustomUI(string RibbonID) { return @"<customUI xmlns=""http://schemas.microsoft.com/office/2009/07/customui""><ribbon><tabs><tab id=""vertexOptimizer"" label=""VERTEX MSP""><group id=""snapshotGroup"" label=""Data &amp; Inspect""><button id=""inspectProject"" label=""Inspect project"" imageMso=""FileOpen"" screentip=""Read active project"" size=""large"" onAction=""InspectProject""/><button id=""refreshData"" label=""Refresh Data"" imageMso=""RefreshAll"" size=""large"" onAction=""RefreshData""/></group><group id=""connectionGroup"" label=""Connection""><button id=""getToken"" label=""Get Token"" imageMso=""FileOpen"" size=""large"" onAction=""GetToken""/><button id=""connectionStatus"" label=""Connection Status"" onAction=""ConnectionStatus""/></group><group id=""projectsGroup"" label=""Projects""><button id=""registerProject"" label=""Register Project"" imageMso=""FileSaveAs"" size=""large"" onAction=""RegisterProject""/><button id=""startBridge"" label=""Sync Project"" imageMso=""RefreshAll"" size=""large"" onAction=""StartBridge""/><button id=""projectManager"" label=""Shared projects"" onAction=""ShowProjects""/></group><group id=""securityGroup"" label=""Sharing &amp; Security""><button id=""stopBridge"" label=""Stop sharing"" imageMso=""CancelRequest"" size=""large"" onAction=""StopBridge""/><button id=""revokeToken"" label=""Revoke token"" onAction=""RevokeToken""/></group><group id=""lockGroup"" label=""WBS targets""><button id=""saveLock"" label=""Save WBS target"" imageMso=""FileSave"" size=""large"" onAction=""SaveLock""/><button id=""trialLock"" label=""Trial target"" imageMso=""CalculateNow"" size=""large"" onAction=""TrialLock""/></group><group id=""updateGroup"" label=""Updates""><button id=""updatePlugin"" label=""Update Plugin"" imageMso=""RefreshAll"" size=""large"" onAction=""UpdatePlugin""/></group><group id=""aboutGroup"" label=""About""><button id=""aboutVertex"" label=""About VERTEX"" imageMso=""FileOpen"" size=""large"" onAction=""ShowAbout""/></group></tab></tabs></ribbon></customUI>"; }
  public void StopBridge(IRibbonControl control) { if(bridge!=null) { bridge.Dispose(); bridge=null; } }
  public void RevokeToken(IRibbonControl control) { if(busy)return; StopBridge(null); try { DeviceToken.Revoke(); MessageBox.Show("Token revoked. Share again to create a new token."); } catch(Exception ex){MessageBox.Show("Revocation failed: "+ex.Message);} }
+ public void GetToken(IRibbonControl control) {
+ if(busy)return;
+ try { if(bridge==null)bridge=new LocalBridge();
+ using(var dialog=new Form { Text="VERTEX - Device token", Width=620, Height=150, StartPosition=FormStartPosition.CenterScreen }) {
+ dialog.Controls.Add(new TextBox { Text=bridge.Token, ReadOnly=true, Dock=DockStyle.Top });
+ dialog.Controls.Add(new Label { Text="Copy token into VERTEX. No project is shared by this action.", Dock=DockStyle.Bottom }); dialog.ShowDialog(); }
+ } catch(Exception ex){MessageBox.Show("Connection failed: "+ex.Message);}
+ }
+ public void ConnectionStatus(IRibbonControl control){MessageBox.Show(bridge==null?"Local bridge stopped.":"Local bridge running. Dashboard receipt is not verified.");}
+ public void RegisterProject(IRibbonControl control){
+ if(busy||app==null)return;
+ try {if(app.Projects.Count==0)throw new InvalidOperationException("Open a saved project first.");
+ var p=app.ActiveProject;
+ if(MessageBox.Show("Register "+p.Name+" locally? Identity is path-based in this build.","VERTEX",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+ MessageBox.Show("Registered: "+p.Name+" | "+new ProjectRegistry().Identify(p.FullName));
+ }catch(Exception ex){MessageBox.Show(ex.Message);}
+ }
  public void StartBridge(IRibbonControl control) {
  if(busy || app==null) return;
- if(MessageBox.Show("Share an extended read-only snapshot (including custom fields, notes, costs and formulas) with VERTEX on this computer?","MSP Optimizer",MessageBoxButtons.YesNo)!=DialogResult.Yes) return;
+ if(MessageBox.Show("Share an extended read-only snapshot (including custom fields, notes, costs and formulas) with VERTEX on this computer?","VERTEX",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
  busy=true;
- try { if(app.Projects.Count==0) throw new InvalidOperationException("Open a project first.");
- var data=ReadShared();
- if(bridge!=null) { bridge.Refresh(data); MessageBox.Show("Project snapshot shared. Other shared projects retained."); return; }
- bridge=new LocalBridge(data);
- using(var dialog=new Form { Text="Persistent local device token", Width=620, Height=150, StartPosition=FormStartPosition.CenterScreen }) {
- dialog.Controls.Add(new TextBox { Text=bridge.Token, ReadOnly=true, Dock=DockStyle.Top });
- dialog.Controls.Add(new Label { Text="Copy token into VERTEX. Stop sharing pauses access; Revoke token invalidates it.", Dock=DockStyle.Bottom }); dialog.ShowDialog();
- }
- } catch(Exception ex) { MessageBox.Show("Bridge failed: "+ex.Message); } finally { busy=false; }
+ try {if(app.Projects.Count==0)throw new InvalidOperationException("Open a project first.");
+ var data=ReadShared(); if(bridge==null)bridge=new LocalBridge(); bridge.Refresh(data);
+ MessageBox.Show("Snapshot available locally: "+data.Name+". Dashboard receipt is not verified.");
+ }catch(Exception ex){MessageBox.Show("Sync failed: "+ex.Message);}finally{busy=false;}
  }
  public void SaveLock(IRibbonControl control) {
  if(busy || app==null) return; busy=true;
@@ -98,10 +110,10 @@ public class Connect : IDTExtensibility2, IRibbonExtensibility {
  if(busy || app==null) return; busy=true;
  try {
  if(app.Projects.Count==0) throw new InvalidOperationException("Open a project first.");
- var data=bridge!=null?ReadShared():SnapshotReader.Read(app.ActiveProject);
+ var data=SnapshotReader.Read(app.ActiveProject);
  if(bridge!=null) {
  if(MessageBox.Show("Refresh the shared extended snapshot, including custom fields and notes, with the active project?","VERTEX MSP",MessageBoxButtons.YesNo)!=DialogResult.Yes) return;
- bridge.Refresh(data);
+ data=ReadShared(); bridge.Refresh(data);
  }
  if(panel==null || panel.IsDisposed) panel=new SnapshotForm();
  panel.LoadSnapshot(data); if(!panel.Visible) panel.Show(); panel.Activate();

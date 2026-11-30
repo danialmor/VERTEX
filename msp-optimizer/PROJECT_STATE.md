@@ -56,3 +56,7 @@ Added ProjectRegistry.cs, changed Connect.cs, SnapshotReader.cs and LocalBridge.
 
 ## 2026-11-30 — Bootstrap build preparation (target 1.8.0-beta.1)
 Purpose: preserve automatic and local Windows build routes before bootstrap acceptance. Files: BUILD-EXE.cmd, VERSION.json, workflow and development records. Added local wrapper around existing hosted prerequisite validation; upgraded checkout/upload-artifact to v5 (Node 24). Existing binary source version remains 1.7.2; no beta functionality or release claimed. Tests: source review only; CI and local Windows execution pending. Existing updater accepts stable tags only and requires signed recovery assets for current build; beta channel, recovery journal and health acceptance remain pending. No signing or main changes. Rollback: revert this commit; no user data migration. Next: verify CI, implement beta channel and recovery, then test on disposable MSP files.
+
+
+## 2026-11-30 — Separate connection and project sharing (1.7.2 source candidate)
+Connect.cs and LocalBridge.cs: separate token, path-based registration, sync and connection status; empty authenticated bridge returns 404 for missing snapshot. Existing callbacks retained. No durable UUID or cloud receipt claimed. Tests: source review only; Windows CI and runtime pending. User Build #12 reported Ribbon, About, Register/Sync, Update button and site connection working; multi-project untested. Rollback: revert commit. Next: dashboard project list and runtime verification.

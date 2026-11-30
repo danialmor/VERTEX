@@ -16,9 +16,9 @@ internal sealed class LocalBridge : IDisposable {
  public string ActiveId { get; private set; }
  public string ListProjects() { lock(gate) return new JavaScriptSerializer().Serialize(metadata); }
  public string Token { get { return token; } }
- public LocalBridge(ProjectSnapshot data) {
+ public LocalBridge(ProjectSnapshot data = null) {
  token=DeviceToken.LoadOrCreate();
- Refresh(data);
+ if(data!=null) Refresh(data);
  listener.Prefixes.Add("http://127.0.0.1:18765/");
  try { listener.Start(); ThreadPool.QueueUserWorkItem(_=>Run()); } catch { listener.Close(); throw; }
  }
@@ -63,7 +63,7 @@ internal sealed class LocalBridge : IDisposable {
  lock(gate) {
  if(q.Url.AbsolutePath=="/v1/projects") bytes=Encoding.UTF8.GetBytes(ListProjects());
  else if(q.QueryString["projectId"]!=null) { if(!projects.TryGetValue(q.QueryString["projectId"],out bytes)) { r.StatusCode=404; return; } }
- else bytes=snapshot;
+ else { bytes=snapshot; if(bytes==null){r.StatusCode=404;return;} }
  }
  r.ContentLength64=bytes.Length; r.OutputStream.Write(bytes,0,bytes.Length);
  }
