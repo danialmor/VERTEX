@@ -38,3 +38,7 @@
 
 ## VX-026 search autofill
 - auth.js guards every search-like input (type=search, placeholder/aria/id with جست/search/find, data-dlq, .tfq): autocomplete=off, readonly until pointerdown/focus/keydown, and clears a value not typed by the user during the first 13 s. vxplKey is now type=text with text-security so browsers do not pair it with a username.
+
+## VX-027/028
+- Header stat chips (.ms in efStats/dlStats/fiStats/pvStats/scStats/inStats) → 38px circles; tip #vxTip (data-vx-t/data-vxt, separate from the dashboard [data-tip]).
+- msp-bi VERSION now comes from shared/releases.json project-control; About also shows ecosystem version; releases changelog entries are prepended (dedupe by version+title — the old dashboard history reused 3.6x–3.7x numbers). Never bump VERSION/CHANGELOG in msp-bi by hand again; bump releases.json.
