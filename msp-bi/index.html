@@ -4639,7 +4639,7 @@ window.VX_CTX=function(){try{var f=function(v){return v==null||v===''?'-':(typeo
 
 if(VXDEMO)vxDemoLock();
 </script>
-<script src="../shared/ai/ai.js?v=421" defer></script>
+<script src="../shared/ai/ai.js?v=422" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);
@@ -4680,5 +4680,7 @@ document.addEventListener('focusin',function(e){var el=e.target.closest&&e.targe
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.ms.vxc');if(el){cur===el?hide():show(el)}else hide()});
 addEventListener('scroll',hide,true);addEventListener('resize',size);
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});})();</script>
+<script>/* VX-032 AI snapshot: publish a compact project summary to cloud doc msp-ai-ctx so the assistant on every VERTEX page knows the projects */
+(function(){var last='';function push(){try{if(typeof window.VX_CTX!=='function'||!window.VX_CLOUD||!window.VX_CLOUD.on)return;var D=[];try{D=(window.VX_DATA&&window.VX_DATA())||[]}catch(e){}if(!D.length)return;var t=String(window.VX_CTX('')||'').slice(0,12000);if(!t||t===last)return;var h='';try{h=localStorage.getItem('vxAiSnap')||''}catch(e){}var k=t.length+':'+t.slice(0,64)+t.slice(-64);if(k===h&&last===''){last=t;return}window.VX_CLOUD.putDoc('msp-ai-ctx',{t:Date.now(),by:'msp-bi',txt:t}).then(function(){last=t;try{localStorage.setItem('vxAiSnap',k)}catch(e){}}).catch(function(){})}catch(e){}}setTimeout(push,9000);setInterval(push,120000);addEventListener('pagehide',push)})();</script>
 </body>
 </html>

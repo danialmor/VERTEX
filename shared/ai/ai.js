@@ -130,6 +130,7 @@
 
   // Knowledge from the admin (answers to questions the assistant could not answer) + flag for unanswered questions.
   let KB = []; let lastQ = '';
+  let SNAP = null; async function loadSnap() { if (typeof window.VX_CTX === 'function') return; try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('msp-ai-ctx'); if (j && j.txt) SNAP = j; } } catch (e) {} }
   async function loadKB() { try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('ai-kb'); KB = (j && j.items) || []; } } catch (e) {} }
   const NA = '\n\nIf you cannot answer accurately from the given data or knowledge, start your reply with the exact token [?] and then say briefly what is missing.';
   function kbText(q) { if (!KB.length) return ''; const w = String(q || '').split(/\s+/).filter(x => x.length > 2); const sc = KB.map(k => ({ k, s: w.filter(x => (k.q + ' ' + k.a).indexOf(x) >= 0).length })).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.k);
@@ -138,6 +139,7 @@
   function context0(q) {
     let c = '';
     try { if (typeof window.VX_CTX === 'function') c = window.VX_CTX(q || '') || ''; } catch (e) {}
+    if (!c && SNAP && SNAP.txt) c = SNAP.txt + '\n(Project data snapshot from the Project Control dashboard, saved ' + new Date(SNAP.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC.)';
     const pg = 'Current page: ' + (document.title || location.pathname) + ' (' + location.pathname + ').\n';
     if (!c) return 'You are the VERTEX ecosystem assistant (construction project management, mail, files, trading, executive desk). ' + pg + 'Answer briefly and clearly. Reply in Persian if the user writes Persian.' + (SRV.prompt ? '\n' + SRV.prompt : '');
     return 'You are VERTEX, a construction project assistant. Answer briefly and clearly. Reply in Persian if the user writes Persian. ' +
@@ -361,7 +363,7 @@
   fullB.addEventListener('click', () => setFull(!box.classList.contains('full')));
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
   if (/^#ai$/.test(location.hash)) setTimeout(() => { setFull(true); if (!box.classList.contains('open')) toggle(); }, 800);
-  loadKB();
+  loadKB(); loadSnap();
   box.querySelector('[data-x=clear]').addEventListener('click', () => { hist = []; log.querySelectorAll('.m,.rate').forEach(x => x.remove()); const ch = box.querySelector('.chips'); if (ch) ch.style.display = ''; });
 
   // ── voice: speak the question (Web Speech recognition) and optionally hear the answer (speech synthesis)
