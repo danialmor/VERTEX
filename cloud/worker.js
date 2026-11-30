@@ -13,11 +13,11 @@
      GET    /ai/v1/models                    → the allowed Workers AI models
      GET|PUT|DELETE /ai/cred                 → Cloudflare API token for Workers AI, kept only inside the worker (never returned)
    Names: doc [a-z0-9._-]{1,60}; site [a-z0-9-]{1,40}; file name ≤120 chars, no slashes, known extensions. */
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 // 1.5.1: hosts that speak the OpenAI Responses API only (RESP) get chat/completions translated to /responses and back (incl. stream)
 // 1.5.0: /relay/<host>/… — forwards AI API calls (OpenAI-compatible) to allow-listed hosts for sites the browser cannot reach directly (CORS / network)
 const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai'];
-const RESP = { 'api.xingchiapi.com': { 'x-openai-actor-authorization': 'local-image-extension' } };
+const RESP = { 'api.xingchiapi.com': { 'x-openai-actor-authorization': 'local-image-extension' , 'user-agent': 'codex_cli_rs/0.80.0', 'originator': 'codex_cli_rs'} };
 const DOC = /^[a-z0-9._-]{1,60}$/i, SITE = /^[a-z0-9-]{1,40}$/, FILE = /^[^/\\\x00-\x1f]{1,120}\.(xlsx|xls|csv|tsv|txt|xml|json|pdf|mpp|png|jpg|jpeg|webp|docx)$/i;
 const MAX_FILE = 20 * 1024 * 1024, MAX_DOC = 20 * 1024 * 1024;
 
@@ -87,8 +87,8 @@ async function relayResponses(host, fh, b, H) {
   const rb = { model: b.model, input, store: false }; if (sys) rb.instructions = sys; if (b.max_tokens) rb.max_output_tokens = Math.max(16, b.max_tokens); if (b.temperature != null) rb.temperature = b.temperature;
   fh.set('content-type', 'application/json');
   const r = await fetch('https://' + host + '/v1/responses', { method: 'POST', headers: fh, body: JSON.stringify(rb) });
-  const j = await r.json().catch(() => ({})); const oh = new Headers(H); oh.set('Cache-Control', 'no-store');
-  if (!r.ok) { oh.set('Content-Type', 'application/json'); return new Response(JSON.stringify(j && j.error ? j : { error: { message: 'HTTP ' + r.status } }), { status: r.status, headers: oh }) }
+  const tx = await r.text().catch(() => ''); let j = {}; try { j = JSON.parse(tx) } catch (e) { } const oh = new Headers(H); oh.set('Cache-Control', 'no-store');
+  if (!r.ok) { oh.set('Content-Type', 'application/json'); const em = (j.error && (j.error.message || j.error)) || j.message || j.detail || tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || ''; return new Response(JSON.stringify({ error: { message: 'HTTP ' + r.status + (em ? ': ' + (typeof em === 'string' ? em : JSON.stringify(em)) : '') + (j.code ? ' [' + j.code + ']' : '') } }), { status: r.status, headers: oh }) }
   let text = j.output_text || ''; if (!text && Array.isArray(j.output)) text = j.output.flatMap(o => (o.content || []).map(c => c.text || '')).join('');
   const id = j.id || 'resp', created = Math.floor(Date.now() / 1000);
   if (b.stream) { oh.set('Content-Type', 'text/event-stream'); const ch = { id, object: 'chat.completion.chunk', created, model: b.model, choices: [{ index: 0, delta: { role: 'assistant', content: text }, finish_reason: 'stop' }] }; return new Response('data: ' + JSON.stringify(ch) + '\n\ndata: [DONE]\n\n', { status: 200, headers: oh }) }
