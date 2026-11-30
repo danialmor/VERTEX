@@ -13,7 +13,9 @@
      GET    /ai/v1/models                    → the allowed Workers AI models
      GET|PUT|DELETE /ai/cred                 → Cloudflare API token for Workers AI, kept only inside the worker (never returned)
    Names: doc [a-z0-9._-]{1,60}; site [a-z0-9-]{1,40}; file name ≤120 chars, no slashes, known extensions. */
-const VERSION = '1.4.1';
+const VERSION = '1.5.0';
+// 1.5.0: /relay/<host>/… — forwards AI API calls (OpenAI-compatible) to allow-listed hosts for sites the browser cannot reach directly (CORS / network)
+const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai'];
 const DOC = /^[a-z0-9._-]{1,60}$/i, SITE = /^[a-z0-9-]{1,40}$/, FILE = /^[^/\\\x00-\x1f]{1,120}\.(xlsx|xls|csv|tsv|txt|xml|json|pdf|mpp|png|jpg|jpeg|webp|docx)$/i;
 const MAX_FILE = 20 * 1024 * 1024, MAX_DOC = 20 * 1024 * 1024;
 
@@ -86,6 +88,14 @@ export default {
     try {
       if (seg[0] === 'health') return json({ ok: true, version: VERSION, kv: !!env.VX }, 200, H);
       if (seg[0] === 'ai' && seg[1] === 'v1') { if (seg[2] === 'models') return json({ object: 'list', data: AI_MODELS.map(id => ({ id, object: 'model' })) }, 200, H); if (seg[2] === 'chat' && seg[3] === 'completions' && m === 'POST') return aiChat(req, env, H); }
+      if (seg[0] === 'relay' && seg[1]) {
+        const host = seg[1]; if (!RELAY.includes(host)) return json({ error: 'host-not-allowed' }, 403, H);
+        const target = 'https://' + host + '/' + url.pathname.split('/').slice(3).join('/') + url.search;
+        const fh = new Headers(); ['authorization', 'content-type', 'accept'].forEach(k => { const v = req.headers.get(k); if (v) fh.set(k, v) });
+        const r = await fetch(target, { method: m, headers: fh, body: m === 'GET' || m === 'HEAD' ? undefined : await req.arrayBuffer() });
+        const oh = new Headers(H); oh.set('Content-Type', r.headers.get('content-type') || 'application/json'); oh.set('Cache-Control', 'no-store');
+        return new Response(r.body, { status: r.status, headers: oh });
+      }
       if (seg[0] === 'ai' && seg[1] === 'cred') { if (!env.VX) return json({ error: 'kv-not-bound' }, 500, H); return aiCred(req, env, H, m); }
       if (!env.VX) return json({ error: 'kv-not-bound' }, 500, H);
       if (seg[0] === 'doc' && seg.length === 2) {
