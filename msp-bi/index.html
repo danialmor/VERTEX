@@ -1320,7 +1320,6 @@ html.app-mail #projSel,html.app-mail .pjsel{display:none!important}
 <button type="button" class="tab" role="tab" data-v="dash" aria-selected="false">داشبورد</button>
 <button type="button" class="tab" role="tab" data-v="work" aria-selected="false">میز کار من</button>
 <button type="button" class="tab" role="tab" data-v="proj" aria-selected="false" hidden>پروژه‌ها</button>
-<button type="button" class="tab" role="tab" data-v="plugin" aria-selected="false">پلاگین</button>
 <button type="button" class="tab" role="tab" data-v="sched" aria-selected="false">کنترل پروژه</button>
 <button type="button" class="tab" role="tab" data-v="upd" aria-selected="false">برنامه</button>
 <button type="button" class="tab" role="tab" data-v="plan" aria-selected="false">برنامه‌ریزی</button>
@@ -1328,6 +1327,7 @@ html.app-mail #projSel,html.app-mail .pjsel{display:none!important}
 <button type="button" class="tab" role="tab" data-v="eff" aria-selected="false">راندمان</button>
 <button type="button" class="tab" role="tab" data-v="info" aria-selected="false">اطلاعات تکمیلی</button>
 <button type="button" class="tab" role="tab" data-v="files" aria-selected="false">بارگذاری</button>
+<button type="button" class="tab" role="tab" data-v="plugin" aria-selected="false">پلاگین</button>
 <div class="fill" id="fill" aria-hidden="true"><div class="fill-in" id="fillIn"></div></div>
 </div></div>
 <div class="sp"></div>
@@ -4268,7 +4268,7 @@ function rlPlan(){if(!PXREAL||typeof MD==='undefined'||!MD.plan)return;var keys=
  keys.forEach(function(k,i){var r=PINFO.rows[k],id='r'+k,tot=+r.desT||0,dn=Math.min(tot,+r.desN||0),fin=/نهایی/.test(r.des||'');pl.projects.push({id:id,n:r.name+(r.user?' — '+r.user:''),cl:r.emp||'—',dsg:'-',cp:String(k)});
   for(var j=0;j<tot;j++){var done=j<dn;pl.dwgs.push({id:id+'d'+j,p:id,n:'برگ '+fa(j+1)+' از '+fa(tot),dis:fin?'نقشه‌های نهایی':'نقشه‌های در حال تکمیل',dsg:'-',s:done?5:0,prog:done?100:0,due:'',rev:1})}});
  MD.plan=pl;try{if(typeof plRender==='function')plRender()}catch(e){}
- var hd=document.querySelector('#v-plan .wkbar h1, #v-plan h1');var note=document.getElementById('rlPlanNote');if(!note&&hd){note=document.createElement('p');note.id='rlPlanNote';note.className='mut';note.style.cssText='margin:6px 0 0;font-size:12.5px';note.textContent='از فایل Project_information: وضعیت طراحی و تعداد برگ‌های تحویل‌شده از کل. نام طراح و موعد هر برگ در این فایل نیست.';hd.parentNode.appendChild(note)}}
+ var hd=null;var note=document.getElementById('rlPlanNote');if(note)note.remove();if(false){note=document.createElement('p');note.id='rlPlanNote';note.className='mut';note.style.cssText='margin:6px 0 0;font-size:12.5px';note.textContent='از فایل Project_information: وضعیت طراحی و تعداد برگ‌های تحویل‌شده از کل. نام طراح و موعد هر برگ در این فایل نیست.';hd.parentNode.appendChild(note)}}
 function rlScore(){if(!PXREAL)return;var rows=PINFO.rows||{},ppl={};Object.keys(rows).forEach(function(k){var r=rows[k];[[r.pm,'مدیر پروژه'],[r.sup,'سرپرست']].forEach(function(a){var n=String(a[0]||'').trim();if(!n)return;ppl[n]=ppl[n]||{n:n,role:a[1],p:[]};if(ppl[n].p.indexOf(r.name)<0)ppl[n].p.push(r.name)})});
  var L=Object.keys(ppl).map(function(k){return ppl[k]}).sort(function(a,b){return b.p.length-a.p.length}),el=$('#scBody');if(!el)return;
  $('#scStats').innerHTML='<span class="ms"><b class="fa">'+fa(L.length)+'</b>نفر از اطلاعات پروژه‌ها</span><span class="ms"><b class="fa">۰</b>فعالیت ثبت‌شده</span>';
@@ -4625,15 +4625,16 @@ var tries=0;(function go(){load(true).then(function(){if(/خطا در خواند
 .ms.vxc.bad{border-color:#d6473b;color:#d6473b}.ms.vxc.bad b{color:#d6473b}
 .ms.vxc:focus-visible{outline:3px solid #7fb6ff;outline-offset:2px}
 html[data-theme=dark] .ms.vxc{background:rgba(255,255,255,.04);border-color:rgba(127,182,255,.35);color:#cfe0ff}
+#stage,#stage *,.bigbox,.stdbody,.dsh{scrollbar-width:none}#stage::-webkit-scrollbar,#stage *::-webkit-scrollbar,.bigbox::-webkit-scrollbar{width:0;height:0;display:none}
 #vxTip{position:fixed;z-index:2147483002;max-width:260px;padding:8px 12px;border-radius:12px;background:#111827;color:#f1f3f2;font:500 12.5px/1.7 Vazirmatn,Tahoma,sans-serif;box-shadow:0 12px 28px -12px rgba(0,0,0,.6);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;direction:rtl;text-align:right}
 #vxTip.on{opacity:1;transform:none}#vxTip b{display:block;font-size:13.5px;margin-bottom:2px}
 </style>
 <script>(function(){'use strict';
 var DESC={'میانگین SPI':'میانگین شاخص عملکرد زمانی پروژه‌ها (پیشرفت کسب‌شده ÷ برنامه). ۱ یعنی طبق برنامه، کمتر از ۱ یعنی عقب.','پروژه‌ی ضعیف':'تعداد پروژه‌هایی که راندمانشان در سطح «ضعیف» یا «خیلی ضعیف» است.','روز تأخیر':'جمع روزهای تأخیر پایان پیش‌بینی نسبت به برنامه در همه‌ی پروژه‌های انتخاب‌شده.','روز تأخیر باز':'جمع روزهای تأخیرهای ثبت‌شده‌ای که هنوز بسته نشده‌اند.','تأخیر باز':'تعداد تأخیرهای ثبت‌شده‌ی باز.','پرخطر':'تأخیرهای باز بیش از ۱۰ روز.','پروژه':'تعداد پروژه‌ها.','نسخه':'تعداد نسخه‌های ذخیره‌شده.','به‌روز':'پروژه‌هایی که برنامه‌ی هفتگی‌شان به‌روز است.','مجموع امتیاز':'جمع امتیاز فعالیت کاربران در بازه.','فعال‌ترین':'کاربر با بیشترین امتیاز.','بازه':'بازه‌ی زمانی محاسبه.'};
-var IDS=['efStats','dlStats','fiStats','pvStats','scStats','inStats'];
-function conv(sp){if(sp.classList.contains('vxc'))return;var b=sp.querySelector('b');if(!b)return;var val=b.textContent.trim(),lab=sp.textContent.replace(val,'').trim();sp.classList.add('vxc');sp.textContent='';sp.appendChild(b);var n=val.replace(/[^\d۰-۹.,٫٬%-]/g,'').length;if(val.length>4)sp.classList.add('long');if(val.length>6)sp.classList.add('xl');sp.tabIndex=0;sp.setAttribute('role','img');sp.setAttribute('aria-label',lab+': '+val);sp.dataset.vxtT=lab+' · '+val;sp.dataset.vxt=DESC[lab]||'';sp.removeAttribute('title')}
+var IDS=['efStats','dlStats','fiStats','pvStats','scStats','inStats','plSt','upSt'];
+function conv(sp){if(sp.classList.contains('vxc'))return;var b=sp.querySelector('b');if(!b)return;var val=b.textContent.trim(),lab=sp.textContent.replace(val,'').trim();sp.classList.add('vxc','ms');sp.textContent='';sp.appendChild(b);var n=val.replace(/[^\d۰-۹.,٫٬%-]/g,'').length;if(val.length>4)sp.classList.add('long');if(val.length>6)sp.classList.add('xl');sp.tabIndex=0;sp.setAttribute('role','img');sp.setAttribute('aria-label',lab+': '+val);sp.dataset.vxtT=lab+' · '+val;sp.dataset.vxt=DESC[lab]||'';sp.removeAttribute('title')}
 function size(){var b=[].slice.call(document.querySelectorAll('[data-vt]')).filter(function(x){return x.offsetWidth>16})[0];if(b)document.documentElement.style.setProperty('--vxcs',b.getBoundingClientRect().height+'px')}
-function scan(){size();IDS.forEach(function(id){var c=document.getElementById(id);if(c)c.querySelectorAll('.ms').forEach(conv)})}
+function scan(){size();IDS.forEach(function(id){var c=document.getElementById(id);if(c)c.querySelectorAll('.ms,.wkst1').forEach(conv)})}
 var tip=document.createElement('div');tip.id='vxTip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);var cur=null;
 function show(el){cur=el;tip.innerHTML='';var h=document.createElement('b');h.textContent=el.dataset.vxtT;tip.appendChild(h);if(el.dataset.vxt){var p=document.createElement('span');p.textContent=el.dataset.vxt;tip.appendChild(p)}var r=el.getBoundingClientRect();tip.classList.add('on');var w=tip.offsetWidth,hh=tip.offsetHeight;var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+hh>innerHeight-8)y=r.top-hh-8;tip.style.left=x+'px';tip.style.top=y+'px'}
 function hide(){cur=null;tip.classList.remove('on')}
