@@ -137,3 +137,13 @@ Production implementation preserves existing plugin analysis tabs and subscripti
 
 
 2026-12-01 — Plugin frontend: five primary navigation controls, analysis disclosure, themed project cards, real repository metrics, status overlays, registration dialog. Connection opens existing overview connection controls; history uses existing sync view. Illustrative SVG covers retained. No backend changes. Two inline scripts syntax checked; browser and Pages verification pending. Revert commit for rollback.
+
+## Plugin Center redesign (VX-038, 1405/09/10)
+- Reference: owner-approved image «مرکز افزونه» (ChatGPT, 2026-12-01) + owner rule "follow the Dashboard tab pattern".
+- Layout = Dashboard pattern: `.wkbar` title row («مرکز افزونه — <section>», connection status, section pills `.seg2`), one fixed `.dframe.vxpc-frame` whose inner `.vxpc-sc` scrolls (page never scrolls at ≥900px).
+- Sections: Overview, Projects (default), Connection, Sync history (real versions from `msp-plugin-index`), Settings; analysis views stay under «تحلیل پروژه».
+- Projects: 4 KPI cards from real records (connection = live snapshot received; registered; synced = has ≥1 cloud version; needs setup = no code + unregistered live snapshot), toolbar (new project, grid/list remembered in `vxplMode`, search by name/code/short), cards (illustrative SVG cover marked «تصویر نمادین» — no fake photos, status flag, name+dot, code, source file, last sync, revision vN.0, task count, open dashboard / complete setup, ⋯ menu: edit identity, other version, delete with confirm).
+- Registration panel (`projectIdentity`): floating left dialog, source file + UUID (copy), name*, code* (normalised: trim, spaces→-, upper; pattern A–Z 0–9 - _; unique in the subscription index), short name, manager, colour swatches; Escape/cancel = nothing saved. Opens automatically once per project per session when an unknown snapshot arrives (`vxplAsk:<scope>:<key>`).
+- Files: `msp-bi/plugin-center.css` (scoped `.vxpc`, `.vxpl-identity`), `window.VXPLI` icons, `repoUI()`/`syncUI()`/`projectIdentity()` in index.html. Data schema unchanged (`msp-plugin-index` projects[].identity {display,code,short,manager,color}); no migration.
+- Limits: code uniqueness is checked in the browser against the latest index + CAS save (`X-If-T`), not a server-side unique constraint; identity is still keyed by snapshot name (`keyOf`), not a durable MSP UUID; covers are illustrative until owners upload photos.
+- Rollback: revert the VX-038 commit (index.html + plugin-center.css).
