@@ -50,11 +50,11 @@
     /* VX-035 identity: one edit here changes the name, description and colour on every page of the ecosystem */
     var bp = (B.platform && B.platform(p.slug)) || {};
     h += '<div class="card adm"><h2>نام و نشان پلتفرم <small>· با یک ذخیره در همه‌ی صفحه‌ها عوض می‌شود</small></h2><form id="pfId" style="display:grid;gap:12px"><div class="fs">' +
+      '<label class="f">نام انگلیسی (مبنا)<input name="en" class="ltr" value="' + esc(bp.en || '') + '"></label>' +
       '<label class="f">نام فارسی<input name="fa" value="' + esc(bp.fa || '') + '"></label>' +
-      '<label class="f">نام انگلیسی<input name="en" class="ltr" value="' + esc(bp.en || '') + '"></label>' +
       '<label class="f">رنگ<input name="color" type="color" value="' + esc(bp.color || '#888888') + '"></label></div><div class="fs">' +
-      '<label class="f">توضیح فارسی<input name="desc_fa" value="' + esc(bp.desc_fa || '') + '"></label>' +
-      '<label class="f">توضیح انگلیسی<input name="desc_en" class="ltr" value="' + esc(bp.desc_en || '') + '"></label></div>' +
+      '<label class="f">توضیح انگلیسی (مبنا)<input name="desc_en" class="ltr" value="' + esc(bp.desc_en || '') + '"></label>' +
+      '<label class="f">توضیح فارسی<input name="desc_fa" value="' + esc(bp.desc_fa || '') + '"></label></div>' +
       '<div class="row" style="gap:8px;align-items:center"><button class="btn p">ذخیره در همه‌جا</button><span class="pl">صفحه‌ی اصلی، کنترل پنل من، پنل اشتراک‌ها و همه‌ی پلتفرم‌ها.</span></div></form></div>';
 
     /* advanced settings */

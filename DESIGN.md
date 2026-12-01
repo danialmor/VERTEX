@@ -17,10 +17,13 @@ Order of authority: owner's explicit words in the current task → this file →
 - Free / low-cost solutions only. No new paid service without asking.
 
 ## 1. Language and direction
-- User-facing text: **Persian, RTL** (`<html lang="fa" dir="rtl">`). Correct ZWNJ (half-space): «می‌شود»، «پروژه‌ها».
-- Exception: the **control panel** (`admin/`) shows **English, LTR**; source strings stay Persian and are translated
-  by `admin/i18n-en.js`. Every new Persian string shown in the panel (also `shared/releases.json` text) MUST get an
-  English entry there.
+- **The design base is English (LTR).** Design every new screen in English first; names, labels and layouts are
+  decided in English. The home page and the control panel show English. Platform names: English is the base
+  (`en` / `desc_en` in `shared/brand.js` and the control-panel editor), Persian is the translation.
+- Persian (RTL, correct ZWNJ half-space «می‌شود») is the second language: it must fit the same layout mirrored.
+  Pages that still show Persian (e.g. Project Control) keep working, but new design work starts from English.
+- Control panel: source strings may be Persian; `admin/i18n-en.js` shows them in English. Every new Persian string
+  shown in the panel (also `shared/releases.json` text) MUST get an English entry there.
 - Numbers in Persian UI: Persian digits (۰–۹). Dates: **Jalali** (e.g. ۱۴۰۵/۰۹/۱۰).
 - Code, comments, docs for maintainers: English.
 - Copy: short, plain, active verbs, sentence case. Buttons say exactly what happens («ذخیره»، not «تأیید»).
