@@ -19,9 +19,9 @@ class Core(unittest.TestCase):
     def tearDownClass(cls): cls.srv.shutdown(); cls.tmp.cleanup()
     def test_registry_public_and_access(self):
         s, r = call(self.base, 'GET', '/api/v1/modules'); self.assertEqual(s, 200); self.assertEqual(len(r['modules']), 12)
-        self.assertEqual([m['slug'] for m in r['modules']][:3], ['project-control', 'training', 'messenger']); self.assertNotIn('site', r['modules'][0]); self.assertFalse(r['modules'][0]['access'])
+        self.assertEqual([m['slug'] for m in r['modules']][:3], ['project-control', 'ai', 'messenger']); self.assertNotIn('site', r['modules'][0]); self.assertFalse(r['modules'][0]['access'])
         acc = {m['slug']: m['access'] for m in call(self.base, 'GET', '/api/v1/modules', token=self.tp)[1]['modules']}
-        self.assertTrue(acc['project-control']); self.assertTrue(acc['mail']); self.assertFalse(acc['executive-desk']); self.assertFalse(acc['training'])
+        self.assertTrue(acc['project-control']); self.assertTrue(acc['mail']); self.assertFalse(acc['executive-desk']); self.assertFalse(acc['ai'])
         self.assertTrue(all(m['access'] for m in call(self.base, 'GET', '/api/v1/modules', token=self.ta)[1]['modules']))
     def test_admin_upsert_module(self):
         self.assertEqual(call(self.base, 'POST', '/api/v1/admin/modules', {'slug': 'crm', 'name_fa': 'مشتریان', 'name_en': 'CRM', 'status': 'beta', 'path': '/crm/', 'site': 'msp-bi'}, self.tp)[0], 403)

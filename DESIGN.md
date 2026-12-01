@@ -37,7 +37,7 @@ Order of authority: owner's explicit words in the current task → this file →
 | # | slug | colour |
 |---|---|---|
 | I | project-control | #e0262f |
-| II | training | #f25a22 |
+| II | ai (AI engine, ex-Training) | #f25a22 |
 | III | messenger | #f7941d |
 | IV | users-panel | #fbb817 |
 | V | executive-desk | #e8d200 |

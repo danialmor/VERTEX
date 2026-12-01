@@ -20,7 +20,7 @@
     /* شماره‌ی رومی، شناسه (همان شناسه‌ی هاب)، نام و توضیح انگلیسی و فارسی، رنگ، آیکون، نشانی */
     platforms: [
       ['I', 'project-control', 'Project Control', 'کنترل پروژه', 'Scheduling and project management', 'زمان‌بندی و مدیریت پروژه', '#e0262f', 'crane', 'msp-bi/'],
-      ['II', 'training', 'Training', 'آموزش', 'Learning and development', 'یادگیری و توسعه‌ی مهارت', '#f25a22', 'cap', ''],
+      ['II', 'ai', 'AI', 'هوش مصنوعی', 'AI engine for the whole ecosystem', 'موتور هوش مصنوعی همه‌ی پلتفرم‌ها', '#f25a22', 'spark', 'ai/'],
       ['III', 'messenger', 'Messenger', 'مسنجر', 'Company communication', 'گفت‌وگوی درون‌سازمانی', '#f7941d', 'chat', 'messenger/'],
       ['IV', 'users-panel', 'User Control Panel', 'کنترل پنل کاربران', 'Accounts and permissions', 'حساب‌ها و دسترسی‌ها', '#fbb817', 'users', 'admin/'],
       ['V', 'executive-desk', 'CEO & Secretary Desk', 'میز مدیرعامل و منشی', 'Management and decisions', 'مدیریت و تصمیم‌گیری', '#e8d200', 'tie', 'aide/'],

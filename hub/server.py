@@ -28,7 +28,7 @@ EVT = re.compile(r'^[a-z][a-z0-9_.-]{1,59}$')
 # Ecosystem module registry seed: (slug, name_fa, name_en, status, path, site, color, icon). 'site' = which site grant gives access.
 MODULES = (
     ('project-control', 'کنترل پروژه', 'Project Control', 'live', '/msp-bi/', 'msp-bi', '#1f8fff', 'crane'),
-    ('training', 'آموزش', 'Training', 'planned', '', '', '#14c79a', 'cap'),
+    ('ai', 'هوش مصنوعی', 'AI', 'live', '/ai/', 'ai', '#f25a22', 'spark'),
     ('messenger', 'مسنجر مستقل', 'Messenger', 'live', '/msp-bi/', 'msp-bi', '#8b5cf6', 'chat'),
     ('users-panel', 'کنترل پنل کاربران', 'User Control Panel', 'live', '/admin/', 'admin', '#fb923c', 'users'),
     ('executive-desk', 'مدیرعامل و منشی', 'CEO & Secretary Desk', 'live', '/aide/', 'aide', '#22d3ee', 'tie'),
