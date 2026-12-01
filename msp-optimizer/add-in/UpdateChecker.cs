@@ -57,22 +57,30 @@ internal static class UpdateChecker {
  foreach(var r in releases){string t=Convert.ToString(r["tag_name"]);if(IsEligible(current,t,Convert.ToBoolean(r["draft"]),Convert.ToBoolean(r["prerelease"]))&&(best==null||CompareTags(t,best)>0))best=t;}
  return best;
  }
- internal static byte[] FetchPackage(string tag){
+ internal static void VerifyPackage(string tag,byte[] manifest,byte[] signature,byte[] data){
  Version parsed;int beta;if(!ParseTag(tag,out parsed,out beta))throw new IOException("Invalid tag");
+ if(manifest.Length>65536||signature.Length>8192||data.Length>200000000)throw new IOException("Package exceeds limits");
  var js=new JavaScriptSerializer{MaxJsonLength=65536};
- if(string.IsNullOrEmpty(TrustedPublicKey))throw new InvalidOperationException("Release signing key not provisioned; automatic installation disabled.");
- string baseUrl=Root+tag+"/";byte[] manifest=Get(baseUrl+"msp-manifest.json",65536),signature=Get(baseUrl+"msp-manifest.sig",8192);
  using(var rsa=new RSACryptoServiceProvider()){rsa.PersistKeyInCsp=false;rsa.FromXmlString(TrustedPublicKey);if(!rsa.VerifyData(manifest,CryptoConfig.MapNameToOID("SHA256"),signature))throw new CryptographicException("Invalid release signature");}
  var m=js.Deserialize<Dictionary<string,object>>(System.Text.Encoding.UTF8.GetString(manifest));
  if(Convert.ToString(m["tag"])!=tag||Convert.ToString(m["asset"])!="VERTEX-MSP-Setup.exe")throw new IOException("Manifest mismatch");
- byte[] data=Get(baseUrl+"VERTEX-MSP-Setup.exe",200000000);
  using(var sha=SHA256.Create()){if(!string.Equals(Hex(sha.ComputeHash(data)),Convert.ToString(m["sha256"]),StringComparison.OrdinalIgnoreCase))throw new CryptographicException("Package hash mismatch");}
- return data;
+ }
+ internal static void StagePackage(string tag,string directory){
+ Version parsed;int beta;if(!ParseTag(tag,out parsed,out beta))throw new IOException("Invalid tag");
+ string baseUrl=Root+tag+"/";byte[] manifest=Get(baseUrl+"msp-manifest.json",65536),signature=Get(baseUrl+"msp-manifest.sig",8192),data=Get(baseUrl+"VERTEX-MSP-Setup.exe",200000000);
+ VerifyPackage(tag,manifest,signature,data);
+ WriteNew(Path.Combine(directory,"msp-manifest.json"),manifest);WriteNew(Path.Combine(directory,"msp-manifest.sig"),signature);WriteNew(Path.Combine(directory,"VERTEX-MSP-Setup.exe"),data);
+ }
+ internal static void WriteNew(string path,byte[] data){using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(data,0,data.Length);f.Flush(true);}}
+ internal static void LaunchUpdater(string argument){
+ var helper=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"VERTEX","MSPOptimizer","VertexUpdater.exe");
+ Process.Start(new ProcessStartInfo(helper,argument){UseShellExecute=true,Verb="runas"});
  }
  internal static async void Check(bool interactive){
  if(!interactive&&(!AutoCheck||CheckInterval!="startup"))return;
  if(Interlocked.Exchange(ref running,1)!=0)return;
- try{Status="Checking";var tag=await Task.Run(()=>FindLatest());if(tag!=null){Status="Update available: "+tag;if(interactive && MessageBox.Show("Install "+tag+"? Save and close all Project windows when requested. A verified recovery installer is required.","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){var helper=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"VERTEX","MSPOptimizer","VertexUpdater.exe");Process.Start(new ProcessStartInfo(helper){UseShellExecute=true,Verb="runas"});}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
+ try{Status="Checking";var tag=await Task.Run(()=>FindLatest());if(tag!=null){Status="Update available: "+tag;if(interactive && MessageBox.Show("Install "+tag+"? Save and close all Project windows when requested. A verified recovery installer is required.","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){LaunchUpdater(tag);}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
  catch(Exception ex){Status="Update unavailable: "+ex.Message;if(interactive)MessageBox.Show(Status);}
  finally{Interlocked.Exchange(ref running,0);}
  }

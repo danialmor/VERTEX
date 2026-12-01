@@ -8,8 +8,8 @@
   "productionInstaller": false,
   "cloudIntegration": "planned",
   "updated": "2026-12-01",
-  "sourceMilestone": "1.8.0-beta.1 DPA stage 1",
-  "updateStatus": "Beta selection and full-package installer candidate; signed recovery and runtime acceptance pending",
+  "sourceMilestone": "1.8.0-beta.1 DPA stage 2",
+  "updateStatus": "Signed full-package candidate with persistent recovery journal and manual rollback; runtime acceptance pending",
   "updatePreferences": {
     "autoCheck": true,
     "autoDownload": true,
