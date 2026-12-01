@@ -134,3 +134,6 @@ Production implementation preserves existing plugin analysis tabs and subscripti
 
 
 2026-12-01: Plugin-only workspace refinement: searchable grid/list, project creation, source identity dialog, architectural illustrative covers. Existing cloud repository and analysis callbacks retained. Not pixel exact; browser tests pending. Revert commit to roll back.
+
+
+2026-12-01 — Plugin frontend: five primary navigation controls, analysis disclosure, themed project cards, real repository metrics, status overlays, registration dialog. Connection opens existing overview connection controls; history uses existing sync view. Illustrative SVG covers retained. No backend changes. Two inline scripts syntax checked; browser and Pages verification pending. Revert commit for rollback.
