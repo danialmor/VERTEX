@@ -1,0 +1,18 @@
+/* VERTEX · Theme adapter (VX-040): maps the Theme project's tokens (--t-*) onto VERTEX tokens. Active only with html[data-vxt]
+   (set by shared/theme/bridge.js when the visitor chose a Theme). !important because pages set some tokens inline (Project Control applyDS). */
+/* Project Control and the other glass platforms */
+html[data-vxt]{--bg1:var(--t-bg)!important;--bg2:var(--t-bg2)!important;--bg3:var(--t-surface2)!important;
+ --glass:var(--t-glass)!important;--glass2:var(--t-glass-lat)!important;--ink:var(--t-ink)!important;--ink2:var(--t-soft)!important;--muted:var(--t-faint)!important;
+ --line:var(--t-line)!important;--line2:var(--t-line-strong)!important;--card-border:var(--t-line)!important;
+ --brand:var(--t-accent)!important;--primary:var(--t-accent)!important;--on-primary:var(--t-on-accent)!important;--rail:var(--t-surface2)!important;
+ --red:var(--t-danger)!important;--sb-thumb:var(--t-line-strong)!important}
+/* User Control Panel (TailAdmin tokens) */
+html[data-vxt][data-vxui=panel]{--bg:var(--t-bg)!important;--card:var(--t-surface)!important;--card2:var(--t-surface2)!important;--side:var(--t-surface)!important;--sideInk:var(--t-ink)!important;
+ --faint:var(--t-faint)!important;--brand6:var(--t-accent2)!important;--brand50:var(--t-accent-soft)!important;--brand100:var(--t-accent-mid)!important;--blue:var(--t-accent)!important;--pri:var(--t-accent)!important;--pri-ink:var(--t-on-accent)!important;--ok:var(--t-ok)!important;--bad:var(--t-danger)!important;--badS:var(--t-danger-bg)!important;--bg2:var(--t-bg2)!important}
+html[data-vxt] body{background-color:var(--t-bg)}
+html[data-vxt][data-vxui=panel] body{background-image:radial-gradient(60% 40% at 0% 0%,var(--t-mesh1),transparent 70%),radial-gradient(50% 40% at 100% 100%,var(--t-mesh2),transparent 72%);background-attachment:fixed}
+/* Plugin Center accent follows the theme */
+html[data-vxt] #v-plugin.vxpc{--pg:var(--t-accent);--pg2:var(--t-accent2);--pgS:var(--t-accent-soft)}
+/* pure-black glass themes: deeper blur, no coloured wash on the page */
+html[data-vxt=obsidian],html[data-vxt=onyx]{--g-blur:var(--t-blur,24px)}
+html[data-vxt=obsidian] body,html[data-vxt=onyx] body{background-color:#000!important}

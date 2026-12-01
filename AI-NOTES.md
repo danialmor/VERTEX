@@ -48,3 +48,9 @@
 
 ## DESIGN.md (1405/09/10)
 - Root `DESIGN.md` is the mandatory design law (owner request). Read it before any UI change; update it when a design rule changes.
+
+## VX-040/041 (1405/09/10)
+- Theme project (github.com/danialmor/theme v1.1, adds pure-black glass themes obsidian/onyx) is loaded on every page by `shared/theme/bridge.js` (via auth.js); `shared/theme/adapter.css` maps --t-* onto VERTEX tokens under html[data-vxt]. Choice = localStorage vxThemeRepo {light,dark}; default dark = obsidian. VERTEX keeps its own light/dark switch; bridge calls Theme.use/setDark.
+- Per-person settings: `shared/prefs.js` saves vx.theme, dsDisp2 (Project Control display settings) and vxThemeRepo into the user profile (`/me/profile` → prefs, JSON, max 6000) and restores them on every page/device. hub/server.py and demo.js accept `prefs`.
+- Display settings drawer: 520px, 2 per row, theme rows, colours for every real project, whole drawer scrolls.
+- VXCTX: one context menu (right-click / long-press / ⋯) in Project Control: plugin cards (open, edit identity, versions, copy code/file, delete) and Design Planning rows (edit, status, progress, designer, +7 days, Rev+1, copy, delete).
