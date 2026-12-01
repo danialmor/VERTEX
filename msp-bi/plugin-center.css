@@ -210,3 +210,11 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 @media (max-width:860px){.vxpc-ctlg{grid-template-columns:1fr}.vxpc-plugs{grid-template-columns:repeat(2,1fr)}}
 .vxpc #vxplUpBox{display:none!important}
 .vxpc #vxplAboutOverview{display:none!important}
+/* list mode: long names shorten, actions never leave the card */
+.vxpc .vxpl-rows .vxpl-cb{flex:1 1 auto;min-width:0}
+.vxpc .vxpl-ttl,.vxpc .vxpl-ttl>div{min-width:0}
+.vxpc .vxpl-ttl h3{flex:0 1 auto}
+.vxpc .vxpl-rows .vxpl-metrics{flex:0 0 300px}
+.vxpc .vxpl-rows .vxpl-act{flex:0 0 auto;display:flex;gap:8px}
+.vxpc .vxpl-rows .vxpl-act .vxpl-btn{flex:none;width:auto;padding:0 14px}
+@media (max-width:1180px){.vxpc .vxpl-rows .vxpl-metrics{flex-basis:240px}}
