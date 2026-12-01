@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 namespace UniversalMspOptimizer {
 internal static class UpdateChecker {
- internal const string Build="1.7.2";
+ internal const string Build="1.8.0-beta.1";
  internal const bool AutoCheck=true, AutoDownload=true, KeepPreviousVersion=true;
  internal const string CheckInterval="startup";
  // Owner-provisioned V2 public verification key; private key stays offline.
@@ -30,14 +30,35 @@ internal static class UpdateChecker {
  }throw new IOException("Too many redirects");
  }
  static string Hex(byte[] b){return BitConverter.ToString(b).Replace("-","").ToLowerInvariant();}
+ // A stable installation never opts into prereleases. Beta builds may upgrade to
+ // a newer beta or stable build; stable wins over beta at the same numeric version.
+ internal static bool ParseTag(string tag,out Version version,out int beta){
+ version=null;beta=0;
+ var m=System.Text.RegularExpressions.Regex.Match(tag??"",@"\Amsp-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.([1-9][0-9]*))?\z");
+ if(!m.Success||!Version.TryParse(m.Groups[1].Value+"."+m.Groups[2].Value+"."+m.Groups[3].Value,out version))return false;
+ if(m.Groups[4].Success&&(!int.TryParse(m.Groups[4].Value,out beta)||beta<=0))return false;
+ return true;
+ }
+ internal static int CompareTags(string left,string right){
+ Version a,b;int x,y;
+ if(!ParseTag(left,out a,out x)||!ParseTag(right,out b,out y))throw new ArgumentException("Invalid MSP release tag");
+ int c=a.CompareTo(b);if(c!=0)return c;
+ if(x==y)return 0;if(x==0)return 1;if(y==0)return -1;return x.CompareTo(y);
+ }
+ internal static bool IsEligible(string current,string candidate,bool draft,bool prerelease){
+ Version a,b;int x,y;
+ if(draft||!ParseTag(current,out a,out x)||!ParseTag(candidate,out b,out y)||prerelease!=(y>0))return false;
+ return (x>0||y==0)&&CompareTags(candidate,current)>0;
+ }
  internal static string FindLatest(){
- var js=new JavaScriptSerializer{MaxJsonLength=4000000};var releases=js.Deserialize<List<Dictionary<string,object>>>(System.Text.Encoding.UTF8.GetString(Get("https://api.github.com/repos/danialmor/VERTEX/releases?per_page=100",4000000)));
- Version current=Version.Parse(Build.Split('-')[0]),best=null;string tag=null;bool development=Build.Contains("-");
- foreach(var r in releases){string t=Convert.ToString(r["tag_name"]);Version v;if(Convert.ToBoolean(r["draft"])||Convert.ToBoolean(r["prerelease"])||!t.StartsWith("msp-v",StringComparison.Ordinal)||!Version.TryParse(t.Substring(5),out v)||v.Build<0||v.Revision>=0)continue;if((v>current||(development&&v==current))&&(best==null||v>best)){best=v;tag=t;}}
- return tag;
+ var js=new JavaScriptSerializer{MaxJsonLength=4000000};
+ var releases=js.Deserialize<List<Dictionary<string,object>>>(System.Text.Encoding.UTF8.GetString(Get("https://api.github.com/repos/danialmor/VERTEX/releases?per_page=100",4000000)));
+ string current="msp-v"+Build,best=null;
+ foreach(var r in releases){string t=Convert.ToString(r["tag_name"]);if(IsEligible(current,t,Convert.ToBoolean(r["draft"]),Convert.ToBoolean(r["prerelease"]))&&(best==null||CompareTags(t,best)>0))best=t;}
+ return best;
  }
  internal static byte[] FetchPackage(string tag){
- if(!System.Text.RegularExpressions.Regex.IsMatch(tag,@"\Amsp-v[0-9]+\.[0-9]+\.[0-9]+\z"))throw new IOException("Invalid tag");
+ Version parsed;int beta;if(!ParseTag(tag,out parsed,out beta))throw new IOException("Invalid tag");
  var js=new JavaScriptSerializer{MaxJsonLength=65536};
  if(string.IsNullOrEmpty(TrustedPublicKey))throw new InvalidOperationException("Release signing key not provisioned; automatic installation disabled.");
  string baseUrl=Root+tag+"/";byte[] manifest=Get(baseUrl+"msp-manifest.json",65536),signature=Get(baseUrl+"msp-manifest.sig",8192);
@@ -51,7 +72,7 @@ internal static class UpdateChecker {
  internal static async void Check(bool interactive){
  if(!interactive&&(!AutoCheck||CheckInterval!="startup"))return;
  if(Interlocked.Exchange(ref running,1)!=0)return;
- try{Status="Checking";var tag=await Task.Run(()=>FindLatest());if(tag!=null){Status="Update available: "+tag;if(MessageBox.Show("Update available. Save and close all Project windows after approving the updater. Continue?","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){var helper=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"VERTEX","MSPOptimizer","VertexUpdater.exe");Process.Start(new ProcessStartInfo(helper){UseShellExecute=true,Verb="runas"});}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
+ try{Status="Checking";var tag=await Task.Run(()=>FindLatest());if(tag!=null){Status="Update available: "+tag;if(interactive && MessageBox.Show("Install "+tag+"? Save and close all Project windows when requested. A verified recovery installer is required.","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){var helper=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"VERTEX","MSPOptimizer","VertexUpdater.exe");Process.Start(new ProcessStartInfo(helper){UseShellExecute=true,Verb="runas"});}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
  catch(Exception ex){Status="Update unavailable: "+ex.Message;if(interactive)MessageBox.Show(Status);}
  finally{Interlocked.Exchange(ref running,0);}
  }

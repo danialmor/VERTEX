@@ -19,3 +19,7 @@ Added ProjectRegistry.cs, changed Connect.cs, SnapshotReader.cs and LocalBridge.
 GET /v1/projects returns object keyed by project GUID; GET /v1/snapshot?projectId=<GUID> returns selected snapshot or 404. Same bearer and origin checks as legacy endpoint.
 
 An authenticated empty bridge returns an empty project map and HTTP 404 for a missing snapshot. Get Token does not capture project data.
+
+
+## 2026-12-01 — DPA stage 1 / 1.8.0-beta.1 source candidate
+Changed UpdateChecker, independent updater, Setup.iss, signing script, build script and version tests. Canonical beta/stable tags, monotonic version selection, stable channel isolation, one explicit Ribbon consent plus UAC, full installer replacement with signed current recovery package required. Startup checks only; automatic background download not implemented. Silent installer suppresses redundant experimental prompt; protected install path and host checks retained. Eight version policy tests wired into build; not run at commit time. No private key, release, main merge or Windows runtime verification. Recovery journal, health check, authenticated central status, module configuration and signing remain pending. Rollback: revert this source commit. Next: inspect hosted CI and implement transaction recovery.

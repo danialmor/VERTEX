@@ -5,7 +5,7 @@ param(
  [Parameter(Mandatory=$true)][string]$OutputDirectory
 )
 $ErrorActionPreference='Stop'
-if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Stable numeric version required'}
+if($Version -cnotmatch '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.[1-9][0-9]*)?\z'){throw 'Canonical stable or beta version required'}
 $setup=(Resolve-Path -LiteralPath $SetupPath).Path
 $key=(Resolve-Path -LiteralPath $PrivateKeyPath).Path
 $repo=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path

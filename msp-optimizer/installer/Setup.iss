@@ -1,4 +1,4 @@
-#define AppVersion "1.7.2"
+#define AppVersion "1.8.0-beta.1"
 [Setup]
 AppId=UniversalMspOptimizer
 AppName=VERTEX MSP (Release Candidate)
@@ -40,7 +40,7 @@ begin
  Result := Pos('project', Lowercase(Products)) > 0;
  end else Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Office\16.0\MS Project');
  if not Result then MsgBox('Microsoft Project desktop x64 is required. Install a licensed compatible version first.', mbError, MB_OK);
- if Result then Result := MsgBox('Experimental build. Close Microsoft Project before continuing. Use disposable MPP copies only. Continue?', mbConfirmation, MB_YESNO) = IDYES;
+ if Result then Result := SuppressibleMsgBox('Experimental build. Close Microsoft Project before continuing. Use disposable MPP copies only. Continue?', mbConfirmation, MB_YESNO, IDYES) = IDYES;
 end;
 function HasNet48(): Boolean;
 var Release: Cardinal;

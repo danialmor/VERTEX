@@ -81,3 +81,7 @@ Scoped responsive project cards, four-column KPI layout, architectural vector pl
 
 ## 2026-12-01 — Execution policy
 Recorded owner execution-first preference in AGENTS.md. Documentation only; no runtime or version change. Verification: repository commit; no build required. Rollback: revert this documentation commit. Next: implement and test DPA full-package update.
+
+
+## 2026-12-01 — DPA stage 1 / 1.8.0-beta.1 source candidate
+Changed UpdateChecker, independent updater, Setup.iss, signing script, build script and version tests. Canonical beta/stable tags, monotonic version selection, stable channel isolation, one explicit Ribbon consent plus UAC, full installer replacement with signed current recovery package required. Startup checks only; automatic background download not implemented. Silent installer suppresses redundant experimental prompt; protected install path and host checks retained. Eight version policy tests wired into build; not run at commit time. No private key, release, main merge or Windows runtime verification. Recovery journal, health check, authenticated central status, module configuration and signing remain pending. Rollback: revert this source commit. Next: inspect hosted CI and implement transaction recovery.

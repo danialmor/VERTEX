@@ -13,6 +13,10 @@ $project=Join-Path $PSScriptRoot '..\add-in\UniversalMspOptimizer.csproj'
 if($LASTEXITCODE -ne 0){throw 'MSBuild failed'}
 & msbuild (Join-Path $PSScriptRoot '..\updater\VertexUpdater.csproj') /t:Rebuild /p:Configuration=Release /p:PlatformTarget=x64
 if($LASTEXITCODE -ne 0){throw 'Updater build failed'}
+& msbuild (Join-Path $PSScriptRoot '..\tests\DpaVersionTests.csproj') /t:Rebuild /p:Configuration=Release /p:PlatformTarget=x64
+if($LASTEXITCODE -ne 0){throw 'DPA version test build failed'}
+& (Join-Path $PSScriptRoot '..\tests\bin\Release\DpaVersionTests.exe')
+if($LASTEXITCODE -ne 0){throw 'DPA version tests failed'}
 $iscc=@(foreach($root in @($env:ProgramFiles,${env:ProgramFiles(x86)})){foreach($v in @(7,6)){if($root){Join-Path $root "Inno Setup $v\ISCC.exe"}}}) | Where-Object {Test-Path $_} | Select-Object -First 1
 if(!$iscc){throw 'Inno Setup 6 or 7 missing'}
 & $iscc (Join-Path $PSScriptRoot 'Setup.iss')

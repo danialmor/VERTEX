@@ -32,7 +32,8 @@ internal static class Program {
  }
  if(!string.Equals(Path.GetDirectoryName(Path.GetDirectoryName(self)),Recovery,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid worker location");
  using(var mutex=new Mutex(false,@"Global\VERTEX-MSP-Update")){
- if(!mutex.WaitOne(0))throw new InvalidOperationException("Another update is running");
+ bool acquired=false;try{acquired=mutex.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
+ if(!acquired)throw new InvalidOperationException("Another update is running");
  try{
  WaitClosed();
  string current="msp-v"+UpdateChecker.Build;
@@ -43,7 +44,8 @@ internal static class Program {
  // Fail closed if a signed recovery installer for the current build is unavailable.
  File.WriteAllBytes(previous,UpdateChecker.FetchPackage(current));
  File.WriteAllBytes(next,UpdateChecker.FetchPackage(tag));
- if(MessageBox.Show("Install "+tag+"? A verified recovery installer is ready.","VERTEX MSP",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+ // The Ribbon action already requested consent; UAC authorizes this helper.
+ // Re-check the host immediately before installation.
  int code=Install(next);
  if(code!=0){int rollback=Install(previous);MessageBox.Show("Update failed ("+code+"). Recovery installer exit code: "+rollback+". Verify Project before use.");}
  else MessageBox.Show("Installer completed. Reopen Project and verify the ribbon and connection.");
