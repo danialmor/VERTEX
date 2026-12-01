@@ -58,11 +58,14 @@ internal static class UpdateChecker {
  foreach(var r in releases){string t=Convert.ToString(r["tag_name"]);if(IsEligible(current,t,Convert.ToBoolean(r["draft"]),Convert.ToBoolean(r["prerelease"]))&&(best==null||CompareTags(t,best)>0))best=t;}
  return best;
  }
+ internal static void VerifySignature(byte[] payload,byte[] signature){
+ using(var rsa=new RSACryptoServiceProvider()){rsa.PersistKeyInCsp=false;rsa.FromXmlString(TrustedPublicKey);if(!rsa.VerifyData(payload,CryptoConfig.MapNameToOID("SHA256"),signature))throw new CryptographicException("Invalid signature");}
+ }
  internal static void VerifyPackage(string tag,byte[] manifest,byte[] signature,byte[] data){
  Version parsed;int beta;if(!ParseTag(tag,out parsed,out beta))throw new IOException("Invalid tag");
  if(manifest.Length>65536||signature.Length>8192||data.Length>200000000)throw new IOException("Package exceeds limits");
  var js=new JavaScriptSerializer{MaxJsonLength=65536};
- using(var rsa=new RSACryptoServiceProvider()){rsa.PersistKeyInCsp=false;rsa.FromXmlString(TrustedPublicKey);if(!rsa.VerifyData(manifest,CryptoConfig.MapNameToOID("SHA256"),signature))throw new CryptographicException("Invalid release signature");}
+ VerifySignature(manifest,signature);
  var m=js.Deserialize<Dictionary<string,object>>(System.Text.Encoding.UTF8.GetString(manifest));
  if(Convert.ToString(m["tag"])!=tag||Convert.ToString(m["asset"])!="VERTEX-MSP-Setup.exe")throw new IOException("Manifest mismatch");
  using(var sha=SHA256.Create()){if(!string.Equals(Hex(sha.ComputeHash(data)),Convert.ToString(m["sha256"]),StringComparison.OrdinalIgnoreCase))throw new CryptographicException("Package hash mismatch");}

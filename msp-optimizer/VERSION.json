@@ -6,9 +6,9 @@
   "compiledDll": "1.8.0-beta.1 build pending",
   "ribbon": "user-confirmed Inspect and local connection",
   "productionInstaller": false,
-  "cloudIntegration": "Authenticated local status endpoint source added; remote pairing and site consumer pending",
+  "cloudIntegration": "Authenticated local status + signed Ribbon policy consumer source; server signing/auth and live site consumer pending",
   "updated": "2026-12-01",
-  "sourceMilestone": "1.8.0-beta.1 DPA stage 3a",
+  "sourceMilestone": "1.8.0-beta.1 DPA stage 3b",
   "updateStatus": "Signed full-package candidate with persistent recovery journal and manual rollback; runtime acceptance pending",
   "updatePreferences": {
     "autoCheck": true,
