@@ -10,9 +10,9 @@
   var ed = null, MAP = null, sel = null, dirty = false, saveT = 0, loading = false;
 
   /* انواع رابطه و انواع گره */
-  var REL = { auth: ['ورود و دسترسی', '#6c3cf0'], data: ['داده', '#0e9f6e'], event: ['رویداد و اعلان', '#f59e0b'], file: ['فایل', '#0ea5e9'], link: ['پیوند صفحه', '#94a3b8'], plan: ['برنامه‌ی آینده', '#e11d48'] };
-  var KIND = { core: 'هسته', plat: 'پلتفرم', page: 'صفحه', data: 'داده', ext: 'سرویس بیرونی', role: 'نقش کاربر', note: 'یادداشت' };
-  var STAT = { live: ['فعال', '#0e9f6e'], build: ['در دست ساخت', '#f59e0b'], planned: ['برنامه‌ریزی‌شده', '#94a3b8'] };
+  var REL = { auth: ['Sign-in and access', '#6c3cf0'], data: ['Data', '#0e9f6e'], event: ['Events and notifications', '#f59e0b'], file: ['File', '#0ea5e9'], link: ['Page link', '#94a3b8'], plan: ['Roadmap', '#e11d48'] };
+  var KIND = { core: 'Core', plat: 'Platform', page: 'Page', data: 'Data', ext: 'External service', role: 'User role', note: 'Note' };
+  var STAT = { live: ['Active', '#0e9f6e'], build: ['In progress', '#f59e0b'], planned: ['Scheduled', '#94a3b8'] };
   var ICON = { core: '◆', page: '▭', data: '▤', ext: '☁', role: '☺', note: '✎' };
 
   function loadLib() {
@@ -31,7 +31,7 @@
   function nodeHtml(d) {
     var st = STAT[d.status] || null, c = d.color || '#6c3cf0';
     return '<div class="smn k-' + d.kind + '" style="--c:' + esc(c) + '"><span class="smn-n">' + esc(d.n || ICON[d.kind] || '•') + '</span><div class="smn-t"><b>' + esc(d.title || '') + '</b><small>' + esc(d.sub || '') + '</small></div>'
-      + (st ? '<i class="smn-s" style="background:' + st[1] + '" title="' + st[0] + '"></i>' : '') + (d.note ? '<em class="smn-m" title="توضیح دارد">✎</em>' : '') + '</div>';
+      + (st ? '<i class="smn-s" style="background:' + st[1] + '" title="' + st[0] + '"></i>' : '') + (d.note ? '<em class="smn-m" title="Has notes">✎</em>' : '') + '</div>';
   }
   function addNode(d, x, y) { var io = d.kind === 'note' ? 0 : 1; return ed.addNode(d.kind, io, io, x, y, 'k-' + d.kind, d, nodeHtml(d)) }
   function nodes() { return ed.drawflow.drawflow.Home.data }
@@ -50,18 +50,18 @@
   function seed(mods) {
     var st = {}; (mods || []).forEach(function (m) { st[m.slug] = m.status === 'live' ? 'live' : 'planned' });
     var ids = {}, B = window.BRAND, PL = B.platforms, live = PL.filter(function (p) { return st[p.slug] === 'live' }), rest = PL.filter(function (p) { return st[p.slug] !== 'live' });
-    ids.land = addNode({ kind: 'page', title: 'صفحه‌ی اصلی', sub: 'معرفی و ورود', status: 'live', color: '#94a3b8' }, 0, 120);
-    ids.sign = addNode({ kind: 'page', title: 'ورود یکپارچه', sub: 'نام کاربری یا کد اختصاصی', status: 'live', color: '#94a3b8' }, 0, 300);
-    ids.core = addNode({ kind: 'core', title: 'هسته‌ی مرکزی', sub: 'هویت · API · پایگاه‌داده · AI · دسترسی‌ها', status: 'live', color: '#6c3cf0' }, 300, 300);
-    ids.bus = addNode({ kind: 'core', n: '⇄', title: 'لایه‌ی یکپارچه‌سازی', sub: 'رویدادها و رابطه‌ی بین بخش‌ها', status: 'live', color: '#f59e0b' }, 300, 500);
-    ids.sub = addNode({ kind: 'data', title: 'اشتراک‌ها', sub: 'شرکت‌ها، بسته‌ها، سطح‌ها', status: 'live', color: '#0e9f6e' }, 300, 110);
+    ids.land = addNode({ kind: 'page', title: 'Home page', sub: 'Intro and sign-in', status: 'live', color: '#94a3b8' }, 0, 120);
+    ids.sign = addNode({ kind: 'page', title: 'Single sign-on', sub: 'Username or personal code', status: 'live', color: '#94a3b8' }, 0, 300);
+    ids.core = addNode({ kind: 'core', title: 'Central core', sub: 'هویت · API · پایگاه‌داده · AI · دسترسی‌ها', status: 'live', color: '#6c3cf0' }, 300, 300);
+    ids.bus = addNode({ kind: 'core', n: '⇄', title: 'Integration layer', sub: 'Events and relations between parts', status: 'live', color: '#f59e0b' }, 300, 500);
+    ids.sub = addNode({ kind: 'data', title: 'Subscriptions', sub: 'Companies, plans, levels', status: 'live', color: '#0e9f6e' }, 300, 110);
     var put = function (list, x, y0) { list.forEach(function (p, i) { ids[p.slug] = addNode({ kind: 'plat', slug: p.slug, n: p.n, title: p.fa, sub: p.desc_fa, color: p.color, status: st[p.slug] || 'planned' }, x, y0 + i * 104) }) };
     put(live, 620, 0); put(rest, 920, 52);
     MAP.rel = {};
     var con = function (a, b, t, note) { if (!ids[a] || !ids[b]) return; ed.addConnection(ids[a], ids[b], 'output_1', 'input_1'); MAP.rel[relKey(ids[a], ids[b])] = { type: t, note: note || '' } };
-    con('land', 'sign', 'link', 'دکمه‌ی Sign in'); con('sign', 'core', 'auth', 'بررسی رمز و ساخت نشست'); con('sub', 'core', 'data', 'ظرفیت، سطح‌ها و بخش‌های هر شرکت'); con('core', 'bus', 'event', 'هر ذخیره یک رویداد می‌سازد');
-    PL.forEach(function (p) { con('core', p.slug, st[p.slug] === 'live' ? 'auth' : 'plan', st[p.slug] === 'live' ? 'یک ورود برای همه' : 'هنوز ساخته نشده') });
-    con('project-control', 'mail', 'data', 'نامه‌ی هر پروژه'); con('project-control', 'file-manager', 'file', 'نقشه‌ها و پیوست‌ها'); con('project-control', 'messenger', 'event', 'گفت‌وگوی هر پروژه'); con('executive-desk', 'project-control', 'data', 'نمای مدیرعامل از پروژه‌ها');
+    con('land', 'sign', 'link', 'دکمه‌ی Sign in'); con('sign', 'core', 'auth', 'Checking password and creating session'); con('sub', 'core', 'data', 'Capacity, levels and parts of each company'); con('core', 'bus', 'event', 'Every save creates an event');
+    PL.forEach(function (p) { con('core', p.slug, st[p.slug] === 'live' ? 'auth' : 'plan', st[p.slug] === 'live' ? 'One sign-in for everything' : 'Not built yet') });
+    con('project-control', 'mail', 'data', 'Letters of each project'); con('project-control', 'file-manager', 'file', 'Drawings and attachments'); con('project-control', 'messenger', 'event', 'Each project’s chat'); con('executive-desk', 'project-control', 'data', 'CEO view of projects');
   }
 
   /* ───── بازرس (ستون کناری) ───── */
@@ -72,10 +72,10 @@
     box.onclick = function (e) { var b = e.target.closest('[data-ro]'); if (b) { sel = { t: 'rel', o: b.dataset.ro, i: b.dataset.ri }; inspect() } };
     if (!sel) {
       var N = nodes(), c = 0, withNote = 0, r = 0; Object.keys(N).forEach(function (k) { c++; if (N[k].data.note) withNote++ }); eachRel(function () { r++ });
-      box.innerHTML = '<h3>نقشه‌ی اکوسیستم</h3><p class="sm-p">روی هر بخش بزنید تا توضیحش را بنویسید. برای وصل کردن، نقطه‌ی سمت راست یک بخش را بکشید و روی نقطه‌ی سمت چپ بخش دیگر رها کنید.</p>'
-        + '<div class="sm-k"><div><b>' + fa(c) + '</b><span>بخش</span></div><div><b>' + fa(r) + '</b><span>رابطه</span></div><div><b>' + fa(withNote) + '</b><span>توضیح‌دار</span></div></div>'
-        + '<h4>راهنمای رنگ رابطه‌ها</h4><ul class="sm-lg">' + Object.keys(REL).map(function (k) { return '<li><i style="background:' + REL[k][1] + '"></i>' + REL[k][0] + '</li>' }).join('') + '</ul>'
-        + '<h4>وضعیت بخش‌ها</h4><ul class="sm-lg">' + Object.keys(STAT).map(function (k) { return '<li><i class="dot" style="background:' + STAT[k][1] + '"></i>' + STAT[k][0] + '</li>' }).join('') + '</ul>';
+      box.innerHTML = '<h3>Ecosystem map</h3><p class="sm-p">Tap a part to write its note. To connect, drag the dot on a part’s right to the dot on another part’s left.</p>'
+        + '<div class="sm-k"><div><b>' + fa(c) + '</b><span>Part</span></div><div><b>' + fa(r) + '</b><span>Relation</span></div><div><b>' + fa(withNote) + '</b><span>With notes</span></div></div>'
+        + '<h4>Relation colour guide</h4><ul class="sm-lg">' + Object.keys(REL).map(function (k) { return '<li><i style="background:' + REL[k][1] + '"></i>' + REL[k][0] + '</li>' }).join('') + '</ul>'
+        + '<h4>Parts status</h4><ul class="sm-lg">' + Object.keys(STAT).map(function (k) { return '<li><i class="dot" style="background:' + STAT[k][1] + '"></i>' + STAT[k][0] + '</li>' }).join('') + '</ul>';
       return;
     }
     if (sel.t === 'node') {
@@ -83,22 +83,22 @@
       var li = function (o, i) { var r = MAP.rel[relKey(o, i)] || { type: 'data' }; return '<li><button type="button" class="sm-rl" data-ro="' + o + '" data-ri="' + i + '"><i style="background:' + (REL[r.type] || REL.data)[1] + '"></i><span>' + esc(title(o === String(sel.id) ? i : o)) + '</span><small>' + (REL[r.type] || REL.data)[0] + '</small></button></li>' };
       box.innerHTML = '<div class="sm-hd"><span class="sm-bd" style="background:' + esc(d.color || '#6c3cf0') + '">' + esc(d.n || ICON[d.kind] || '•') + '</span><div><small>' + KIND[d.kind] + '</small><h3>' + esc(d.title) + '</h3></div></div>'
         + '<label class="f">نام' + (fixed ? ' <small>(از ریشه‌ی برند)</small>' : '') + '<input id="smT" value="' + esc(d.title) + '"' + (fixed ? ' readonly' : '') + '></label>'
-        + '<label class="f">توضیح کوتاه<input id="smS" value="' + esc(d.sub || '') + '"></label>'
-        + (d.kind === 'note' ? '' : '<label class="f">وضعیت<select id="smSt">' + Object.keys(STAT).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + STAT[k][0] + '</option>' }).join('') + '</select></label>')
-        + '<label class="f">توضیح شما برای این بخش<textarea id="smN" rows="6" placeholder="این بخش چه کاری می‌کند؟ چه کسی از آن استفاده می‌کند؟ چه داده‌ای می‌گیرد و چه چیزی تحویل می‌دهد؟">' + esc(d.note || '') + '</textarea></label>'
-        + '<h4>می‌فرستد به <em>' + fa(R.out.length) + '</em></h4><ul class="sm-rs">' + (R.out.map(function (i) { return li(String(sel.id), i) }).join('') || '<li class="sm-e">هنوز رابطه‌ای نیست.</li>') + '</ul>'
-        + '<h4>می‌گیرد از <em>' + fa(R.inn.length) + '</em></h4><ul class="sm-rs">' + (R.inn.map(function (o) { return li(o, String(sel.id)) }).join('') || '<li class="sm-e">هنوز رابطه‌ای نیست.</li>') + '</ul>'
-        + '<div class="row">' + (d.slug && window.BRAND.platform(d.slug) && window.BRAND.platform(d.slug).href ? '<a class="btn s" target="_blank" rel="noopener" href="' + esc(window.BRAND.platform(d.slug).href) + '">باز کردن این بخش</a>' : '') + (fixed || d.kind === 'core' ? '' : '<button class="btn s d" type="button" id="smDel">حذف از نقشه</button>') + '</div>';
+        + '<label class="f">Short description<input id="smS" value="' + esc(d.sub || '') + '"></label>'
+        + (d.kind === 'note' ? '' : '<label class="f">Status<select id="smSt">' + Object.keys(STAT).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + STAT[k][0] + '</option>' }).join('') + '</select></label>')
+        + '<label class="f">Your note for this part<textarea id="smN" rows="6" placeholder="What does this part do? Who uses it? What data does it take and deliver?">' + esc(d.note || '') + '</textarea></label>'
+        + '<h4>sends to <em>' + fa(R.out.length) + '</em></h4><ul class="sm-rs">' + (R.out.map(function (i) { return li(String(sel.id), i) }).join('') || '<li class="sm-e">No relations yet.</li>') + '</ul>'
+        + '<h4>takes from <em>' + fa(R.inn.length) + '</em></h4><ul class="sm-rs">' + (R.inn.map(function (o) { return li(o, String(sel.id)) }).join('') || '<li class="sm-e">No relations yet.</li>') + '</ul>'
+        + '<div class="row">' + (d.slug && window.BRAND.platform(d.slug) && window.BRAND.platform(d.slug).href ? '<a class="btn s" target="_blank" rel="noopener" href="' + esc(window.BRAND.platform(d.slug).href) + '">Open this part</a>' : '') + (fixed || d.kind === 'core' ? '' : '<button class="btn s d" type="button" id="smDel">Remove from map</button>') + '</div>';
       var up = function () { d.sub = $('#smS').value; d.note = $('#smN').value; if (!fixed) d.title = $('#smT').value; if ($('#smSt')) d.status = $('#smSt').value; redraw(sel.id); touch() };
       ['#smT', '#smS', '#smN'].forEach(function (q) { $(q).oninput = up }); if ($('#smSt')) $('#smSt').onchange = up;
-      if ($('#smDel')) $('#smDel').onclick = function () { if (confirm('این بخش و رابطه‌هایش از نقشه حذف شود؟')) { var id = sel.id; sel = null; ed.removeNodeId('node-' + id); inspect() } };
+      if ($('#smDel')) $('#smDel').onclick = function () { if (confirm('Remove this part and its relations from the map?')) { var id = sel.id; sel = null; ed.removeNodeId('node-' + id); inspect() } };
       return;
     }
     var k = relKey(sel.o, sel.i), r = MAP.rel[k] = MAP.rel[k] || { type: 'data', note: '' };
-    box.innerHTML = '<div class="sm-hd"><span class="sm-bd" style="background:' + (REL[r.type] || REL.data)[1] + '">→</span><div><small>رابطه</small><h3>' + esc(title(sel.o)) + '</h3><p class="sm-to">به ' + esc(title(sel.i)) + '</p></div></div>'
-      + '<label class="f">نوع رابطه<select id="smRt">' + Object.keys(REL).map(function (x) { return '<option value="' + x + '"' + (r.type === x ? ' selected' : '') + '>' + REL[x][0] + '</option>' }).join('') + '</select></label>'
-      + '<label class="f">چه چیزی جابه‌جا می‌شود؟<textarea id="smRn" rows="5" placeholder="مثلاً: با ثبت تأخیر در کنترل پروژه، یک نامه در نامه‌نگاری ساخته شود.">' + esc(r.note || '') + '</textarea></label>'
-      + '<div class="row"><button class="btn s" type="button" id="smRv">برعکس کردن جهت</button><button class="btn s d" type="button" id="smRd">حذف رابطه</button></div>';
+    box.innerHTML = '<div class="sm-hd"><span class="sm-bd" style="background:' + (REL[r.type] || REL.data)[1] + '">→</span><div><small>Relation</small><h3>' + esc(title(sel.o)) + '</h3><p class="sm-to">به ' + esc(title(sel.i)) + '</p></div></div>'
+      + '<label class="f">Relation type<select id="smRt">' + Object.keys(REL).map(function (x) { return '<option value="' + x + '"' + (r.type === x ? ' selected' : '') + '>' + REL[x][0] + '</option>' }).join('') + '</select></label>'
+      + '<label class="f">What moves?<textarea id="smRn" rows="5" placeholder="e.g. when a delay is logged in Project Control, create a letter in Letters.">' + esc(r.note || '') + '</textarea></label>'
+      + '<div class="row"><button class="btn s" type="button" id="smRv">Reverse direction</button><button class="btn s d" type="button" id="smRd">Remove relation</button></div>';
     $('#smRt').onchange = function () { r.type = this.value; paint(); touch(); inspect() };
     $('#smRn').oninput = function () { r.note = this.value; touch() };
     $('#smRd').onclick = function () { var s = sel; sel = null; ed.removeSingleConnection(s.o, s.i, 'output_1', 'input_1'); inspect() };
@@ -106,11 +106,11 @@
   }
 
   /* ───── ذخیره ───── */
-  function touch() { if (loading) return; dirty = true; var s = $('#smSave'); if (s) { s.textContent = 'ذخیره نشده…'; s.className = 'sm-sv warn' } clearTimeout(saveT); saveT = setTimeout(save, 1400) }
+  function touch() { if (loading) return; dirty = true; var s = $('#smSave'); if (s) { s.textContent = 'Unsaved…'; s.className = 'sm-sv warn' } clearTimeout(saveT); saveT = setTimeout(save, 1400) }
   function clean() { var live = {}; eachRel(function (o, i) { live[relKey(o, i)] = 1 }); Object.keys(MAP.rel).forEach(function (k) { if (!live[k]) delete MAP.rel[k] }) }
   function save() {
     if (!ed || !dirty) return Promise.resolve(); clean(); dirty = false;
-    return store.put({ v: 1, df: ed.export(), rel: MAP.rel, at: Math.floor(Date.now() / 1000) }).then(function () { var s = $('#smSave'); if (s) { s.textContent = 'ذخیره شد'; s.className = 'sm-sv ok' } }).catch(function (x) { dirty = true; var s = $('#smSave'); if (s) { s.textContent = 'ذخیره نشد: ' + emsg(x); s.className = 'sm-sv bad' } });
+    return store.put({ v: 1, df: ed.export(), rel: MAP.rel, at: Math.floor(Date.now() / 1000) }).then(function () { var s = $('#smSave'); if (s) { s.textContent = 'Saved'; s.className = 'sm-sv ok' } }).catch(function (x) { dirty = true; var s = $('#smSave'); if (s) { s.textContent = 'ذخیره نشد: ' + emsg(x); s.className = 'sm-sv bad' } });
   }
 
   /* ───── نما: اندازه و جابه‌جایی ───── */
@@ -127,7 +127,7 @@
 
   /* ───── خروجی متنی برای توضیح دادن به Claude ───── */
   function asText() {
-    var N = nodes(), L = ['نقشه‌ی اکوسیستم ' + window.BRAND.name, ''];
+    var N = nodes(), L = ['Ecosystem map ' + window.BRAND.name, ''];
     Object.keys(N).forEach(function (k) { var d = N[k].data; L.push('■ ' + title(k) + ' [' + KIND[d.kind] + (d.status && STAT[d.status] ? ' · ' + STAT[d.status][0] : '') + ']'); if (d.sub) L.push('  ' + d.sub); if (d.note) L.push('  توضیح: ' + d.note.replace(/\n/g, '\n  ')); var R = relsOf(k); R.out.forEach(function (i) { var r = MAP.rel[relKey(k, i)] || { type: 'data' }; L.push('  → ' + title(i) + ' (' + (REL[r.type] || REL.data)[0] + ')' + (r.note ? ': ' + r.note : '')) }); L.push('') });
     return L.join('\n');
   }
@@ -136,10 +136,10 @@
   function page() {
     return Promise.all([loadLib(), store.get(), api('GET', '/modules').catch(function () { return { modules: [] } })]).then(function (r) {
       var saved = r[1] && r[1].data, mods = r[2].modules || [];
-      $('#pg').innerHTML = head('نقشه‌ی سایت', 'همه‌ی بخش‌های اکوسیستم و رابطه‌ی بین آن‌ها. هر بخش را توضیح بدهید و به هم وصل کنید.', '<span id="smSave" class="sm-sv ok">ذخیره شد</span><button class="btn" type="button" id="smTxt">خروجی متنی</button><button class="btn" type="button" id="smRst">نقشه‌ی پیش‌فرض</button>')
+      $('#pg').innerHTML = head('Site map', 'All ecosystem parts and their relations. Describe each part and connect them.', '<span id="smSave" class="sm-sv ok">Saved</span><button class="btn" type="button" id="smTxt">Text export</button><button class="btn" type="button" id="smRst">Default map</button>')
         + '<div class="sm" id="smWrap"><div class="sm-cv"><div id="smCanvas" dir="ltr"></div>'
-        + '<div class="sm-tb" role="toolbar" aria-label="افزودن بخش"><span>افزودن:</span>' + [['page', 'صفحه'], ['data', 'داده'], ['ext', 'سرویس بیرونی'], ['role', 'نقش کاربر'], ['note', 'یادداشت']].map(function (x) { return '<button type="button" class="sm-add" data-add="' + x[0] + '"><i>' + ICON[x[0]] + '</i>' + x[1] + '</button>' }).join('') + '</div>'
-        + '<div class="sm-zb"><button type="button" id="smOut" aria-label="کوچک‌تر">－</button><span id="smZ">۱۰۰%</span><button type="button" id="smIn" aria-label="بزرگ‌تر">＋</button><button type="button" id="smFit">دیدن همه</button><button type="button" id="smFull">تمام‌صفحه</button></div></div>'
+        + '<div class="sm-tb" role="toolbar" aria-label="Add part"><span>افزودن:</span>' + [['page', 'Page'], ['data', 'Data'], ['ext', 'External service'], ['role', 'User role'], ['note', 'Note']].map(function (x) { return '<button type="button" class="sm-add" data-add="' + x[0] + '"><i>' + ICON[x[0]] + '</i>' + x[1] + '</button>' }).join('') + '</div>'
+        + '<div class="sm-zb"><button type="button" id="smOut" aria-label="Smaller">－</button><span id="smZ">۱۰۰%</span><button type="button" id="smIn" aria-label="Larger">＋</button><button type="button" id="smFit">See all</button><button type="button" id="smFull">Full screen</button></div></div>'
         + '<aside class="sm-ins" id="smIns" aria-live="polite"></aside></div>';
       $('#pg .head').classList.add('slim');
       size();
@@ -158,22 +158,22 @@
       ed.on('nodeRemoved', function () { touch() }); ed.on('nodeMoved', function () { touch() });
       ed.on('zoom', function (z) { var l = $('#smZ'); if (l) l.textContent = fa(Math.round(z * 100)) + '%' });
       $('#smIn').onclick = function () { ed.zoom_in() }; $('#smOut').onclick = function () { ed.zoom_out() }; $('#smFit').onclick = fit;
-      $('#smFull').onclick = function () { var w = $('#smWrap'), on = w.classList.toggle('full'); this.textContent = on ? 'بستن تمام‌صفحه' : 'تمام‌صفحه'; if (!on) size(); setTimeout(fit, 80) };
-      $$('.sm-add').forEach(function (b) { b.onclick = function () { var k = b.dataset.add, c = center(), id = addNode({ kind: k, title: KIND[k] + ' تازه', sub: '', status: k === 'note' ? '' : 'planned', color: { page: '#94a3b8', data: '#0e9f6e', ext: '#0ea5e9', role: '#e11d48', note: '#f59e0b' }[k] }, c.x, c.y); touch(); var el = $('#node-' + id); if (el) el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); sel = { t: 'node', id: String(id) }; inspect(); var t = $('#smT'); if (t) { t.focus(); t.select() } } });
-      $('#smTxt').onclick = function () { openDlg('<div class="dl"><h2>خروجی متنی نقشه</h2><p class="xnote">این متن همه‌ی بخش‌ها، توضیح‌های شما و رابطه‌ها را دارد. آن را رونوشت کنید و هر جا لازم است بفرستید.</p><textarea id="smOutT" rows="14" readonly>' + esc(asText()) + '</textarea><div class="row"><button class="btn p" type="button" id="smCp">رونوشت</button><button class="btn" type="button" data-close>بستن</button></div></div>', function () { $('#smCp').onclick = function () { var t = $('#smOutT'); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast('رونوشت شد.') }) } catch (e) { document.execCommand('copy'); toast('رونوشت شد.') } } }) };
-      $('#smRst').onclick = function () { if (!confirm('نقشه به حالت پیش‌فرض برگردد؟ توضیح‌ها و رابطه‌هایی که ساخته‌اید پاک می‌شود.')) return; loading = true; ed.clear(); sel = null; seed(mods); Object.keys(nodes()).forEach(redraw); paint(); loading = false; fit(); inspect(); dirty = true; save() };
+      $('#smFull').onclick = function () { var w = $('#smWrap'), on = w.classList.toggle('full'); this.textContent = on ? 'Exit full screen' : 'Full screen'; if (!on) size(); setTimeout(fit, 80) };
+      $$('.sm-add').forEach(function (b) { b.onclick = function () { var k = b.dataset.add, c = center(), id = addNode({ kind: k, title: KIND[k] + ' New', sub: '', status: k === 'note' ? '' : 'planned', color: { page: '#94a3b8', data: '#0e9f6e', ext: '#0ea5e9', role: '#e11d48', note: '#f59e0b' }[k] }, c.x, c.y); touch(); var el = $('#node-' + id); if (el) el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); sel = { t: 'node', id: String(id) }; inspect(); var t = $('#smT'); if (t) { t.focus(); t.select() } } });
+      $('#smTxt').onclick = function () { openDlg('<div class="dl"><h2>Map text export</h2><p class="xnote">This text has all parts, your notes and relations. Copy it and send it wherever needed.</p><textarea id="smOutT" rows="14" readonly>' + esc(asText()) + '</textarea><div class="row"><button class="btn p" type="button" id="smCp">Copy</button><button class="btn" type="button" data-close>Close</button></div></div>', function () { $('#smCp').onclick = function () { var t = $('#smOutT'); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast('Copied.') }) } catch (e) { document.execCommand('copy'); toast('Copied.') } } }) };
+      $('#smRst').onclick = function () { if (!confirm('Reset the map to default? Your notes and relations will be erased.')) return; loading = true; ed.clear(); sel = null; seed(mods); Object.keys(nodes()).forEach(redraw); paint(); loading = false; fit(); inspect(); dirty = true; save() };
     });
   }
   window.addEventListener('resize', function () { if ($('#smWrap')) size() });
   window.addEventListener('beforeunload', function () { if (dirty) save() });
 
   /* ───── اتصال به پنل: تب تازه + نشان «فقط شما» ───── */
-  P.NAV_ADMIN.splice(1, 0, ['sitemap', 'نقشه‌ی سایت']); P.A.sitemap = page;
+  P.NAV_ADMIN.splice(1, 0, ['sitemap', 'Site map']); P.A.sitemap = page;
   var prev = P.onNav;
   P.onNav = function () {
     if (prev) prev();
     if (!isAdmin()) return; var shared = {}; P.NAV_OWNER.forEach(function (x) { shared[x[0]] = 1 });
-    $$('#nav [data-go]').forEach(function (b) { if (!shared[b.dataset.go] && !b.querySelector('.own')) { var i = document.createElement('i'); i.className = 'own'; i.textContent = '▲'; i.title = 'فقط شما (مدیر اکوسیستم)'; i.setAttribute('aria-label', 'فقط مدیر اکوسیستم'); b.appendChild(i) } });
+    $$('#nav [data-go]').forEach(function (b) { if (!shared[b.dataset.go] && !b.querySelector('.own')) { var i = document.createElement('i'); i.className = 'own'; i.textContent = '▲'; i.title = 'You only (ecosystem admin)'; i.setAttribute('aria-label', 'Ecosystem admin only'); b.appendChild(i) } });
     if (!$('#ownLg')) { var me = $('#nav .me'); if (me) { var p = document.createElement('p'); p.id = 'ownLg'; p.innerHTML = '<i class="own">▲</i> فقط شما می‌بینید'; me.parentNode.insertBefore(p, me) } }
   };
   if (P.S && $('#nav .brand')) P.onNav();

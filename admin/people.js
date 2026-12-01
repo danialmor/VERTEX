@@ -11,18 +11,18 @@
   var L = function (fa, en) { return EN ? en : fa };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
   var C = function () { return window.VX_CLOUD };
-  var FIELDS = [['title', 'سمت', 'Job title'], ['dept', 'واحد', 'Department'], ['phone', 'تلفن همراه', 'Mobile'], ['email', 'ایمیل', 'Email'], ['birth', 'تاریخ تولد', 'Date of birth'], ['start', 'تاریخ شروع همکاری', 'Start date'], ['city', 'شهر', 'City'], ['emergency', 'تماس اضطراری', 'Emergency contact'], ['address', 'نشانی', 'Address'], ['bio', 'درباره‌ی من / توضیح', 'About / notes']];
-  var DOCKIND = [['id', 'کارت شناسایی', 'ID card'], ['contract', 'قرارداد', 'Contract'], ['cert', 'مدرک تحصیلی / گواهی', 'Degree / certificate'], ['insurance', 'بیمه', 'Insurance'], ['cv', 'رزومه', 'CV'], ['other', 'سایر', 'Other']];
+  var FIELDS = [['title', 'Side', 'Job title'], ['dept', 'واحد', 'Department'], ['phone', 'Mobile', 'Mobile'], ['email', 'Email', 'Email'], ['birth', 'تاریخ تولد', 'Date of birth'], ['start', 'تاریخ شروع همکاری', 'Start date'], ['city', 'شهر', 'City'], ['emergency', 'تماس اضطراری', 'Emergency contact'], ['address', 'Address', 'Address'], ['bio', 'درباره‌ی من / توضیح', 'About / notes']];
+  var DOCKIND = [['id', 'کارت شناسایی', 'ID card'], ['contract', 'قرارداد', 'Contract'], ['cert', 'مدرک تحصیلی / گواهی', 'Degree / certificate'], ['insurance', 'بیمه', 'Insurance'], ['cv', 'رزومه', 'CV'], ['other', 'Other', 'Other']];
   var kindName = function (k) { var x = DOCKIND.filter(function (d) { return d[0] === k })[0]; return x ? L(x[1], x[2]) : (k || '') };
   var site = function (u) { return 'vxp-' + String(u.ucode || u.code || u.id || 'x').toLowerCase().replace(/[^a-z0-9]/g, '') };
   var size = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB' };
   function ago(ts) {
     if (!ts) return '<span style="color:var(--muted)">' + L('هرگز', 'never') + '</span>';
     var d = Date.now() / 1000 - ts, t;
-    if (d < 300) return '<span class="vxp-on" title="' + new Date(ts * 1000).toLocaleString() + '">● ' + L('آنلاین', 'online') + '</span>';
+    if (d < 300) return '<span class="vxp-on" title="' + new Date(ts * 1000).toLocaleString() + '">● ' + L('Online', 'online') + '</span>';
     if (d < 3600) t = Math.round(d / 60) + L(' دقیقه پیش', ' min ago');
     else if (d < 86400) t = Math.round(d / 3600) + L(' ساعت پیش', ' h ago');
-    else if (d < 86400 * 30) t = Math.round(d / 86400) + L(' روز پیش', ' d ago');
+    else if (d < 86400 * 30) t = Math.round(d / 86400) + L(' days ago', ' d ago');
     else t = new Date(ts * 1000).toLocaleDateString(EN ? 'en-GB' : 'fa-IR');
     return '<span title="' + new Date(ts * 1000).toLocaleString() + '">' + t + '</span>';
   }
@@ -39,7 +39,7 @@
     var ds = (u.profile || {}).docs || [];
     if (!ds.length) return '<small style="color:var(--muted)">' + L('مدرکی ثبت نشده است.', 'No documents yet.') + '</small>';
     return '<div class="vxp-docs">' + ds.map(function (d, i) {
-      return '<div class="vxp-doc"><span><b>' + esc(kindName(d.label)) + '</b> · <a href="' + esc(C() ? C().fileUrl(site(u), d.name) : '#') + '" target="_blank" rel="noopener">' + esc(d.name) + '</a> <small style="color:var(--muted)">' + size(d.size) + '</small></span>' + (canDel ? '<button class="btn s" type="button" data-vxd="' + i + '">' + L('حذف', 'Delete') + '</button>' : '') + '</div>'
+      return '<div class="vxp-doc"><span><b>' + esc(kindName(d.label)) + '</b> · <a href="' + esc(C() ? C().fileUrl(site(u), d.name) : '#') + '" target="_blank" rel="noopener">' + esc(d.name) + '</a> <small style="color:var(--muted)">' + size(d.size) + '</small></span>' + (canDel ? '<button class="btn s" type="button" data-vxd="' + i + '">' + L('Delete', 'Delete') + '</button>' : '') + '</div>'
     }).join('') + '</div>';
   }
   /* read-only profile, opened by admins from the user lists */
@@ -50,7 +50,7 @@
       '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('مشخصات', 'Details') + '</h3>' + (kv ? '<dl class="vxp-kv">' + kv + '</dl>' : '<small style="color:var(--muted)">' + L('کاربر هنوز مشخصاتی ثبت نکرده است.', 'The user has not filled in any details yet.') + '</small>') + '</div>' +
       '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('مدارک مهم', 'Important documents') + '</h3>' + docsList(u, false) + '</div>' +
       (p.msp_token ? '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">' + L('کلید اتصال MSP LIVE', 'MSP LIVE key') + '</h3><span class="mono">••••••••' + esc(String(p.msp_token).slice(-3)) + '</span> <small style="color:var(--muted)">' + (p.msp_token_t ? new Date(+p.msp_token_t).toLocaleString() : '') + (p.msp_dev ? ' · ' + esc(p.msp_dev) : '') + '</small></div>' : '') +
-      '<div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-close>' + L('بستن', 'Close') + '</button></div></div>');
+      '<div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-close>' + L('Close', 'Close') + '</button></div></div>');
   }
   /* columns for the admin lists */
   var cell = function (u) { return '<td>' + ago(seen(u)) + '</td>' };
@@ -63,7 +63,7 @@
     var p = me.profile || {}, u = { id: me.user.id, code: me.user.code, ucode: me.ucode, name: me.user.name, profile: p };
     var save = function (patch, msg) {
       var b = { name: u.name }; Object.keys(p).forEach(function (k) { b[k] = p[k] }); Object.keys(patch).forEach(function (k) { b[k] = patch[k] });
-      return P.api('PATCH', '/me/profile', b).then(function (r) { p = u.profile = r.profile || b; P.toast((msg || L('ذخیره شد.', 'Saved.')) + (r.cloud === false ? L(' (فقط روی این دستگاه — اتصال آنلاین برقرار نشد)', ' (this device only — the online save failed)') : '')); return r })
+      return P.api('PATCH', '/me/profile', b).then(function (r) { p = u.profile = r.profile || b; P.toast((msg || L('Saved.', 'Saved.')) + (r.cloud === false ? L(' (فقط روی این دستگاه — اتصال آنلاین برقرار نشد)', ' (this device only — the online save failed)') : '')); return r })
     };
     var box = document.createElement('div'); box.className = 'card'; box.style.gridColumn = '1/-1';
     var draw = function () {

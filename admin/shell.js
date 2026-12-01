@@ -17,8 +17,8 @@
     filemap: 'M3 7h6l2 2h10v10H3z',
     sim: 'M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
   };
-  var GROUP = [['overview', 'منو'], ['ecopolicy', 'اکوسیستم'], ['pf-project-control', 'پلتفرم‌ها'], ['sitemap', 'ابزارها'], ['tenants', 'مشتریان و کاربران'], ['users', 'کاربران و دسترسی'], ['system', 'سیستم و حساب'], ['activity', 'سیستم و حساب'], ['profile', 'حساب من']];
-  var SUB = { aiset: 'اکوسیستم', github: 'اکوسیستم', ecopolicy: 'اکوسیستم', ecosite: 'اکوسیستم', 'eco-pc': 'پلتفرم I', sitemap: 'ابزارها', filemap: 'ابزارها', sim: 'ابزارها · هوش مصنوعی' };
+  var GROUP = [['overview', 'Menu'], ['ecopolicy', 'Ecosystem'], ['pf-project-control', 'Platforms'], ['sitemap', 'Tools'], ['tenants', 'Clients & users'], ['users', 'Users & permissions'], ['system', 'System & account'], ['activity', 'System & account'], ['profile', 'My account']];
+  var SUB = { aiset: 'Ecosystem', github: 'Ecosystem', ecopolicy: 'Ecosystem', ecosite: 'Ecosystem', 'eco-pc': 'پلتفرم I', sitemap: 'Tools', filemap: 'Tools', sim: 'Tools · AI' };
   function decorate() {
     var nav = $('#nav'); if (!nav) return;
     $$('#nav button[data-go]').forEach(function (b) {
@@ -31,14 +31,14 @@
     var used = {};
     GROUP.forEach(function (g) { if (used[g[1]]) return; var b = $('#nav button[data-go="' + g[0] + '"]'); if (!b) return; used[g[1]] = 1; var h = document.createElement('p'); h.className = 'grp'; h.textContent = g[1]; b.parentNode.insertBefore(h, b) });
     var x = $('#xtools'); if (x && x.parentNode !== $('#hdTools')) $('#hdTools').appendChild(x);
-    var S = P.S; if (S && S.user) { var n = S.user.name || ''; $('#umAv').textContent = n.trim().slice(0, 1) || '؟'; $('#umN').textContent = n; $('#umN2').textContent = n; $('#umC').textContent = S.ucode || S.user.code || '' }
+    var S = P.S; if (S && S.user) { var n = S.user.name || ''; $('#umAv').textContent = n.trim().slice(0, 1) || '?'; $('#umN').textContent = n; $('#umN2').textContent = n; $('#umC').textContent = S.ucode || S.user.code || '' }
     var sec = $('#umD [data-um=security]'); if (sec) sec.hidden = !$('#nav button[data-go=security]');
     title();
   }
   function title() {
     var b = $('#nav button[data-go][aria-current=page]'); if (!b) return;
     $('#hdTitle').textContent = (b.querySelector('.lb') || b).textContent.trim();
-    $('#hdSub').textContent = SUB[b.dataset.go] || (P.isAdmin && P.isAdmin() ? 'مدیریت اکوسیستم' : (P.S && P.S.tenant ? P.S.tenant.name : 'کنترل پنل'));
+    $('#hdSub').textContent = SUB[b.dataset.go] || (P.isAdmin && P.isAdmin() ? 'Ecosystem management' : (P.S && P.S.tenant ? P.S.tenant.name : 'Control panel'));
     document.title = $('#hdTitle').textContent + ' · کنترل پنل';
   }
   var prev = P.onNav; P.onNav = function () { if (prev) prev.apply(this, arguments); decorate() };
@@ -60,5 +60,5 @@
   var dd = $('#umD'), ub = $('#umB');
   ub.onclick = function (e) { e.stopPropagation(); dd.hidden = !dd.hidden; ub.setAttribute('aria-expanded', String(!dd.hidden)) };
   document.addEventListener('click', function (e) { if (!dd.hidden && !e.target.closest('.um')) { dd.hidden = true; ub.setAttribute('aria-expanded', 'false') } });
-  dd.onclick = function (e) { var b = e.target.closest('[data-um]'); if (!b) return; dd.hidden = true; var k = b.dataset.um; if (k === 'home') { location.href = (window.BRAND && BRAND.base) || '../' } else if (k === 'pw') { P.openDlg('<form class="dl" style="display:grid;gap:10px"><h2>تغییر رمز</h2><label class="f">رمز فعلی<input name="old" type="password" class="ltr" autocomplete="current-password" required></label><label class="f">رمز تازه (دست‌کم ۸ نویسه)<input name="new" type="password" class="ltr" autocomplete="new-password" minlength="8" required></label><label class="f">تکرار رمز تازه<input name="rep" type="password" class="ltr" autocomplete="new-password" required></label><div class="err" role="alert"></div><div class="row"><button class="btn p">ذخیره‌ی رمز</button><button class="btn" type="button" data-close>انصراف</button></div></form>', function (f) { f.old.focus(); f.onsubmit = function (e) { e.preventDefault(); var er = f.querySelector('.err'); if (f.new.value !== f.rep.value) { er.textContent = 'رمز تازه و تکرار آن یکی نیستند.'; return } var nw = f.new.value; P.api('POST', '/auth/change-pin', { old: f.old.value, new: f.new.value }).then(function (r) { P.T = r.token; try { window.VXVAULT && VXVAULT.rekey(nw) } catch (x) { } try { localStorage.setItem('hub.token', r.token) } catch (x) { } P.closeDlg(); P.toast(r.cloud === false ? 'رمز فقط روی این دستگاه عوض شد؛ ذخیره‌ی آنلاین انجام نشد — دوباره امتحان کنید.' : 'رمز عوض شد و روی همه‌ی دستگاه‌ها ذخیره شد.') }).catch(function (x) { er.textContent = P.emsg(x) }) } }) } else if (k === 'out') { var lo = $('#lo'); if (lo) lo.click(); else P.logout() } else P.go(k) };
+  dd.onclick = function (e) { var b = e.target.closest('[data-um]'); if (!b) return; dd.hidden = true; var k = b.dataset.um; if (k === 'home') { location.href = (window.BRAND && BRAND.base) || '../' } else if (k === 'pw') { P.openDlg('<form class="dl" style="display:grid;gap:10px"><h2>Change password</h2><label class="f">Current password<input name="old" type="password" class="ltr" autocomplete="current-password" required></label><label class="f">New password (at least 8 characters)<input name="new" type="password" class="ltr" autocomplete="new-password" minlength="8" required></label><label class="f">Repeat new password<input name="rep" type="password" class="ltr" autocomplete="new-password" required></label><div class="err" role="alert"></div><div class="row"><button class="btn p">Save password</button><button class="btn" type="button" data-close>Cancel</button></div></form>', function (f) { f.old.focus(); f.onsubmit = function (e) { e.preventDefault(); var er = f.querySelector('.err'); if (f.new.value !== f.rep.value) { er.textContent = 'The new passwords do not match.'; return } var nw = f.new.value; P.api('POST', '/auth/change-pin', { old: f.old.value, new: f.new.value }).then(function (r) { P.T = r.token; try { window.VXVAULT && VXVAULT.rekey(nw) } catch (x) { } try { localStorage.setItem('hub.token', r.token) } catch (x) { } P.closeDlg(); P.toast(r.cloud === false ? 'Password changed on this device only; the online save failed — try again.' : 'Password changed and saved for every device.') }).catch(function (x) { er.textContent = P.emsg(x) }) } }) } else if (k === 'out') { var lo = $('#lo'); if (lo) lo.click(); else P.logout() } else P.go(k) };
 })();
