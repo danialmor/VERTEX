@@ -142,6 +142,8 @@
       { id: 3, name: 'سازمانی', price: 25000000, months: 12, modules: ['project-control', 'mail', 'file-manager', 'messenger', 'executive-desk'], seats: 40, max_levels: 6, desc: 'همه‌ی بخش‌ها برای کل شرکت', on: true }];
     if (!D.pay) D.pay = { card: '', holder: '', bank: '', note: 'مبلغ را کارت‌به‌کارت کنید و کد پیگیری را وارد کنید؛ بعد از تأیید، اشتراک فعال می‌شود.' };
     if (!D.orders) D.orders = [];
+    /* VX-035: module names/colours follow BRAND (incl. the control-panel overrides); Training became AI */
+    (function () { var ren = function (L) { return (L || []).map(function (k) { return k === 'training' ? 'ai' : k }) }; D.modules.forEach(function (md) { if (md.slug === 'training') { md.slug = 'ai'; md.status = 'live'; md.path = '/ai/'; md.site = 'ai'; md.icon = 'spark' } var bp = B.platform(md.slug); if (bp) { md.name_fa = bp.fa; md.name_en = bp.en; md.color = bp.color } }); (D.subs || []).forEach(function (z) { z.modules = ren(z.modules) }); (D.plans || []).forEach(function (z) { z.modules = ren(z.modules) }) })();
     if (!D.modules.some(function (md) { return md.slug === 'scores' })) D.modules.push({ slug: 'scores', name_fa: 'امتیازها', name_en: 'Scores', status: 'live', path: '/admin/#scores', site: 'admin', color: '#f2b640', icon: 'star', ord: 99, summary_en: 'Team activity scores' });
     if (!D.scoreW) D.scoreW = { login: 1, create: 5, update: 3, file: 4, approve: 4, other: 1 };
     if (!D.seatP) D.seatP = { user: 1, mgr: 2, off: 17 };

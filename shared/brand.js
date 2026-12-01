@@ -67,6 +67,16 @@
     [].forEach.call(root.querySelectorAll('[data-mark-favicon]'), function (el) { el.href = B.markURL(el.getAttribute('data-mark-favicon')) });
     if (document.title.indexOf('{brand}') >= 0) document.title = document.title.replace(/\{brand\}/g, B.name);
   };
+  /* VX-035 single edit point: the ecosystem admin edits platform names, descriptions and colours in the control panel
+     (Platforms tab) → cloud doc "brand-cfg" {t, p:{slug:{fa,en,desc_fa,desc_en,color}}}. Every page applies the cached copy at once,
+     then fetches the latest; when it changed, the page reloads once so lists everywhere show the new text. */
+  B.KEYS = ['fa', 'en', 'desc_fa', 'desc_en', 'color'];
+  B.applyCfg = function (cfg) { var o = (cfg && cfg.p) || {}; B.platforms.forEach(function (p) { var x = o[p.slug]; if (!x) return; B.KEYS.forEach(function (k) { if (x[k] != null && String(x[k]).trim() !== '') p[k] = String(x[k]).trim() }) }) };
+  B.CLOUD = 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev'; try { B.CLOUD = (localStorage.getItem('vxCloud') || B.CLOUD).replace(/\/+$/, '') } catch (e) { }
+  var cfg0 = null; try { cfg0 = JSON.parse(localStorage.getItem('vxBrandCfg') || 'null') } catch (e) { } if (cfg0) B.applyCfg(cfg0);
+  B.cfg = cfg0 || { t: 0, p: {} };
+  B.saveCfg = function (cfg) { cfg.t = Date.now(); try { localStorage.setItem('vxBrandCfg', JSON.stringify(cfg)) } catch (e) { } B.cfg = cfg; B.applyCfg(cfg); return fetch(B.CLOUD + '/doc/brand-cfg', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) }).then(function (r) { if (!r.ok) throw new Error('cloud ' + r.status); return true }) };
+  try { fetch(B.CLOUD + '/doc/brand-cfg', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (c) { if (!c || !c.t || (cfg0 && cfg0.t === c.t)) return; try { localStorage.setItem('vxBrandCfg', JSON.stringify(c)) } catch (e) { } B.cfg = c; B.applyCfg(c); B.apply(); try { if (!sessionStorage.getItem('vxBrandR' + c.t)) { sessionStorage.setItem('vxBrandR' + c.t, '1'); location.reload() } } catch (e) { } }).catch(function () { }) } catch (e) { }
   window.BRAND = B;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();

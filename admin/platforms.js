@@ -47,6 +47,16 @@
       '<div class="card"><small>اشتراک‌ها</small><b>' + subsHave.length + '</b><small>کل: ' + tenants.length + '</small></div>' +
       '<div class="card"><small>بازدید ۳۰ روز (این مرورگر)</small><b>' + v30 + '</b></div></div>';
 
+    /* VX-035 identity: one edit here changes the name, description and colour on every page of the ecosystem */
+    var bp = (B.platform && B.platform(p.slug)) || {};
+    h += '<div class="card adm"><h2>نام و نشان پلتفرم <small>· با یک ذخیره در همه‌ی صفحه‌ها عوض می‌شود</small></h2><form id="pfId" style="display:grid;gap:12px"><div class="fs">' +
+      '<label class="f">نام فارسی<input name="fa" value="' + esc(bp.fa || '') + '"></label>' +
+      '<label class="f">نام انگلیسی<input name="en" class="ltr" value="' + esc(bp.en || '') + '"></label>' +
+      '<label class="f">رنگ<input name="color" type="color" value="' + esc(bp.color || '#888888') + '"></label></div><div class="fs">' +
+      '<label class="f">توضیح فارسی<input name="desc_fa" value="' + esc(bp.desc_fa || '') + '"></label>' +
+      '<label class="f">توضیح انگلیسی<input name="desc_en" class="ltr" value="' + esc(bp.desc_en || '') + '"></label></div>' +
+      '<div class="row" style="gap:8px;align-items:center"><button class="btn p">ذخیره در همه‌جا</button><span class="pl">صفحه‌ی اصلی، کنترل پنل من، پنل اشتراک‌ها و همه‌ی پلتفرم‌ها.</span></div></form></div>';
+
     /* advanced settings */
     var se = (mod && mod.settings) || {}, no = se.notice || {};
     h += '<div class="card adm"><h2>تنظیمات پیشرفته <small>· فقط مدیر اکوسیستم</small></h2>' + (mod ? '<form id="pfSet" style="display:grid;gap:12px"><div class="fs">' +
@@ -79,6 +89,13 @@
       api('POST', '/admin/modules', { slug: mod.slug, name_fa: mod.name_fa, name_en: mod.name_en, status: f.status.value, path: f.path.value.trim(), site: f.site.value.trim(), color: mod.color, icon: mod.icon, ord: mod.ord, summary_en: mod.summary_en,
         settings: { notice: f.notice.value.trim() ? { text: f.notice.value.trim(), kind: f.kind.value } : null, notes: f.notes.value, ai: se.ai !== false, tabs: p.slug === 'project-control' ? { proj: !!(f.tab_proj && f.tab_proj.checked), plugin: !!(f.tab_plugin && f.tab_plugin.checked) } : (se.tabs || null) } })
         .then(function () { toast('ذخیره شد.'); page(p) }, function (x) { toast(P.emsg(x)); b.disabled = false });
+    };
+    var fi = $('#pfId'); if (fi) fi.onsubmit = function (e) {
+      e.preventDefault(); var bt = fi.querySelector('button.p'); bt.disabled = true;
+      var cfg = JSON.parse(JSON.stringify(B.cfg || { p: {} })); cfg.p = cfg.p || {}; var x = {}; B.KEYS.forEach(function (k) { x[k] = fi[k].value.trim() }); cfg.p[p.slug] = x;
+      B.saveCfg(cfg).then(function () {
+        return mod ? api('POST', '/admin/modules', { slug: mod.slug, name_fa: x.fa || mod.name_fa, name_en: x.en || mod.name_en, status: mod.status, path: mod.path, site: mod.site, color: x.color || mod.color, icon: mod.icon, ord: mod.ord, summary_en: mod.summary_en, settings: mod.settings || {} }).catch(function () { }) : null
+      }).then(function () { toast('ذخیره شد؛ همه‌ی صفحه‌ها با باز شدن بعدی نام تازه را نشان می‌دهند.'); setTimeout(function () { location.reload() }, 900) }, function (x2) { toast('ذخیره نشد: ' + (x2 && x2.message || x2)); bt.disabled = false });
     };
     /* open a subscription */
     [].forEach.call(document.querySelectorAll('#pf tr[data-t]'), function (tr) { tr.onclick = function () { location.hash = 'tenants'; setTimeout(function () { var r = document.querySelector('tr[data-t="' + tr.dataset.t + '"]'); r && r.click() }, 700) } });
