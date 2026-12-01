@@ -4641,7 +4641,7 @@ window.VX_CTX=function(){try{var f=function(v){return v==null||v===''?'-':(typeo
 
 if(VXDEMO)vxDemoLock();
 </script>
-<script src="../shared/ai/ai.js?v=423" defer></script>
+<script src="../shared/ai/ai.js?v=424" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);
