@@ -77,3 +77,7 @@ Replaced floating panel with native themed project tab and registration dialog. 
 
 ## 2026-12-01 — Plugin-only visual refinement
 Scoped responsive project cards, four-column KPI layout, architectural vector placeholders and registration dialog styling to #v-plugin / #vp-dialog. No shared CSS, other tab markup or backend changes. JS syntax validated; browser visual comparison pending. Rollback: revert this commit. Central registry and real building photos remain pending.
+
+
+## 2026-12-01 — Execution policy
+Recorded owner execution-first preference in AGENTS.md. Documentation only; no runtime or version change. Verification: repository commit; no build required. Rollback: revert this documentation commit. Next: implement and test DPA full-package update.
