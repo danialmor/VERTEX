@@ -208,3 +208,4 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 .vxpc-ctlf{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:12.5px}.vxpc-ctlf p{margin:0;color:var(--muted)}.vxpc-ctlf code{font-size:11.5px}
 .vxpc-warn{color:var(--pw)!important}
 @media (max-width:860px){.vxpc-ctlg{grid-template-columns:1fr}.vxpc-plugs{grid-template-columns:repeat(2,1fr)}}
+.vxpc #vxplUpBox{display:none!important}
