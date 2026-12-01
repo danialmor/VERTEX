@@ -5,6 +5,12 @@ Independent engine that makes every VERTEX page multilingual. No UI of its own.
 ## Rule
 Design every page **in English only**. The engine shows it in the person's language: English (source), Persian, Arabic, Turkish, Russian, French, German. Persian and Arabic switch the page to RTL (`html[dir=rtl]`), so layouts must use logical CSS (inset-inline, margin-inline…).
 
+## Default (VX-043, 1405/09/10)
+- **The ecosystem's default language is English.** Pages still written in Persian (Project Control, Aide, Files…) are shown in English by this engine until their source is rewritten in English, page by page. Sources the engine reads: English and Persian.
+- The person chooses the language once — control panel → Profile → «Language» (or Project Control display settings); it is saved in their profile and used on every platform. The control panel's own English dictionary (`admin/i18n-en.js`) follows the same choice.
+- English memory (`tr-en`) is seeded from the control-panel dictionary (≈1,470 strings) and fixed navigation terms.
+- Direction: RTL targets switch LTR pages to RTL; pages authored RTL keep their layout in English (nothing moves off-screen).
+
 ## How it works (`translator/engine.js`, loaded by `shared/auth.js` on every page except the control panel)
 1. Language = `localStorage["vx.lang"]` (saved in the user profile by `shared/prefs.js`, so it follows the person to every device) or `?lang=xx` in the address. `en` = engine idle.
 2. Scans English text nodes and `placeholder/title/aria-label/alt` (+ button inputs), and everything added later (MutationObserver).
@@ -20,6 +26,5 @@ Design every page **in English only**. The engine shows it in the person's langu
 `VXLANG.lang()`, `VXLANG.set('fa')` (reloads), `VXLANG.LANGS`, `VXLANG.stats()`.
 
 ## Limits
-- Pages still written in Persian (Project Control today) are not translated until they are redesigned in English; the engine only reads English text.
-- The control panel keeps its own English/Persian switch (`admin/i18n-en.js`) for now.
+- First visit of a big Persian page in a new language sends hundreds of strings to the AI (a minute or two); after that the shared memory makes it instant for everyone.
 - Quality depends on the active AI service in the control panel → AI.

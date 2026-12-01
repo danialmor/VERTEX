@@ -13,19 +13,21 @@
   if (window.VXLANG) return;
   var me = document.currentScript, ROOT = me ? new URL('../', me.src).href : '/';
   var LANGS = { en: ['English', 'ltr'], fa: ['فارسی', 'rtl'], ar: ['العربية', 'rtl'], tr: ['Türkçe', 'ltr'], ru: ['Русский', 'ltr'], fr: ['Français', 'ltr'], de: ['Deutsch', 'ltr'] };
-  var NAMES = { fa: 'Persian (Farsi, Iran)', ar: 'Arabic (Modern Standard)', tr: 'Turkish', ru: 'Russian', fr: 'French', de: 'German' };
+  var NAMES = { en: 'English (clear, short UI English)', fa: 'Persian (Farsi, Iran)', ar: 'Arabic (Modern Standard)', tr: 'Turkish', ru: 'Russian', fr: 'French', de: 'German' };
+  // Default language = English (owner rule 1405/09/10): pages still written in Persian are shown in English by this engine.
   var q = /[?&]lang=([a-z]{2})/.exec(location.search), lang = (q && q[1]) || (function () { try { return localStorage.getItem('vx.lang') || 'en' } catch (e) { return 'en' } })();
   if (q && LANGS[q[1]]) try { localStorage.setItem('vx.lang', q[1]) } catch (e) { }
   if (!LANGS[lang]) lang = 'en';
   var API = {
     LANGS: LANGS, lang: function () { return lang },
-    set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l) } catch (e) { } location.reload() },
+    set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l); localStorage.setItem('vxLang', l === 'en' ? 'en' : 'fa') } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },  // waits for the profile save (shared/prefs.js)
     stats: function () { return { lang: lang, memory: Object.keys(MEM).length, pending: PEND.size, translated: done } }
   };
   window.VXLANG = API;
-  if (lang === 'en') return;
 
-  var de = document.documentElement; de.setAttribute('lang', lang); de.setAttribute('dir', LANGS[lang][1]); de.classList.add('vx-tr');
+  var de = document.documentElement; de.setAttribute('lang', lang); de.classList.add('vx-tr');
+  // RTL languages switch LTR-authored pages to RTL; pages authored RTL (legacy Persian) keep their layout so nothing moves off-screen
+  var authored = (de.getAttribute('dir') || 'ltr').toLowerCase(); if (LANGS[lang][1] === 'rtl' && authored !== 'rtl' && de.getAttribute('data-vxui') !== 'panel') de.setAttribute('dir', 'rtl');
   var CLOUD = 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev'; try { CLOUD = (localStorage.getItem('vxCloud') || CLOUD).replace(/\/+$/, '') } catch (e) { }
   var DOC = 'tr-' + lang, LK = 'vxTr:' + lang;
   var MEM = {}, GLO = { t: 0, terms: [] }, ver = 0, PEND = new Map(), done = 0, busy = false, dirty = {};
@@ -34,7 +36,10 @@
   var src = new WeakMap(); // node -> original English (for re-translation)
 
   function key(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length }
-  function english(s) { var t = s.trim(); if (t.length < 2 || t.length > 2000) return false; if (!/[A-Za-z]{2}/.test(t)) return false; if (/[؀-ۿЀ-ӿ]/.test(t)) return false; if (/^(https?:|www\.|[\w.+-]+@[\w-]+\.|[A-Z0-9_-]{2,}$|v?\d+(\.\d+)+)/.test(t)) return false; return true }
+  function srcLang(t) { if (/[\u0600-\u06FF]/.test(t)) return 'fa'; if (/[\u0400-\u04FF]/.test(t)) return 'ru'; if (/[A-Za-z]{2}/.test(t)) return 'en'; return null }
+  function english(s) { var t = s.trim(); if (t.length < 2 || t.length > 2000) return false; if (/^(https?:|www\.|[\w.+-]+@[\w-]+\.|[A-Z0-9_-]{2,}$|v?\d+([.\/]\d+)+)/.test(t)) return false; var sl = srcLang(t); if (!sl || sl === 'ru') return false;
+    if (sl === lang || (lang === 'ar' && sl === 'fa' && !/[پچژگ]/.test(t))) return false;   // already in the target language (or its script)
+    if (lang === 'fa' && sl === 'fa') return false; return true }
   function skipEl(el) { for (var e = el; e && e !== de; e = e.parentElement) { if (SKIP.test(e.tagName) || e.getAttribute('translate') === 'no' || e.hasAttribute('data-notr') || (e.classList && e.classList.contains('notranslate')) || e.isContentEditable) return true } return false }
   function want(s, apply) { var t = s.trim(), k = key(t); if (MEM[k] != null) { apply(MEM[k]); return } var p = PEND.get(k); if (!p) PEND.set(k, p = { s: t, cb: [] }); p.cb.push(apply) }
 
@@ -59,10 +64,10 @@
   }
 
   /* AI translation of the strings not yet in memory */
-  function gloss() { return (GLO.terms || []).slice(0, 200).map(function (g) { var tr = g.keep ? '(keep as is)' : (g[lang] || ''); return g.en + (tr ? ' => ' + tr : '') }).join('\n') }
+  function gloss() { return (GLO.terms || []).slice(0, 200).map(function (g) { var tr = g.keep ? '(keep as is)' : (g[lang] || ''); return g.en + (tr ? ' => ' + tr : '') + (g.fa && lang === 'en' ? ' (Persian: ' + g.fa + ')' : '') }).join('\n') }
   function sys() {
     return 'You are the VERTEX translation engine for a construction project-management and BIM software ecosystem (project control, scheduling, MS Project, WBS, EVM, Gantt, design planning, subscriptions). '
-      + 'Translate user-interface strings from English into ' + NAMES[lang] + '. Rules: natural, short UI wording as a native professional would write it; keep meaning exact; keep placeholders like {name}, %s, numbers, dates, URLs, file names, product names (VERTEX, Microsoft Project, Revit, AutoCAD, Excel, GitHub, Cloudflare) unchanged; '
+      + 'Translate user-interface strings (each line is in English or Persian) into ' + NAMES[lang] + '. Rules: natural, short UI wording as a native professional would write it; keep meaning exact; keep placeholders like {name}, %s, numbers, dates, URLs, file names, product names (VERTEX, Microsoft Project, Revit, AutoCAD, Excel, GitHub, Cloudflare) unchanged; '
       + (lang === 'fa' ? 'use correct Persian zero-width non-joiner (half-space) e.g. «می‌شود», Persian punctuation; ' : '') + (lang === 'ar' ? 'use Modern Standard Arabic; ' : '')
       + 'follow the glossary exactly. Glossary (English => translation, "(keep as is)" means do not translate):\n' + (gloss() || '(empty)')
       + '\nAnswer with JSON only: {"t":["translation 1","translation 2",…],"terms":["new technical term in English that should stay consistent", …]} — "t" has exactly one item per input line, in the same order.';
