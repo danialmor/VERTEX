@@ -218,3 +218,4 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 .vxpc .vxpl-rows .vxpl-act{flex:0 0 auto;display:flex;gap:8px}
 .vxpc .vxpl-rows .vxpl-act .vxpl-btn{flex:none;width:auto;padding:0 14px}
 @media (max-width:1180px){.vxpc .vxpl-rows .vxpl-metrics{flex-basis:240px}}
+.vxpc-tools{display:flex;align-items:center;margin-inline-end:10px}.vxpc-tools[hidden]{display:none}.vxpc-tools .vxpl-toolbar{flex-wrap:nowrap;width:auto;gap:8px}.vxpc-tools .vxpl-btn{height:36px;font-size:13px;padding:0 14px}.vxpc-tools .vxpl-seg button{height:30px;width:34px}

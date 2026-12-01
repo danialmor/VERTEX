@@ -12,22 +12,28 @@
 (function () {
   if (window.VXLANG) return;
   var me = document.currentScript, ROOT = me ? new URL('../', me.src).href : '/';
-  var LANGS = { en: ['English', 'ltr'], fa: ['فارسی', 'rtl'], ar: ['العربية', 'rtl'], tr: ['Türkçe', 'ltr'], ru: ['Русский', 'ltr'], fr: ['Français', 'ltr'], de: ['Deutsch', 'ltr'] };
-  var NAMES = { en: 'English (clear, short UI English)', fa: 'Persian (Farsi, Iran)', ar: 'Arabic (Modern Standard)', tr: 'Turkish', ru: 'Russian', fr: 'French', de: 'German' };
+  var LANGS = { en: ['English', 'ltr'], fa: ['فارسی', 'rtl'], ar: ['العربية', 'rtl'], tr: ['Türkçe', 'ltr'], ru: ['Русский', 'ltr'], fr: ['Français', 'ltr'], de: ['Deutsch', 'ltr'], zh: ['中文', 'ltr'], ja: ['日本語', 'ltr'], ka: ['ქართული', 'ltr'], hy: ['Հայերեն', 'ltr'], az: ['Azərbaycanca', 'ltr'], ku: ['کوردی', 'rtl'], ur: ['اردو', 'rtl'], hi: ['हिन्दी', 'ltr'], es: ['Español', 'ltr'], it: ['Italiano', 'ltr'] };
+  var NAMES = { zh: 'Simplified Chinese', ja: 'Japanese', ka: 'Georgian', hy: 'Armenian', az: 'Azerbaijani (Latin script)', ku: 'Central Kurdish (Sorani, Arabic script)', ur: 'Urdu', hi: 'Hindi', es: 'Spanish', it: 'Italian', en: 'English (clear, short UI English)', fa: 'Persian (Farsi, Iran)', ar: 'Arabic (Modern Standard)', tr: 'Turkish', ru: 'Russian', fr: 'French', de: 'German' };
   // Default language = English (owner rule 1405/09/10): pages still written in Persian are shown in English by this engine.
   var q = /[?&]lang=([a-z]{2})/.exec(location.search), lang = (q && q[1]) || (function () { try { return localStorage.getItem('vx.lang') || 'en' } catch (e) { return 'en' } })();
   if (q && LANGS[q[1]]) try { localStorage.setItem('vx.lang', q[1]) } catch (e) { }
   if (!LANGS[lang]) lang = 'en';
+  /* calendar (VX-044): dates written in the app as Jalali yyyy/mm/dd are shown in the person's calendar (localStorage vx.cal) */
+  var CALS = { persian: 'Solar Hijri (Jalali)', gregory: 'Gregorian', 'islamic-umalqura': 'Lunar Hijri', hebrew: 'Hebrew', chinese: 'Chinese', japanese: 'Japanese', buddhist: 'Buddhist', indian: 'Indian national' };
+  var cal = (function () { try { return localStorage.getItem('vx.cal') || 'persian' } catch (e) { return 'persian' } })(); if (!CALS[cal]) cal = 'persian';
+  function j2g(jy, jm, jd) { jy += 1595; var days = -355668 + 365 * jy + ~~(jy / 33) * 8 + ~~(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186); var gy = 400 * ~~(days / 146097); days %= 146097; if (days > 36524) { gy += 100 * ~~(--days / 36524); days %= 36524; if (days >= 365) days++ } gy += 4 * ~~(days / 1461); days %= 1461; if (days > 365) { gy += ~~((days - 1) / 365); days = (days - 1) % 365 } var gd = days + 1, sal = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], gm = 0; for (gm = 0; gm < 13 && gd > sal[gm]; gm++) gd -= sal[gm]; return [gy, gm, gd] }
+  var DATE_RE = /(^|[^\d\/])(1[2-4]\d\d)\/(\d{1,2})\/(\d{1,2})(?![\d\/])/g, fmt = null;
+  function calStr(t) { if (cal === 'persian' || t.indexOf('/') < 0) return t; try { fmt = fmt || new Intl.DateTimeFormat((lang === 'en' ? 'en-GB' : lang) + '-u-ca-' + cal + '-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }) } catch (e) { return t } return t.replace(DATE_RE, function (m, pre, y, mo, d) { var g = j2g(+y, +mo, +d); return pre + fmt.format(new Date(Date.UTC(g[0], g[1] - 1, g[2], 12))) }) }
   var API = {
     LANGS: LANGS, lang: function () { return lang },
     set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l); localStorage.setItem('vxLang', l === 'en' ? 'en' : 'fa') } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },  // waits for the profile save (shared/prefs.js)
+    CALS: CALS, cal: function () { return cal }, setCal: function (c) { if (!CALS[c]) return; try { localStorage.setItem('vx.cal', c) } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },
     stats: function () { return { lang: lang, memory: Object.keys(MEM).length, pending: PEND.size, translated: done } }
   };
   window.VXLANG = API;
 
   var de = document.documentElement; de.setAttribute('lang', lang); de.classList.add('vx-tr');
-  // RTL languages switch LTR-authored pages to RTL; pages authored RTL (legacy Persian) keep their layout so nothing moves off-screen
-  var authored = (de.getAttribute('dir') || 'ltr').toLowerCase(); if (LANGS[lang][1] === 'rtl' && authored !== 'rtl' && de.getAttribute('data-vxui') !== 'panel') de.setAttribute('dir', 'rtl');
+  if (de.getAttribute('data-vxui') !== 'panel') de.setAttribute('dir', LANGS[lang][1]);   // English and other LTR languages lay pages out left-to-right
   var CLOUD = 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev'; try { CLOUD = (localStorage.getItem('vxCloud') || CLOUD).replace(/\/+$/, '') } catch (e) { }
   var DOC = 'tr-' + lang, LK = 'vxTr:' + lang;
   var MEM = {}, GLO = { t: 0, terms: [] }, ver = 0, PEND = new Map(), done = 0, busy = false, dirty = {};
@@ -51,11 +57,13 @@
       if (n.nodeType === 1) { if (SKIP.test(n.tagName)) continue; attrs(n) } else text(n);
     }
   }
+  var DIG = /[\u06F0-\u06F9\u0660-\u0669]/, latin = function (t) { return t.replace(/[\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) - 0x6F0 }).replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x660 }).replace(/\u066B/g, '.').replace(/\u066C/g, ',').replace(/٪/g, '%') };
   function text(n) {
     if (!n.parentElement || skipEl(n.parentElement)) return;
-    var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) return; src.set(n, orig);
+    if (lang !== 'fa' && lang !== 'ar' && DIG.test(n.nodeValue) && !/[\u0600-\u06EF\u06FA-\u06FF]/.test(n.nodeValue.replace(/[٪٫٬]/g, ''))) { n.__vx = 1; n.nodeValue = latin(n.nodeValue); return }   // Persian digits only → Latin digits, no AI needed
+    var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) { if (cal !== 'persian' && DATE_RE.test(n.nodeValue)) { DATE_RE.lastIndex = 0; var cv = calStr(n.nodeValue); if (cv !== n.nodeValue) { n.__vx = 1; n.nodeValue = cv } } DATE_RE.lastIndex = 0; return } src.set(n, orig);
     var lead = orig.match(/^\s*/)[0], tail = orig.match(/\s*$/)[0];
-    want(orig, function (tr) { if (n.nodeValue !== lead + tr + tail) { n.__vx = 1; n.nodeValue = lead + tr + tail; done++ } });
+    want(orig, function (tr) { var v = calStr(lead + tr + tail); if (n.nodeValue !== v) { n.__vx = 1; n.nodeValue = v; done++ } });
   }
   function attrs(el) {
     if (skipEl(el)) return;
@@ -82,20 +90,20 @@
     try { j = parse(await AI.ask(lines, sys(), { raw: true, max: Math.min(4000, 400 + lines.length * 3) }), batch.length) } catch (er) { j = null }
     if (j) { batch.forEach(function (b, i) { learn(b[0], String(j.t[i] || '').replace(/^\d+\.\s*/, '').trim() || b[1].s, b[1]) }); if (Array.isArray(j.terms) && j.terms.length) addTerms(j.terms); return }
     if (batch.length > 1 && depth < 5) { var h = Math.ceil(batch.length / 2); await run(AI, batch.slice(0, h), depth + 1); await run(AI, batch.slice(h), depth + 1); return }
-    batch.forEach(function (b) { b[1].fail = (b[1].fail || 0) + 1 });   // tried alone and failed: leave English for this visit
+    batch.forEach(function (b) { b[1].fail = (b[1].fail || 0) + 1; b[1].wait = Date.now() + 15000 * b[1].fail });   // failed: retry later (up to 3 times this visit)
   }
   async function pump() {
     if (busy || !PEND.size) return; busy = true;
     try {
       var AI = await needAI(); if (!AI) return;
       for (var guard = 0; PEND.size && guard < 40; guard++) {
-        var batch = [], chars = 0; for (var e of PEND) { if (e[1].fail) continue; if (batch.length >= 24 || chars > 2000) break; batch.push(e); chars += e[1].s.length }
+        var batch = [], chars = 0; for (var e of PEND) { if (e[1].fail >= 3 || e[1].wait > Date.now()) continue; if (batch.length >= 24 || chars > 2000) break; batch.push(e); chars += e[1].s.length }
         if (!batch.length) break;
-        await run(AI, batch, 0); batch.forEach(function (b) { if (MEM[b[0]] != null || b[1].fail) PEND.delete(b[0]) }); save();
+        await run(AI, batch, 0); batch.forEach(function (b) { if (MEM[b[0]] != null || b[1].fail >= 3) PEND.delete(b[0]) }); save();
       }
-    } finally { busy = false; if ([...PEND.values()].some(function (p) { return !p.fail })) setTimeout(pump, 500) }
+    } finally { busy = false; var nx = [...PEND.values()].filter(function (p) { return (p.fail || 0) < 3 }); if (nx.length) setTimeout(pump, nx.some(function (p) { return !(p.wait > Date.now()) }) ? 500 : 15000) }
   }
-  function learn(k, tr, p) { MEM[k] = tr; dirty[k] = tr; (p.cb || []).forEach(function (f) { try { f(tr) } catch (e) { } }) }
+  function learn(k, tr, p) { if (lang !== 'fa' && lang !== 'ar') tr = latin(tr); MEM[k] = tr; dirty[k] = tr; (p.cb || []).forEach(function (f) { try { f(tr) } catch (e) { } }) }
   function addTerms(L) { var have = {}; (GLO.terms || []).forEach(function (g) { have[g.en.toLowerCase()] = 1 }); var add = L.filter(function (x) { return typeof x === 'string' && x.length < 60 && !have[x.toLowerCase()] }).slice(0, 20); if (!add.length) return; GLO.terms = (GLO.terms || []).concat(add.map(function (x) { return { en: x, auto: 1 } })); GLO.dirty = 1 }
 
   /* cloud memory: merge with what others saved meanwhile (compare-and-set on t) */
