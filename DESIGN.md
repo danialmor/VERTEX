@@ -29,6 +29,8 @@ Order of authority: owner's explicit words in the current task → this file →
 - Copy: short, plain, active verbs, sentence case. Buttons say exactly what happens («ذخیره»، not «تأیید»).
   Errors say what went wrong and how to fix it. No marketing tone.
 
+- **Translator (VX-042):** pages are written in English only; `translator/engine.js` shows them in fa, ar, tr, ru, fr, de using the ecosystem AI and a shared translation memory. Never hard-code another language's text in a new page; mark untranslatable bits with `translate="no"`. Use logical CSS so RTL works.
+
 ## 2. Brand (single source: `shared/brand.js`)
 - Name **VERTEX**; logo = inverted triangle with a bright point at the lower vertex (`assets/vertex-mark.svg`).
 - 12 platforms, each with a Roman numeral and a colour. Always display as **`<numeral> — <name>`**

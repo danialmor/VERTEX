@@ -3,7 +3,7 @@
    (vxThemeRepo) are saved in the user's own record (/me/profile → prefs) and restored on every page and every device after sign-in. */
 (function () {
   if (window.VXPREFS) return;
-  var me = document.currentScript, ROOT = me ? new URL('../', me.src).href : '/', LS = window.localStorage, KEYS = ['vx.theme', 'dsDisp2', 'vxThemeRepo'];
+  var me = document.currentScript, ROOT = me ? new URL('../', me.src).href : '/', LS = window.localStorage, KEYS = ['vx.theme', 'dsDisp2', 'vxThemeRepo', 'vx.lang'];
   var tok = function () { try { return LS.getItem('hub.token') || '' } catch (e) { return '' } };
   var sess = function () { try { return JSON.parse(LS.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null') } catch (e) { return null } };
   if (!tok() || !sess()) return;

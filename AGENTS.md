@@ -33,6 +33,7 @@ One domain hosts several sites ("modules") that share **one login, one database,
 | `desk/` | My work desk (msp-bi `?app=work`). |
 | ~~`mail/`~~ | (removed) Letters platform (VI): for now a full-screen frame that runs `msp-bi/index.html?app=mail` (letters + my work desk only, same data and login). Project Control hides those two tabs unless connected in Settings → «اتصال پلتفرم‌ها» (`localStorage.pcConn`). Own design for this platform continues here. |
 | `ai/` | **AI** (platform II, ex-Training): the ecosystem's AI engine and full-screen assistant; see `ai/PLATFORM.md`. All platforms use it via `window.VXAI`. |
+| `translator/` | **Translator** engine (VX-042): English-only design shown in 6 languages via AI + shared translation memory; see `translator/PLATFORM.md`. |
 | `files/` | **File Manager** (platform VII): `index.html` + `files.css` + `files.js`. State is one hub record `data/file-manager/state/main`; file bytes stay in the browser (IndexedDB) until the server gets blob storage. Owner-only overview tab: `admin/filemap.js`. |
 | `msp-bi/` | **Project Control** dashboard (single large HTML app, v3.64.0) + `hub-bridge.js` (server sync) + `sw.js` + PWA files. |
 | `admin/` | **User Control Panel** + unified login: ecosystem-admin console (subscriptions, requests, modules, staff, system) and subscription-admin panel (users, 10 levels, profile). |

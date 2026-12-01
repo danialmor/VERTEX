@@ -1,0 +1,128 @@
+/* VERTEX · XIII — Translator (ترجمه‌گر) engine (VX-042). No UI of its own.
+   Design rule: every page is designed in ENGLISH only. This engine shows it in the person's language:
+   en (source) · fa · ar · tr · ru · fr · de.  fa/ar switch the page to RTL.
+   - Finds English text (text nodes + placeholder/title/aria-label/alt) on the page and in anything added later.
+   - Each string is translated once by the ecosystem AI (platform II, window.VXAI) with the technical glossary,
+     then stored in the cloud memory (doc "tr-<lang>"), so later visits and other people get it instantly;
+     only strings not in memory are sent to the AI, in small batches.
+   - Technical terms: the cloud glossary (doc "tr-glossary") lists terms that stay as they are (WBS, SPI, EVM…) or have a fixed
+     translation per language; the AI also reports new technical terms it notices, which are added to the glossary.
+   Language = localStorage "vx.lang" (saved in the user's profile by shared/prefs.js) or ?lang=xx in the address.
+   Opt out: translate="no", class "notranslate", data-notr, <code>/<pre>/<script>/<style>, inputs' values, numbers. */
+(function () {
+  if (window.VXLANG) return;
+  var me = document.currentScript, ROOT = me ? new URL('../', me.src).href : '/';
+  var LANGS = { en: ['English', 'ltr'], fa: ['فارسی', 'rtl'], ar: ['العربية', 'rtl'], tr: ['Türkçe', 'ltr'], ru: ['Русский', 'ltr'], fr: ['Français', 'ltr'], de: ['Deutsch', 'ltr'] };
+  var NAMES = { fa: 'Persian (Farsi, Iran)', ar: 'Arabic (Modern Standard)', tr: 'Turkish', ru: 'Russian', fr: 'French', de: 'German' };
+  var q = /[?&]lang=([a-z]{2})/.exec(location.search), lang = (q && q[1]) || (function () { try { return localStorage.getItem('vx.lang') || 'en' } catch (e) { return 'en' } })();
+  if (q && LANGS[q[1]]) try { localStorage.setItem('vx.lang', q[1]) } catch (e) { }
+  if (!LANGS[lang]) lang = 'en';
+  var API = {
+    LANGS: LANGS, lang: function () { return lang },
+    set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l) } catch (e) { } location.reload() },
+    stats: function () { return { lang: lang, memory: Object.keys(MEM).length, pending: PEND.size, translated: done } }
+  };
+  window.VXLANG = API;
+  if (lang === 'en') return;
+
+  var de = document.documentElement; de.setAttribute('lang', lang); de.setAttribute('dir', LANGS[lang][1]); de.classList.add('vx-tr');
+  var CLOUD = 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev'; try { CLOUD = (localStorage.getItem('vxCloud') || CLOUD).replace(/\/+$/, '') } catch (e) { }
+  var DOC = 'tr-' + lang, LK = 'vxTr:' + lang;
+  var MEM = {}, GLO = { t: 0, terms: [] }, ver = 0, PEND = new Map(), done = 0, busy = false, dirty = {};
+  try { MEM = JSON.parse(localStorage.getItem(LK) || '{}') } catch (e) { MEM = {} }
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'], SKIP = /^(SCRIPT|STYLE|CODE|PRE|NOSCRIPT|TEXTAREA|SVG|MATH|KBD|SAMP)$/;
+  var src = new WeakMap(); // node -> original English (for re-translation)
+
+  function key(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length }
+  function english(s) { var t = s.trim(); if (t.length < 2 || t.length > 2000) return false; if (!/[A-Za-z]{2}/.test(t)) return false; if (/[؀-ۿЀ-ӿ]/.test(t)) return false; if (/^(https?:|www\.|[\w.+-]+@[\w-]+\.|[A-Z0-9_-]{2,}$|v?\d+(\.\d+)+)/.test(t)) return false; return true }
+  function skipEl(el) { for (var e = el; e && e !== de; e = e.parentElement) { if (SKIP.test(e.tagName) || e.getAttribute('translate') === 'no' || e.hasAttribute('data-notr') || (e.classList && e.classList.contains('notranslate')) || e.isContentEditable) return true } return false }
+  function want(s, apply) { var t = s.trim(), k = key(t); if (MEM[k] != null) { apply(MEM[k]); return } var p = PEND.get(k); if (!p) PEND.set(k, p = { s: t, cb: [] }); p.cb.push(apply) }
+
+  function scan(root) {
+    if (!root || (root.nodeType === 1 && skipEl(root))) return;
+    if (root.nodeType === 3) { text(root); return }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null), n = root.nodeType === 1 ? root : w.nextNode();
+    for (; n; n = w.nextNode()) {
+      if (n.nodeType === 1) { if (SKIP.test(n.tagName)) continue; attrs(n) } else text(n);
+    }
+  }
+  function text(n) {
+    if (!n.parentElement || skipEl(n.parentElement)) return;
+    var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) return; src.set(n, orig);
+    var lead = orig.match(/^\s*/)[0], tail = orig.match(/\s*$/)[0];
+    want(orig, function (tr) { if (n.nodeValue !== lead + tr + tail) { n.__vx = 1; n.nodeValue = lead + tr + tail; done++ } });
+  }
+  function attrs(el) {
+    if (skipEl(el)) return;
+    ATTRS.forEach(function (a) { var v = el.getAttribute(a), sk = '__vxa_' + a; if (!v) return; if (el[sk] && el[sk].tr === v) return; var orig = (el[sk] && el[sk].tr !== v) ? v : (el[sk] ? el[sk].o : v); if (!english(orig)) return; want(orig, function (tr) { el[sk] = { o: orig, tr: tr }; el.setAttribute(a, tr) }) });
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && english(el.value || '')) { var ov = el.value; want(ov, function (tr) { el.value = tr }) }
+  }
+
+  /* AI translation of the strings not yet in memory */
+  function gloss() { return (GLO.terms || []).slice(0, 200).map(function (g) { var tr = g.keep ? '(keep as is)' : (g[lang] || ''); return g.en + (tr ? ' => ' + tr : '') }).join('\n') }
+  function sys() {
+    return 'You are the VERTEX translation engine for a construction project-management and BIM software ecosystem (project control, scheduling, MS Project, WBS, EVM, Gantt, design planning, subscriptions). '
+      + 'Translate user-interface strings from English into ' + NAMES[lang] + '. Rules: natural, short UI wording as a native professional would write it; keep meaning exact; keep placeholders like {name}, %s, numbers, dates, URLs, file names, product names (VERTEX, Microsoft Project, Revit, AutoCAD, Excel, GitHub, Cloudflare) unchanged; '
+      + (lang === 'fa' ? 'use correct Persian zero-width non-joiner (half-space) e.g. «می‌شود», Persian punctuation; ' : '') + (lang === 'ar' ? 'use Modern Standard Arabic; ' : '')
+      + 'follow the glossary exactly. Glossary (English => translation, "(keep as is)" means do not translate):\n' + (gloss() || '(empty)')
+      + '\nAnswer with JSON only: {"t":["translation 1","translation 2",…],"terms":["new technical term in English that should stay consistent", …]} — "t" has exactly one item per input line, in the same order.';
+  }
+  function needAI() {
+    if (window.VXAI && window.VXAI.ask) return Promise.resolve(window.VXAI);
+    return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=426'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
+  }
+  function parse(a, n) { var m = String(a || '').match(/\{[\s\S]*\}/); if (!m) return null; try { var j = JSON.parse(m[0]); if (!Array.isArray(j.t) || j.t.length !== n) return null; return j } catch (e) { return null } }
+  async function run(AI, batch, depth) {
+    var lines = batch.map(function (b, i) { return (i + 1) + '. ' + b[1].s.replace(/\s+/g, ' ') }).join('\n'), j = null;
+    try { j = parse(await AI.ask(lines, sys(), { raw: true, max: Math.min(4000, 400 + lines.length * 3) }), batch.length) } catch (er) { j = null }
+    if (j) { batch.forEach(function (b, i) { learn(b[0], String(j.t[i] || '').replace(/^\d+\.\s*/, '').trim() || b[1].s, b[1]) }); if (Array.isArray(j.terms) && j.terms.length) addTerms(j.terms); return }
+    if (batch.length > 1 && depth < 5) { var h = Math.ceil(batch.length / 2); await run(AI, batch.slice(0, h), depth + 1); await run(AI, batch.slice(h), depth + 1); return }
+    batch.forEach(function (b) { b[1].fail = (b[1].fail || 0) + 1 });   // tried alone and failed: leave English for this visit
+  }
+  async function pump() {
+    if (busy || !PEND.size) return; busy = true;
+    try {
+      var AI = await needAI(); if (!AI) return;
+      for (var guard = 0; PEND.size && guard < 40; guard++) {
+        var batch = [], chars = 0; for (var e of PEND) { if (e[1].fail) continue; if (batch.length >= 24 || chars > 2000) break; batch.push(e); chars += e[1].s.length }
+        if (!batch.length) break;
+        await run(AI, batch, 0); batch.forEach(function (b) { if (MEM[b[0]] != null || b[1].fail) PEND.delete(b[0]) }); save();
+      }
+    } finally { busy = false; if ([...PEND.values()].some(function (p) { return !p.fail })) setTimeout(pump, 500) }
+  }
+  function learn(k, tr, p) { MEM[k] = tr; dirty[k] = tr; (p.cb || []).forEach(function (f) { try { f(tr) } catch (e) { } }) }
+  function addTerms(L) { var have = {}; (GLO.terms || []).forEach(function (g) { have[g.en.toLowerCase()] = 1 }); var add = L.filter(function (x) { return typeof x === 'string' && x.length < 60 && !have[x.toLowerCase()] }).slice(0, 20); if (!add.length) return; GLO.terms = (GLO.terms || []).concat(add.map(function (x) { return { en: x, auto: 1 } })); GLO.dirty = 1 }
+
+  /* cloud memory: merge with what others saved meanwhile (compare-and-set on t) */
+  var saveT = 0;
+  function save() { try { localStorage.setItem(LK, JSON.stringify(MEM)) } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 2500) }
+  async function push(retry) {
+    if (!Object.keys(dirty).length && !GLO.dirty) return;
+    try {
+      var cur = await get(DOC) || { t: 0, m: {} }, m = Object.assign({}, cur.m || {}, dirty), t = Math.max(Date.now(), (cur.t || 0) + 1);
+      var r = await fetch(CLOUD + '/doc/' + DOC, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-If-T': String(cur.t || 0) }, body: JSON.stringify({ t: t, lang: lang, m: m }) });
+      var ack = {}; try { ack = await r.json() } catch (e) { }
+      if (ack && ack.ok === false && !retry) return push(1);
+      if (r.ok) { dirty = {}; Object.assign(MEM, m); try { localStorage.setItem(LK, JSON.stringify(MEM)) } catch (e) { } }
+      if (GLO.dirty) { var g = await get('tr-glossary') || { t: 0, terms: [] }, have = {}; (g.terms || []).forEach(function (x) { have[x.en.toLowerCase()] = 1 }); var terms = (g.terms || []).concat((GLO.terms || []).filter(function (x) { return !have[x.en.toLowerCase()] })); await fetch(CLOUD + '/doc/tr-glossary', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: Date.now(), terms: terms }) }); GLO = { t: Date.now(), terms: terms } }
+    } catch (e) { }
+  }
+  function get(name) { return fetch(CLOUD + '/doc/' + name, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }) }
+
+  /* start: hide English flashes briefly, load memory + glossary, translate, keep watching */
+  var st = document.createElement('style'); st.textContent = 'html.vx-tr-wait body{opacity:.01}'; document.head.appendChild(st);
+  if (Object.keys(MEM).length) de.classList.add('vx-tr-wait');
+  var obs = new MutationObserver(function (L) { L.forEach(function (r) { if (r.type === 'characterData') { var n = r.target; if (n.__vx) { n.__vx = 0; return } src.delete(n); text(n) } else if (r.type === 'attributes') attrs(r.target); else r.addedNodes.forEach(function (n) { scan(n) }) }); clearTimeout(obs.t); obs.t = setTimeout(pump, 400) });
+  function go() {
+    Promise.all([get(DOC), get('tr-glossary')]).then(function (r) {
+      if (r[0] && r[0].m) { Object.assign(MEM, r[0].m); try { localStorage.setItem(LK, JSON.stringify(MEM)) } catch (e) { } }
+      if (r[1] && r[1].terms) GLO = r[1];
+      scan(document.body); de.classList.remove('vx-tr-wait');
+      obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+      var t0 = document.title; if (english(t0)) want(t0, function (tr) { document.title = tr });
+      pump();
+    });
+    setTimeout(function () { de.classList.remove('vx-tr-wait') }, 1800);
+  }
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
