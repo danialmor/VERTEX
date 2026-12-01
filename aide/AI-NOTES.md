@@ -16,8 +16,7 @@ the design decisions and anything that speeds up the next session.**
 ## Working method the owner wants
 - Go **one template / one change at a time**; show it, wait for approval, then the next.
 - Review happens in a Claude **artifact preview** (copy of the site with the API stubbed in-page; nothing is saved).
-  Changes go to GitHub `main` (live) **only when the owner says «آپدیت کن»**. Until then work sits on branch
-  `review/template-framing`.
+  Owner instruction 2026-12-01: bug reports are authorization to fix and publish to `main` (live) without a separate confirmation; preserve unrelated changes and verify the release. Design proposals still follow review before publishing.
 - Design language is **English** (base); Persian is a layer applied at the end (Settings → Language: فارسی).
   Design in Gregorian first; Shamsi and other calendars are added at the end.
 - Finger-friendly: touch targets ≥ 44px.
@@ -86,3 +85,12 @@ the design decisions and anything that speeds up the next session.**
 
 ## 2026-11-23 — About
 - Brand A menu has "About": loads VERTEX shared/about.js (versions from VERTEX shared/releases.json, platform executive-desk). Aide version lives there now (1.39.0); bump it and add features (AD-xxx) there on every release.
+
+
+## 2026-12-01 — Today board resize stability (review only)
+- Branch `review/tile-resize-stability` starts from current main, rather than overwriting the older review/template-framing branch. Owner approved publishing on 2026-12-01; verify main and VERTEX mirror after release.
+- Acomodo: resize uses initial dimensions + pointer delta; preview shows the packed destination; real cards and their saved dimensions are unchanged until release. Pointer cancellation restores the previous size; final pointer coordinates select the size. Width/height snap with data-tam, positions retain the spring animation.
+- Tile content uses independent CSS grids for 1x1, 2x1, 2x2. Minimum row height 136px; narrower boards may scroll instead of crushing content. Compact cards omit lists/secondary badges where they cannot fit. Smart tiles no longer force absolute positions at every size.
+- Guard pointer IDs, cancel interactions if the board width changes, remove resize-triggered full route redraw, and disconnect the observer/document listeners on view destruction.
+- Validation: Acomodo JS parsed; 16,380 simulated resize/packing combinations at 13 board widths passed size selection, column bounds and non-overlap assertions. Browser-level Chrome/Safari/iPad gesture and visual verification still needed before release.
+- Keep existing data, board preference keys and API unchanged. Before merging, update sw.js VERSION and VERTEX release metadata per release checklist, then sync the VERTEX copy. 
