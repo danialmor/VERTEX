@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "installerSourceVersion": "1.8.0-beta.1",
-  "nextTarget": "1.8.0-beta.1",
+  "installerSourceVersion": "1.8.0-beta.2",
+  "nextTarget": "1.8.0-beta.2",
   "releaseStatus": "development",
-  "compiledDll": "1.8.0-beta.1 build pending",
+  "compiledDll": "1.8.0-beta.2 build pending",
   "ribbon": "user-confirmed Inspect and local connection",
   "productionInstaller": false,
   "cloudIntegration": "Authenticated local status + signed Ribbon policy consumer source; server signing/auth and live site consumer pending",
   "updated": "2026-12-01",
-  "sourceMilestone": "1.8.0-beta.1 DPA stage 3b",
+  "sourceMilestone": "1.8.0-beta.2 reconnect",
   "updateStatus": "Signed full-package candidate with persistent recovery journal and manual rollback; runtime acceptance pending",
   "updatePreferences": {
     "autoCheck": true,
@@ -19,11 +19,11 @@
   "extendedExtraction": "dev.5 compiled; parity pending",
   "aboutFeed": "https://danialmor.github.io/VERTEX/msp-bi/plugin-about.json",
   "hostedBuild": {
-    "sourceVersion": "1.8.0-beta.1",
+    "sourceVersion": "1.8.0-beta.2",
     "status": "pending",
     "signed": false,
     "installedTested": false,
     "publishedRelease": false
   },
-  "localDeviceToken": "DPAPI CurrentUser source implemented; runtime pending; cloud vault not implemented"
+  "localDeviceToken": "DPAPI persistent token; reconnect on startup unless explicitly stopped or revoked; source candidate"
 }

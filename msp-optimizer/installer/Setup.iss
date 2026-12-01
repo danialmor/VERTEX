@@ -1,4 +1,4 @@
-#define AppVersion "1.8.0-beta.1"
+#define AppVersion "1.8.0-beta.2"
 [Setup]
 AppId=UniversalMspOptimizer
 AppName=VERTEX MSP (Release Candidate)
