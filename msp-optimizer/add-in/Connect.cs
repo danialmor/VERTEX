@@ -11,6 +11,8 @@ public class Connect : IDTExtensibility2, IRibbonExtensibility {
  private bool busy;
  private LocalBridge bridge;
  private SnapshotForm panel;
+ private string HostVersion(){try{return Convert.ToString(app.Version);}catch{return "Unknown";}}
+ private LocalBridge CreateBridge(){return new LocalBridge(version:HostVersion());}
  private ProjectSnapshot ReadShared() {
  var p=app.ActiveProject;
  string id=new ProjectRegistry().Identify(p.FullName);
@@ -37,10 +39,10 @@ public class Connect : IDTExtensibility2, IRibbonExtensibility {
  public void RevokeToken(IRibbonControl control) { if(busy)return; StopBridge(null); try { DeviceToken.Revoke(); MessageBox.Show("Token revoked. Share again to create a new token."); } catch(Exception ex){MessageBox.Show("Revocation failed: "+ex.Message);} }
  public void GetToken(IRibbonControl control) {
  if(busy)return;
- try { if(bridge==null)bridge=new LocalBridge();
+ try { if(bridge==null)bridge=CreateBridge();
  using(var dialog=new Form { Text="VERTEX - Device token", Width=620, Height=150, StartPosition=FormStartPosition.CenterScreen }) {
  dialog.Controls.Add(new TextBox { Text=bridge.Token, ReadOnly=true, Dock=DockStyle.Top });
- dialog.Controls.Add(new Label { Text="Copy token into VERTEX. No project is shared by this action.", Dock=DockStyle.Bottom }); dialog.ShowDialog(); }
+ dialog.Controls.Add(new Label { Text="Copy token into VERTEX. This enables local status; no project is shared.", Dock=DockStyle.Bottom }); dialog.ShowDialog(); }
  } catch(Exception ex){MessageBox.Show("Connection failed: "+ex.Message);}
  }
  public void ConnectionStatus(IRibbonControl control){MessageBox.Show(bridge==null?"Local bridge stopped.":"Local bridge running. Dashboard receipt is not verified.");}
@@ -57,7 +59,7 @@ public class Connect : IDTExtensibility2, IRibbonExtensibility {
  if(MessageBox.Show("Share an extended read-only snapshot (including custom fields, notes, costs and formulas) with VERTEX on this computer?","VERTEX",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
  busy=true;
  try {if(app.Projects.Count==0)throw new InvalidOperationException("Open a project first.");
- var data=ReadShared(); if(bridge==null)bridge=new LocalBridge(); bridge.Refresh(data);
+ var data=ReadShared(); if(bridge==null)bridge=CreateBridge(); bridge.Refresh(data);
  MessageBox.Show("Snapshot available locally: "+data.Name+". Dashboard receipt is not verified.");
  }catch(Exception ex){MessageBox.Show("Sync failed: "+ex.Message);}finally{busy=false;}
  }

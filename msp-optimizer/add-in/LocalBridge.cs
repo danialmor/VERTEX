@@ -9,6 +9,9 @@ internal sealed class LocalBridge : IDisposable {
  const string Origin="https://danialmor.github.io";
  readonly HttpListener listener=new HttpListener();
  readonly string token;
+ readonly string hostVersion;
+ readonly string instanceId=Guid.NewGuid().ToString("D");
+ readonly string startedUtc=DateTime.UtcNow.ToString("o");
  volatile byte[] snapshot;
  readonly object gate=new object();
  readonly System.Collections.Generic.Dictionary<string,byte[]> projects=new System.Collections.Generic.Dictionary<string,byte[]>();
@@ -16,7 +19,8 @@ internal sealed class LocalBridge : IDisposable {
  public string ActiveId { get; private set; }
  public string ListProjects() { lock(gate) return new JavaScriptSerializer().Serialize(metadata); }
  public string Token { get { return token; } }
- public LocalBridge(ProjectSnapshot data = null) {
+ public LocalBridge(ProjectSnapshot data = null,string version = null) {
+ hostVersion=version??"Unknown";
  token=DeviceToken.LoadOrCreate();
  if(data!=null) Refresh(data);
  listener.Prefixes.Add("http://127.0.0.1:18765/");
@@ -49,7 +53,7 @@ internal sealed class LocalBridge : IDisposable {
  if(q.UserHostName!="127.0.0.1:18765" || q.Headers["Origin"]!=Origin) { r.StatusCode=403; return; }
  r.Headers["Access-Control-Allow-Origin"]=Origin;
  r.Headers["Vary"]="Origin";
- if(q.Url.AbsolutePath!="/v1/snapshot" && q.Url.AbsolutePath!="/v1/projects") { r.StatusCode=404; return; }
+ if(q.Url.AbsolutePath!="/v1/snapshot" && q.Url.AbsolutePath!="/v1/projects" && q.Url.AbsolutePath!="/v1/status") { r.StatusCode=404; return; }
  if(q.HttpMethod=="OPTIONS") {
  if(q.Headers["Access-Control-Request-Method"]!="GET") { r.StatusCode=405; return; }
  r.Headers["Access-Control-Allow-Methods"]="GET, OPTIONS";
@@ -61,7 +65,8 @@ internal sealed class LocalBridge : IDisposable {
  if(!Authorized(q.Headers["Authorization"]!=null && q.Headers["Authorization"].StartsWith("Bearer ",StringComparison.Ordinal)?q.Headers["Authorization"].Substring(7):null)) { r.StatusCode=401; return; }
  r.ContentType="application/json; charset=utf-8"; byte[] bytes;
  lock(gate) {
- if(q.Url.AbsolutePath=="/v1/projects") bytes=Encoding.UTF8.GetBytes(ListProjects());
+ if(q.Url.AbsolutePath=="/v1/status") bytes=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(new { schemaVersion=1, pluginId="vertex-msp", instanceId, pluginVersion=UpdateChecker.Build, availableVersion=UpdateChecker.AvailableVersion, hostApplication="Microsoft Project", hostVersion, connectionStatus="local-online", updateStatus=UpdateChecker.Status, startedUtc, observedUtc=DateTime.UtcNow.ToString("o"), sharedProjectCount=projects.Count, activeModules=new[]{"data-inspect","local-connection","projects","wbs-targets","full-package-update","rollback","about"} }));
+ else if(q.Url.AbsolutePath=="/v1/projects") bytes=Encoding.UTF8.GetBytes(ListProjects());
  else if(q.QueryString["projectId"]!=null) { if(!projects.TryGetValue(q.QueryString["projectId"],out bytes)) { r.StatusCode=404; return; } }
  else { bytes=snapshot; if(bytes==null){r.StatusCode=404;return;} }
  }

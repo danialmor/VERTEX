@@ -17,7 +17,8 @@ internal static class UpdateChecker {
  const string TrustedPublicKey="<RSAKeyValue><Modulus>uq/R0z+7Uaw9FeGuQCtdsoM8mA0WmEKz1I5+nYHe/jj6KGjm+wGsDVjz17xHADsp3msvK0bSB6wmlSuwdJxZBD1Y6wCcEcNkpuF5w1DGYZ1hhCQeODtZ5U5gHQXazOpK4VV0fHMhWrzprJyrABzqOolEvbimL/I4iDr9lCzBcdcVgaKSa24+ZHRLhIXngg5ssn/Fxxy+Xa7FVA9CDT4O21jnpZEYjqW9/UU/S6m3WJWmwQB4g0sYTWjxO4ocOGh7ZtWfJhhXeGM5Kma5ppfO4IAFuDQ63pWd3fhr+W+zd4Gc44i9q1Jqu5oRQJIvud7sSmjXBSuXOL8fYp2N0qOCQKB+97k5EXe0+dIXPXKsba0YML4A7ZMF3GrjffIXCwSbcbvIwKQpQTvfQ5FfqvglsBBR2X4l/Gh9QFq3mghshOMz6MSDvnog2eJKkXE5f5FtvPubnfulhetD2Qxhly5ns19pPQb8iD7HdYvHyckIFVfwDkMnPyHb2SNim+zZRdMF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
  const string Root="https://github.com/danialmor/VERTEX/releases/download/";
  static int running;
- internal static string Status="Not checked";
+ internal static volatile string Status="Not checked";
+ internal static volatile string AvailableVersion=null;
  internal static byte[] Get(string url,int max) {
  for(int redirects=0;redirects<6;redirects++){
  var u=new Uri(url); if(u.Scheme!="https" || !u.IsDefaultPort || u.UserInfo!="" || !(u.Host=="github.com" || u.Host=="api.github.com" || u.Host=="release-assets.githubusercontent.com" || u.Host=="objects.githubusercontent.com")) throw new InvalidOperationException("Untrusted download host");
@@ -80,8 +81,8 @@ internal static class UpdateChecker {
  internal static async void Check(bool interactive){
  if(!interactive&&(!AutoCheck||CheckInterval!="startup"))return;
  if(Interlocked.Exchange(ref running,1)!=0)return;
- try{Status="Checking";var tag=await Task.Run(()=>FindLatest());if(tag!=null){Status="Update available: "+tag;if(interactive && MessageBox.Show("Install "+tag+"? Save and close all Project windows when requested. A verified recovery installer is required.","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){LaunchUpdater(tag);}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
- catch(Exception ex){Status="Update unavailable: "+ex.Message;if(interactive)MessageBox.Show(Status);}
+ try{Status="Checking";var tag=await Task.Run(()=>FindLatest());AvailableVersion=tag==null?null:tag.Substring(5);if(tag!=null){Status="Update available: "+tag;if(interactive && MessageBox.Show("Install "+tag+"? Save and close all Project windows when requested. A verified recovery installer is required.","VERTEX MSP",MessageBoxButtons.YesNo)==DialogResult.Yes){LaunchUpdater(tag);}}else {Status="No newer MSP release";if(interactive)MessageBox.Show(Status);}}
+ catch(Exception ex){AvailableVersion=null;Status="Update unavailable";if(interactive)MessageBox.Show(Status+": "+ex.Message);}
  finally{Interlocked.Exchange(ref running,0);}
  }
 }
