@@ -209,3 +209,4 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 .vxpc-warn{color:var(--pw)!important}
 @media (max-width:860px){.vxpc-ctlg{grid-template-columns:1fr}.vxpc-plugs{grid-template-columns:repeat(2,1fr)}}
 .vxpc #vxplUpBox{display:none!important}
+.vxpc #vxplAboutOverview{display:none!important}
