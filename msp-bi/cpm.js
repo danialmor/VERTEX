@@ -46,6 +46,31 @@
     + '.vxc .nt{font-size:12px;opacity:.7;margin:10px 2px}.vxc .em{padding:40px;text-align:center;opacity:.75}@media(max-width:820px){.vxc .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.vxc td.hm,.vxc th.hm{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  /* ── export (port of construction-gantt export/xlsx + mspdi/serialize) ── */
+  function dl(name, type, data) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500) }
+  function csv(rows) { return '﻿' + rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c }).join(',') }).join('\r\n') }
+  var iso = function (t) { return t ? new Date(t).toISOString().slice(0, 19) : '' };
+  var xe = function (s) { return String(s == null ? '' : s).replace(/[<>&'"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] }) };
+  function mspXml(x) {
+    var T = x.P.tasks, h = function (t) { return Math.max(0, Math.round((t.f - t.s) / 36e5 * 8 / 24)) };
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project xmlns="http://schemas.microsoft.com/project">\n<Name>' + xe(x.name) + '</Name><Title>' + xe(x.name) + '</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>' + iso(x.P.s) + '</StartDate><FinishDate>' + iso(x.P.f) + '</FinishDate><CalendarUID>1</CalendarUID>\n<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar></Calendar></Calendars>\n<Tasks>\n'
+      + T.map(function (t, i) { return '<Task><UID>' + (i + 1) + '</UID><ID>' + (i + 1) + '</ID><Name>' + xe(t.n) + '</Name>' + (t.w ? '<WBS>' + xe(t.w) + '</WBS><OutlineNumber>' + xe(t.w) + '</OutlineNumber>' : '') + '<OutlineLevel>' + (t.lv != null ? t.lv : (t.w ? t.w.split('.').length : 1)) + '</OutlineLevel><Summary>' + (t.sum ? 1 : 0) + '</Summary><Critical>' + (t.crit ? 1 : 0) + '</Critical><Start>' + iso(t.s) + '</Start><Finish>' + iso(t.f) + '</Finish><Duration>PT' + h(t) + 'H0M0S</Duration><DurationFormat>7</DurationFormat><PercentComplete>' + Math.round(t.p || 0) + '</PercentComplete>' + (t.sl != null ? '<TotalSlack>' + Math.round(t.sl * 4800) + '</TotalSlack>' : '') + (t.co != null ? '<Cost>' + Math.round(t.co * 100) + '</Cost>' : '') + (t.bs && t.bf ? '<Baseline><Number>0</Number><Start>' + iso(t.bs) + '</Start><Finish>' + iso(t.bf) + '</Finish>' + (t.bc != null ? '<Cost>' + Math.round(t.bc * 100) + '</Cost>' : '') + '</Baseline>' : '') + '</Task>' }).join('\n')
+      + '\n</Tasks>\n</Project>\n';
+  }
+  function expBtns(id) { return '<span style="flex:1"></span><button type="button" class="xb" data-ex="' + id + ':csv">Export Excel</button><button type="button" class="xb" data-ex="' + id + ':xml">MS Project XML</button><button type="button" class="xb" data-ex="' + id + ':pdf">Print / PDF</button>' }
+  var LAST = { crit: [], base: [] };
+  function doExport(id, kind) {
+    var L = projects(), s = S[id], sel = L.filter(function (x) { return !s.pc || x.code === s.pc }), stamp = new Date().toISOString().slice(0, 10);
+    if (kind === 'pdf') { document.documentElement.classList.add('vxprint-' + id); setTimeout(function () { window.print(); setTimeout(function () { document.documentElement.classList.remove('vxprint-' + id) }, 300) }, 50); return }
+    if (kind === 'xml') { if (sel.length !== 1) { alert('Choose one project first, then export it as MS Project XML.'); return } dl(sel[0].code + '_' + stamp + '.xml', 'application/xml', mspXml(sel[0])); return }
+    var rows = id === 'crit' ? [['Project', 'WBS', 'Activity', 'Start', 'Finish', 'Progress %', 'Float (days)', 'Signal']].concat(LAST.crit.map(function (r) { return [r.x.code + ' ' + r.x.name, r.t.w, r.t.n, jd(r.t.s), jd(r.t.f), Math.round(r.t.p || 0), r.sl, r.g[1]] }))
+      : [['Project', 'WBS', 'Activity', 'Baseline start', 'Baseline finish', 'Start', 'Finish', 'Variance (days)']].concat(LAST.base.map(function (r) { return [r.x.code + ' ' + r.x.name, r.t.w, r.t.n, jd(r.t.bs), jd(r.t.bf), jd(r.t.s), jd(r.t.f), r.d] }));
+    dl((id === 'crit' ? 'critical-path' : 'baselines') + '_' + (s.pc || 'all') + '_' + stamp + '.csv', 'text/csv;charset=utf-8', csv(rows));
+  }
+  var st2 = document.createElement('style'); st2.textContent = '.vxc .xb{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}'
+    + '@media print{html[class*=vxprint] .rail,html[class*=vxprint] .top,html[class*=vxprint] .wkbar>*:not(h1),html[class*=vxprint] .vxc .bar{display:none!important}html.vxprint-crit .view:not(#v-crit),html.vxprint-base .view:not(#v-base){display:none!important}html[class*=vxprint] .view{opacity:1!important;transform:none!important}html[class*=vxprint] *{color:#000!important}}';
+  document.head.appendChild(st2);
+
   var S = { crit: { pc: '', f: 'open' }, base: { pc: '', f: 'late' } };
   function pick(id, L, cur) { return '<select data-pc="' + id + '" aria-label="Project"><option value="">All projects</option>' + L.map(function (x) { return '<option value="' + esc(x.code) + '"' + (x.code === cur ? ' selected' : '') + '>' + esc(x.code + ' · ' + x.name) + '</option>' }).join('') + '</select>' }
   function seg(id, list, cur) { return '<div class="seg" role="group">' + list.map(function (x) { return '<button type="button" data-f="' + id + ':' + x[0] + '" aria-pressed="' + (x[0] === cur) + '">' + x[1] + '</button>' }).join('') + '</div>' }
@@ -58,8 +83,9 @@
     var open = rows.filter(function (r) { return r.t.p < 100 }), neg = open.filter(function (r) { return r.sl != null && r.sl < 0 }), crit = open.filter(function (r) { return r.g[0] === 'crit' || r.g[0] === 'neg' }), near = open.filter(function (r) { return r.g[0] === 'near' }), worst = neg.reduce(function (m, r) { return Math.min(m, r.sl) }, 0);
     var f = s.f, list = f === 'neg' ? neg : f === 'near' ? near : f === 'all' ? rows : crit;
     list.sort(function (a, b) { return (a.sl == null ? 1e9 : a.sl) - (b.sl == null ? 1e9 : b.sl) || a.t.s - b.t.s });
+    LAST.crit = list;
     var mx = list.slice(0, 150), t0 = Math.min.apply(null, mx.map(function (r) { return r.t.s }).concat([Date.now()])), t1 = Math.max.apply(null, mx.map(function (r) { return r.t.f }).concat([Date.now() + DAY])), W = t1 - t0 || 1;
-    v.innerHTML = '<div class="bar">' + pick('crit', L, s.pc) + seg('crit', [['open', 'Critical'], ['neg', 'Negative slack'], ['near', 'Near-critical'], ['all', 'All activities']], f) + '</div>'
+    v.innerHTML = '<div class="bar">' + pick('crit', L, s.pc) + seg('crit', [['open', 'Critical'], ['neg', 'Negative slack'], ['near', 'Near-critical'], ['all', 'All activities']], f) + expBtns('crit') + '</div>'
       + kp([['Critical open activities', n0(crit.length), '#d92d20'], ['Negative slack (late)', n0(neg.length), neg.length ? '#b42318' : ''], ['Near-critical (≤ ' + NEAR + ' days float)', n0(near.length), '#b54708'], ['Worst slack', worst < 0 ? n0(-worst) + ' days late' : 'None late', worst < 0 ? '#b42318' : '#067647']])
       + '<div class="tb"><table><thead><tr><th>Activity</th><th class="hm">Start</th><th class="hm">Finish</th><th>Progress</th><th class="hm">Span</th><th>Float</th></tr></thead><tbody>'
       + (mx.length ? mx.map(function (r) { var t = r.t, a = (t.s - t0) / W * 100, b = Math.max(1, (t.f - t.s) / W * 100); return '<tr><td class="nm"><b>' + esc(t.n) + '</b><small>' + esc(r.x.code + ' · ' + r.x.name) + (t.w ? ' · ' + esc(t.w) : '') + '</small></td><td class="hm">' + jd(t.s) + '</td><td class="hm">' + jd(t.f) + '</td><td>' + Math.round(t.p || 0) + '%</td><td class="hm"><div class="gb"><i class="c' + (r.g[0] === 'neg' ? ' late' : '') + '" style="inset-inline-start:' + a.toFixed(2) + '%;width:' + b.toFixed(2) + '%"></i></div></td><td><span class="pl ' + r.g[0] + '">' + r.g[1] + '</span></td></tr>' }).join('') : '<tr><td colspan="6" class="em">Nothing in this list.</td></tr>')
@@ -74,9 +100,10 @@
     var pv = sel.map(function (x) { var r = x.root; return { x: x, d: r && r.bf ? Math.round((r.f - r.bf) / DAY) : null } }).filter(function (y) { return y.d != null });
     var worstP = pv.reduce(function (m, y) { return y.d > m ? y.d : m }, 0);
     var list = s.f === 'early' ? early.sort(function (a, b) { return a.d - b.d }) : s.f === 'all' ? rows.sort(function (a, b) { return b.d - a.d }) : late.sort(function (a, b) { return b.d - a.d });
+    LAST.base = list;
     var mx = list.slice(0, 150), t0 = Math.min.apply(null, mx.map(function (r) { return Math.min(r.t.s, r.t.bs || r.t.s) }).concat([Date.now()])), t1 = Math.max.apply(null, mx.map(function (r) { return Math.max(r.t.f, r.t.bf) }).concat([Date.now() + DAY])), W = t1 - t0 || 1;
     var pill = function (d) { return d > 0 ? '<span class="pl late">' + n0(d) + ' days late</span>' : d < 0 ? '<span class="pl early">' + n0(-d) + ' days early</span>' : '<span class="pl zero">On baseline</span>' };
-    v.innerHTML = '<div class="bar">' + pick('base', L, s.pc) + seg('base', [['late', 'Slipped'], ['early', 'Ahead'], ['all', 'All activities']], s.f) + '</div>'
+    v.innerHTML = '<div class="bar">' + pick('base', L, s.pc) + seg('base', [['late', 'Slipped'], ['early', 'Ahead'], ['all', 'All activities']], s.f) + expBtns('base') + '</div>'
       + kp([['Project finish vs baseline', worstP > 0 ? n0(worstP) + ' days late' : 'On or ahead', worstP > 0 ? '#b42318' : '#067647'], ['Activities slipped', n0(late.length), '#b54708'], ['Average slip', n0(avg) + ' days'], ['Activities ahead', n0(early.length), '#067647']])
       + (pv.length > 1 ? '<div class="tb" style="margin-bottom:12px"><table><thead><tr><th>Project</th><th class="hm">Baseline finish</th><th class="hm">Current finish</th><th>Variance</th></tr></thead><tbody>' + pv.sort(function (a, b) { return b.d - a.d }).map(function (y) { return '<tr><td class="nm"><b>' + esc(y.x.code + ' · ' + y.x.name) + '</b></td><td class="hm">' + jd(y.x.root.bf) + '</td><td class="hm">' + jd(y.x.root.f) + '</td><td>' + pill(y.d) + '</td></tr>' }).join('') + '</tbody></table></div>' : '')
       + '<div class="tb"><table><thead><tr><th>Activity</th><th class="hm">Baseline finish</th><th class="hm">Current finish</th><th class="hm">Baseline (grey) vs current</th><th>Variance</th></tr></thead><tbody>'
@@ -85,8 +112,8 @@
   }
 
   document.addEventListener('change', function (e) { var s = e.target.closest && e.target.closest('[data-pc]'); if (!s) return; S[s.dataset.pc].pc = s.value; (s.dataset.pc === 'crit' ? renderCrit : renderBase)() });
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.vxc [data-f]'); if (!b) return; var k = b.dataset.f.split(':'); S[k[0]].f = k[1]; (k[0] === 'crit' ? renderCrit : renderBase)() });
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('.vxc [data-ex]'); if (x) { var k2 = x.dataset.ex.split(':'); doExport(k2[0], k2[1]); return } var b = e.target.closest && e.target.closest('.vxc [data-f]'); if (!b) return; var k = b.dataset.f.split(':'); S[k[0]].f = k[1]; (k[0] === 'crit' ? renderCrit : renderBase)() });
   function watch(id, fn) { var v = document.getElementById(id); if (!v) return; new MutationObserver(function () { if (v.classList.contains('active') && !v._r) { v._r = 1; setTimeout(fn, 30) } if (!v.classList.contains('active')) v._r = 0 }).observe(v, { attributes: true, attributeFilter: ['class'] }); if (v.classList.contains('active')) fn() }
   watch('v-crit', renderCrit); watch('v-base', renderBase);
-  window.VXCPM = { cpm: cpm, renderCrit: renderCrit, renderBase: renderBase };
+  window.VXCPM = { mspXml: mspXml, cpm: cpm, renderCrit: renderCrit, renderBase: renderBase };
 })();
