@@ -61,3 +61,4 @@
 - msp-bi: upload page split into tabs (مرکز داده · فایل‌های mpp · راهنما · گزارش فایل) by a renderFiles wrapper; project-control timeline (drawTl) is paged to fit the viewport (tlPageSlice, buttons data-tlpg).
 - One panel for everyone: admin/ is the home for admins, subscription owners and their users (NAV_USER = My platforms + My profile, view UV); app/ redirects to admin/#overview; demo.js and hub/server.py give panel=true and home=/admin/; auth.js and vxdock send people to admin/.
 - msp-bi management summary: KPI strip slimmed (.efx .tile one-line).
+- msp-bi map: real world map (Leaflet 1.9.4 from unpkg + OpenStreetMap tiles, dark theme by CSS invert; CARTO now needs an API key so it is not used). Project places in localStorage mspGeo {code:[lat,lng]}; 📍 + click map or place search (Nominatim) sets them; unset projects shown approximately (dashed, ≈). drawMap is reassigned near the end of the main script.
