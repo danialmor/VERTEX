@@ -28,8 +28,7 @@
     var h = '<div class="hd"><h2>My profile</h2><button type="button" class="x" data-x aria-label="Close">×</button></div>'
       + '<h3>Picture</h3><div class="avg">' + av + '</div><div style="margin-top:8px"><span class="up" data-up>Upload a photo</span><input type="file" accept="image/*" hidden data-file></div>'
       + '<h3>Details</h3><label>Name</label><input data-f="name" value="' + esc(nm) + '"><label>Job title</label><input data-f="title" value="' + esc(P.title) + '"><label>Phone</label><input data-f="phone" dir="ltr" value="' + esc(P.phone) + '"><label>Email</label><input data-f="email" dir="ltr" value="' + esc(P.email) + '">'
-      + '<h3>Appearance</h3>' + opts([['light', 'Light'], ['dark', 'Dark']], dark ? 'dark' : 'light', 'data-mode')
-      + (T ? '<h3>Light theme</h3>' + opts(T.LIGHT, tc.light, 'data-tl') + '<h3>Dark theme</h3>' + opts(T.DARK, tc.dark, 'data-td') : '')
+      + '<h3>Theme</h3><button type="button" class="up" style="border:0;background:none;color:inherit;padding:0" data-vxthemecard>Open the Theme card</button>'
       + (window.VXLANG ? '<h3>Language</h3>' + opts(Object.keys(VXLANG.LANGS).map(function (k) { return [k, VXLANG.LANGS[k][0]] }), VXLANG.lang(), 'data-lang')
         + '<h3>Calendar</h3>' + opts(Object.keys(VXLANG.CALS).map(function (k) { return [k, VXLANG.CALS[k]] }), VXLANG.cal(), 'data-cal') : '')
       + '<button type="button" class="sv" data-save>Save</button><div class="ms" data-ms></div>';
