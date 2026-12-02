@@ -1338,6 +1338,7 @@ html.rx-open .rail>button{justify-content:flex-start}html.rx-open .rail>button .
 <button type="button" class="tab" role="tab" data-v="plan" aria-selected="false">برنامه‌ریزی</button>
 <button type="button" class="tab" role="tab" data-v="crit" aria-selected="false">Critical path</button>
 <button type="button" class="tab" role="tab" data-v="base" aria-selected="false">Baselines</button>
+<button type="button" class="tab" role="tab" data-v="cal" aria-selected="false">Calendar</button>
 <button type="button" class="tab" role="tab" data-v="mail" aria-selected="false">نامه‌نگاری <span class="badge fa">14</span></button>
 <button type="button" class="tab" role="tab" data-v="eff" aria-selected="false">راندمان</button>
 <button type="button" class="tab" role="tab" data-v="info" aria-selected="false">اطلاعات تکمیلی</button>
@@ -1387,6 +1388,7 @@ x:w('<path d="M6 6l12 12M18 6 6 18"/>'),copy:w('<rect x="8" y="8" width="12" hei
 <link rel="stylesheet" href="plugin-center.css?v=11">
 <section class="view" id="v-crit" aria-label="Critical path"><div class="wkbar rise" style="--i:0"><h1 class="wkt">Critical path</h1></div><div class="vxc"></div></section>
 <section class="view" id="v-base" aria-label="Baselines"><div class="wkbar rise" style="--i:0"><h1 class="wkt">Baselines</h1></div><div class="vxc"></div></section>
+<section class="view" id="v-cal" aria-label="Working calendar"><div class="wkbar rise" style="--i:0"><h1 class="wkt">Working calendar</h1></div><div class="vxk"></div></section>
 <section class="view" id="v-plugin" aria-label="پلاگین"><div class="wkbar rise" style="--i:0"><div class="vxpl-title"><h1 class="wkt">مرکز افزونه <span aria-hidden="true">◈</span></h1><p>اتصال و مدیریت پروژه‌های Microsoft Project در اکوسیستم VERTEX</p></div></div>
 <div class="vxpl-wrap" style="padding:0 4px">
 <div class="vxpl-bar" role="tablist" aria-label="بخش‌های پلاگین" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px">
@@ -4938,5 +4940,6 @@ var o0=false;try{o0=localStorage.getItem(K)==='1'}catch(e){}set(o0);t.onclick=fu
 <style>/* 2026-12-02: slimmer KPI strip on the management summary so the page fits without scrolling */.efx .tile{padding:6px 12px!important;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;min-height:0!important}.efx .tile>*{margin:0!important}.efx .tile b{font-size:20px!important;line-height:1.2}.efx .tile small,.efx .tile span{font-size:11px!important}.efx .tiles{gap:8px!important;margin-bottom:8px!important}</style>
 <script src="../shared/latin-digits.js?v=1"></script>
 <script src="cpm.js?v=1"></script>
+<script src="cal.js?v=1"></script>
 </body>
 </html>
