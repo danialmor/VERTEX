@@ -177,7 +177,7 @@ class Hub:
         ro = u['role'] == 'viewer'
         return {m: {'view': lv <= P[m]['view'], 'edit': (not ro) and lv <= P[m]['edit'], 'approve': (not ro) and lv <= P[m]['approve']} for m in mods if m in P}
     def home(self, u):
-        if u['role'] in ('admin', 'owner'): return '/admin/'
+        return '/admin/'   # 2026-12-02: one panel for everyone
         mods = self.umods(u)
         order = ([u['home']] if u.get('home') else []) + (mods if mods is not None else [g for g in self.grants(u)])
         for slug in order:
@@ -192,7 +192,7 @@ class Hub:
             t = {'code': tr['code'], 'name': tr['name'], 'status': tr['status'], 'levels': json.loads(tr['levels'] or '[]'), 'active': self.sub_ok(u['tenant_id']),
                  'ends': s['ends'] if s else None, 'plan': s['plan'] if s else ''}
         return {'user': self.pub(u), 'grants': self.grants(u), 'must_change': self.mc(u), 'tenant': t, 'ucode': u.get('ucode') or '', 'level': u.get('level') or 0,
-                'modules': self.umods(u), 'perms': self.uperms(u), 'home': self.home(u), 'panel': u['role'] in ('admin', 'owner'), 'profile': json.loads(u.get('profile') or '{}')}
+                'modules': self.umods(u), 'perms': self.uperms(u), 'home': self.home(u), 'panel': True, 'profile': json.loads(u.get('profile') or '{}')}
 
     def grants(self, u):
         if u.get('tenant_id'):

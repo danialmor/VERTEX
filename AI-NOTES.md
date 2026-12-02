@@ -59,3 +59,5 @@
 - Owner rule: digits are always Latin (0–9) on every page in every language. `shared/latin-digits.js` (MutationObserver over text, attributes, inputs and same-origin iframes) is loaded before `</body>` on every VERTEX page except `aide/` (Aide does it in its own source). DESIGN.md updated.
 - Theme fix: app/index.html is marked html[data-vxui=app] and adapter.css maps its own tokens (--bg --card --card2 --txt --mut --line …) to the Theme; before, a light Theme turned only the page background light. bridge v3, adapter v3, auth.js cache bumped.
 - msp-bi: upload page split into tabs (مرکز داده · فایل‌های mpp · راهنما · گزارش فایل) by a renderFiles wrapper; project-control timeline (drawTl) is paged to fit the viewport (tlPageSlice, buttons data-tlpg).
+- One panel for everyone: admin/ is the home for admins, subscription owners and their users (NAV_USER = My platforms + My profile, view UV); app/ redirects to admin/#overview; demo.js and hub/server.py give panel=true and home=/admin/; auth.js and vxdock send people to admin/.
+- msp-bi management summary: KPI strip slimmed (.efx .tile one-line).

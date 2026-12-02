@@ -113,22 +113,24 @@ function logout(){try{localStorage.removeItem('hub.token')}catch(e){}T='';S=null
 /* ── بعد از ورود: هر کس به جای خودش ── */
 function enter(s){S=s;if(s.user&&s.user.role==='owner'){document.documentElement.dataset.theme='dark'}if(s.must_change){show('pwc');return}
  if(s.tenant&&s.sub_active===false&&!s.panel){location.replace((window.VX_AUTH?VX_AUTH.ROOT:'/')+'admin/#buy')}
- if(!s.panel){location.replace(s.home||'/');return}
- if(s.user&&s.user.role==='owner'&&s.sub_active!==false&&!location.hash){location.replace((window.VX_AUTH?VX_AUTH.ROOT:'/')+'app/');return}
+ /* 2026-12-02: one panel for everyone — admins, subscription owners and their users all land here; the menu follows the role */
  api('GET','/modules').then(function(r){MODS=r.modules}).catch(function(){}).then(function(){show('app');buildNav();go(location.hash.slice(1)||'overview')})}
 var NAV_ADMIN=[['overview','Overview'],['tenants','Subscriptions'],['signups','Requests'],['modules','Modules'],['creds','Subscription passwords'],['staff','Head-office users'],['system','System'],['profile','My profile']];
 var NAV_OWNER=[['overview','Overview'],['users','Users'],['levels','Levels'],['profile','My profile']];
+var NAV_USER=[['overview','My platforms'],['profile','My profile']];
+function isUser(){return S&&!isAdmin()&&!(S.user&&S.user.role==='owner')}
+function navList(){return isAdmin()?NAV_ADMIN:isUser()?NAV_USER:NAV_OWNER}
 function isAdmin(){return S&&S.user.role==='admin'&&!S.tenant}
-function buildNav(){var n=isAdmin()?NAV_ADMIN:NAV_OWNER;n=n.filter(function(x){return typeof x[2]!=='function'||x[2]()});if(unpaid())n=n.filter(function(x){return x[0]==='buy'||x[0]==='profile'});
- $('#nav').innerHTML='<div class="brand"><img src="'+esc(BRAND.logo)+'" alt=""><div><b>'+esc(BRAND.name)+'</b><small>'+(isAdmin()?'Ecosystem management':esc(S.tenant.name))+'</small></div></div>'+n.map(function(x){return '<button type="button" data-go="'+x[0]+'">'+x[1]+'</button>'}).join('')+'<div class="me"><b>'+esc(S.user.name)+'</b><span class="mono">'+esc(S.ucode||S.user.code)+'</span><div class="row" style="margin-top:8px"><a class="btn s" href="'+esc(BRAND.base)+'">Home page</a><button class="btn s" type="button" id="lo">Sign out</button></div></div>';
+function buildNav(){var n=navList();n=n.filter(function(x){return typeof x[2]!=='function'||x[2]()});if(unpaid())n=n.filter(function(x){return x[0]==='buy'||x[0]==='profile'});
+ $('#nav').innerHTML='<div class="brand"><img src="'+esc(BRAND.logo)+'" alt=""><div><b>'+esc(BRAND.name)+'</b><small>'+(isAdmin()?'Ecosystem management':esc(S.tenant?S.tenant.name:(S.user.name||'')))+'</small></div></div>'+n.map(function(x){return '<button type="button" data-go="'+x[0]+'">'+x[1]+'</button>'}).join('')+'<div class="me"><b>'+esc(S.user.name)+'</b><span class="mono">'+esc(S.ucode||S.user.code)+'</span><div class="row" style="margin-top:8px"><a class="btn s" href="'+esc(BRAND.base)+'">Home page</a><button class="btn s" type="button" id="lo">Sign out</button></div></div>';
  $('#lo').onclick=logout;if(window.TSP&&TSP.onNav)TSP.onNav()}
 $('#nav').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',function(){if(S&&!$('#app').hidden)go(location.hash.slice(1)||'overview',true)});
 window.addEventListener('vx-data',function(){try{var a=document.activeElement;if(S&&VIEW&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))go(VIEW,true)}catch(e){}});
 function unpaid(){return !!(S&&S.tenant&&S.sub_active===false)}
-function go(v,fromHash){var list=isAdmin()?NAV_ADMIN:NAV_OWNER;if(unpaid()&&v!=='buy'&&v!=='profile')v='buy';if(!list.some(function(x){return x[0]===v}))v='overview';VIEW=v;if(!fromHash&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+function go(v,fromHash){var list=navList();if(unpaid()&&v!=='buy'&&v!=='profile')v='buy';if(!list.some(function(x){return x[0]===v}))v='overview';VIEW=v;if(!fromHash&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);
  $$('#nav [data-go]').forEach(function(b){if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- $('#pg').innerHTML='<p class="empty">Loading…</p>';(isAdmin()?A:O)[v]().catch(function(x){$('#pg').innerHTML='<div class="card err">'+esc(emsg(x))+'</div>'})}
+ $('#pg').innerHTML='<p class="empty">Loading…</p>';(isAdmin()?A:isUser()?UV:O)[v]().catch(function(x){$('#pg').innerHTML='<div class="card err">'+esc(emsg(x))+'</div>'})}
 function head(t,sub,act){return '<div class="head"><div><h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="row">'+(act||'')+'</div></div>'}
 function openDlg(html,init){var d=$('#dlg');d.innerHTML=html;d.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeDlg});d.showModal?d.showModal():d.setAttribute('open','');if(init)init(d.querySelector('form')||d)}
 function closeDlg(){var d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
@@ -192,6 +194,13 @@ function tenantDetail(id){api('GET','/admin/tenants/'+id).then(function(r){var t
 var OV=null;
 function ov(){return api('GET','/panel/overview').then(function(r){OV=r;return r})}
 function lvName(n){var l=(OV&&OV.tenant.levels)||[];return l[n-1]||('Level '+fa(n))}
+/* views for a regular user: only the platforms they may open, and their profile */
+var UV={
+ overview:function(){var mods=(S.modules||[]).map(function(m){return typeof m==='string'?m:(m.slug||'')}).filter(Boolean);
+  var cards=mods.map(function(slug){var p=BRAND.platform(slug);if(!p||!p.href)return '';return '<a class="card" href="'+esc(p.href)+'" style="display:grid;gap:4px;text-decoration:none;color:inherit;padding:16px 18px"><b style="font-size:15px">'+esc(BRAND.label(slug,'fa'))+'</b><small style="color:var(--faint)">'+esc(BRAND.desc(slug,'fa')||'')+'</small></a>'}).join('');
+  $('#pg').innerHTML=head('My platforms',(S.tenant?esc(S.tenant.name):''))+(cards?'<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">'+cards+'</div>':'<div class="card"><p class="empty">No platforms have been given to you yet. Ask your subscription owner.</p></div>');return Promise.resolve()},
+ profile:function(){return profile()}
+};
 var O={
  overview:function(){return ov().then(function(r){var s=r.sub,d=daysLeft(s.ends),pct=s.seats?Math.min(100,Math.round(r.used*100/s.seats)):0;
   $('#pg').innerHTML=head(esc(r.tenant.name),'کد اشتراک: <span class="mono">'+esc(r.tenant.code)+'</span>')+(!r.active?'<div class="card mb" style="border-color:rgba(251,113,133,.5)"><b style="color:var(--bad)">Subscription not active.</b> Your users can’t sign in until renewal. Contact the ecosystem admin to renew.</div>':'')+

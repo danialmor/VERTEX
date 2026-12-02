@@ -23,7 +23,7 @@
     { k: 'chat', t: L('چت', 'Chat'), c: '#3e7bfa', show: !!(s && AU.allowed && AU.allowed('messenger', s)) && !/\/messenger\//.test(path), go: function () { location.href = ROOT + 'messenger/' } },
     { k: 'bell', t: L('اعلان‌ها', 'Alerts'), c: '#8b5cf6', go: function () { var b = document.getElementById('vxBell'); if (b) b.click() } },
     { k: 'about', t: L('درباره', 'About'), c: '#e0a12a', go: function (e) { if (window.vxAbout) window.vxAbout(e) } },
-    { k: 'home', t: L('خانه', 'Home'), c: '#2f9e6e', show: !onHome && !!s, go: function () { location.href = ROOT + (s && s.role === 'admin' ? 'home/' : 'app/') } }
+    { k: 'home', t: L('خانه', 'Home'), c: '#2f9e6e', show: !onHome && !!s, go: function () { location.href = ROOT + (s && s.role === 'admin' ? 'home/' : 'admin/') } }
   ].filter(function (t) { return t.show !== false });
   var css = 'body.vx-dock #vxaiFab,body.vx-dock #vxAb,body.vx-dock #vxMsg,body.vx-dock #vxHomeBtn,body.vx-dock #vxBell{display:none!important}body.vx-dock #vxBellBox{left:16px!important;right:auto!important;bottom:80px!important}#vxDockB i{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font:700 10px/16px Inter,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 3px;box-sizing:border-box}.vxT i{font-style:normal;background:#e5484d;color:#fff;border-radius:8px;font-size:10px;padding:1px 5px;margin-inline-start:2px}' +
     '#vxDock{position:fixed;left:0;bottom:0;z-index:2147483000;width:0;height:0}' +
