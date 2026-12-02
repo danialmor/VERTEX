@@ -1805,6 +1805,22 @@ iframe.aide-tpl { border-radius: 0; }
   @keyframes tbDrop { from { opacity: 0; transform: translateY(-6px) scaleY(.96); } }
 }
 
+/* Slim top bar (owner's request 2026-12-02): smaller pill so more sections fit; bell, users and profile circles removed. */
+@media (min-width: 821px) {
+  html:not([data-nav=side]) .side { gap: 8px !important; }
+  html:not([data-nav=side]) .side .brand-mark { width: 34px !important; height: 34px !important; font-size: 13px; }
+  html:not([data-nav=side]) .side .nav { padding: 3px !important; gap: 0 !important; box-shadow: 0 1px 0 var(--rim) inset, 0 6px 16px -14px var(--shadow-soft) !important; }
+  html:not([data-nav=side]) .side .nav a { min-height: 32px !important; padding: 0 11px !important; gap: 5px !important; font-size: 13px !important; }
+  html:not([data-nav=side]) .side .nav a .icon { width: 15px !important; height: 15px !important; }
+  html:not([data-nav=side]) .side > .btn { min-height: 38px !important; flex-basis: 120px !important; min-width: 100px !important; font-size: 13px; }
+  html:not([data-nav=side]) .tb-circle { width: 38px !important; height: 38px !important; }
+  html:not([data-nav=side]) .tb-circle .icon { width: 16px !important; height: 16px !important; }
+  html:not([data-nav=side]) .side .side-foot .btn, html:not([data-nav=side]) .side .side-foot button { width: 38px !important; min-height: 38px !important; }
+  html:not([data-nav=side]) .side .tb-new { min-height: 38px !important; padding: 0 15px !important; font-size: 13px !important; }
+  html:not([data-nav=side]) .side .tb-bell, html:not([data-nav=side]) .side .tb-users,
+  html:not([data-nav=side]) .side .side-foot .who, html:not([data-nav=side]) .side .side-foot .avatar { display: none !important; }
+}
+
 
 /* AIDE board: one isolated grid per tile; content is not positioned against
    animated pixel coordinates. Size classes change only when the resize is committed. */
@@ -8007,6 +8023,21 @@ window.AidePalettes = [{"id":"acomodo","name":"Acomodo","light":{"ac-crema":"#fa
   document.addEventListener('click', function () { var d = document.querySelector('.tb-drop'); if (d) d.hidden = true });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = document.querySelector('.tb-drop'); if (d) d.hidden = true } });
   setInterval(build, 500);
+})();
+</script>
+<script>
+/* Top bar: mouse wheel scrolls the section pill sideways (desktop) */
+(function(){
+  var nav=document.querySelector('.side .nav'); if(!nav) return;
+  nav.addEventListener('wheel',function(e){
+    if(document.documentElement.getAttribute('data-nav')==='side') return;
+    if(nav.scrollWidth<=nav.clientWidth) return;
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(!d) return;
+    if(e.deltaMode===1) d*=16;
+    var rtl=getComputedStyle(nav).direction==='rtl';
+    nav.scrollLeft+= (rtl && Math.abs(e.deltaY)>=Math.abs(e.deltaX)) ? -d : d;
+    e.preventDefault();
+  },{passive:false});
 })();
 </script>
 </body>
