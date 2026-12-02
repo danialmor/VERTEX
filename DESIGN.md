@@ -180,3 +180,6 @@ Both have light and dark themes (`html[data-theme=dark]`). Every new UI MUST be 
 - Mix the glass language into the control panel or TailAdmin flat into platforms.
 - Use large text in the control panel, all-caps labels, decorative looping animation.
 - Store or display secrets; commit company data.
+
+## 17. Promotional landing (owner-approved V3, 2026-12-02)
+The root `index.html` is the approved English-first long-scroll dark marketing page, not an application workspace. Its approved editorial typography, spacing, illustrative dashboards, scroll behavior, and visual design are an explicit exception to the application-frame layout and two-theme rules above. Keep the existing session redirect, official brand root, translation engine and sign-in route. Clearly distinguish illustrative data and future capabilities; free plan availability depends on subscription activation. Do not apply this exception to any application or control panel.

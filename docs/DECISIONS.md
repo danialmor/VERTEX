@@ -32,3 +32,5 @@ Each entry: date · decision · reason. Do not reverse without the owner's appro
 
 ## 2026-11-15 — Uploaded dashboard data is stored in the public repo
 Owner chose to keep uploaded Excel data (schedules, project information, delay reports with names) in `msp-bi/data/store/` of the public repo, after being told it is visible to everyone and hard to remove from history. Writes need a fine-grained token entered per device. Revisit when the hub server is live.
+
+- **2026-12-02** · Owner approved V3 as the root promotional landing. Focus on MSP-BI, field reporting, intelligence and future ecosystem. Preserve existing signed-in routing, the unified login, and noindex pending a separate public-indexing decision. Three-project free access is a planned offer, not an entitlement change in this release.

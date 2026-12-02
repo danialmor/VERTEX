@@ -24,7 +24,7 @@ One domain hosts several sites ("modules") that share **one login, one database,
 ## Repository map
 | Path | What it is |
 |---|---|
-| `index.html` | Ecosystem landing page: the VERTEX triangle with the 12 platforms on its three sides (noindex). |
+| `index.html` | Owner-approved V3 promotional landing: MSP-BI, mobile field, intelligence, roadmap, free-plan proposal; English-first translator, noindex and existing signed-in routing. |
 | `shared/brand.js` | **Brand root**: name, logo, taglines and the 12 platforms (numeral, name, description, colour, icon, link). Change the brand only here. |
 | `shared/demo.js` | In-browser demo hub used only on GitHub Pages (`*.github.io`) so the panel can be tried without a server. |
 | `assets/vertex-mark.svg` | The logo (plain SVG triangle). `assets/tsuba-emblem.svg` is the previous logo, unused. |
