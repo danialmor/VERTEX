@@ -4811,6 +4811,11 @@ document.addEventListener('contextmenu',function(e){var tr=e.target.closest&&e.t
    ['کپی نقشه',function(){P.dwgs.push(Object.assign({},d,{id:'d'+Date.now(),n:d.n+' (کپی)',s:0,prog:0,rev:1}));done()}],'-',
    ['حذف نقشه',function(){if(confirm('نقشه‌ی «'+d.n+'» حذف شود؟')){P.dwgs=P.dwgs.filter(function(x){return x!==d});done()}},{danger:1}]])}});
 
+(function(){var _rf=renderFiles;renderFiles=function(){var want=FT_.tab||'dc',base=want==='rpt'?'rpt':'dc';FT_.tab=base;_rf.apply(this,arguments);FT_.tab=want;
+ var t=$('#fiTabs');if(t)t.innerHTML=[['dc','مرکز داده'],['mpp','فایل‌های mpp'],['guide','راهنما'],['rpt','گزارش فایل']].map(function(x){return '<button type="button" data-ft="'+x[0]+'" aria-pressed="'+(want===x[0])+'">'+x[1]+'</button>'}).join('');
+ if(base!=='dc')return;var B=$('#fiBody');if(!B)return;
+ var apply=function(){[].forEach.call(B.children,function(ch){if(ch.tagName==='STYLE')return;var k=ch.classList.contains('upguide')?'guide':ch.classList.contains('mppcard')?'mpp':'dc';ch.style.display=k===want?'':'none';if(k==='guide'&&want==='guide')ch.open=true})};
+ apply();setTimeout(apply,60);setTimeout(apply,600)}})();
 window.VX_DATA=function(){try{return PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return {n:x.n,en:x.en||'',pr:Math.round(x.pr||0),pl:Math.round(x.pl||0),dl:Math.round(x.dl||0),end:String(x.end||''),endD:String(x.endD||''),est:!!x.est}})}catch(e){return []}};
 window.VX_CTX=function(){try{var f=function(v){return v==null||v===''?'-':(typeof v==='number'?Math.round(v):String(v))};var L=PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return x.n+' ('+(x.en||'')+'): '+f(x.pr)+'% done, plan '+f(x.pl)+'%, late '+f(x.dl)+'d, end '+f(x.end)+'→'+f(x.endD)});var A=PX.filter(function(x){return x.real!==false&&!x.ns});var mx=A.slice().sort(function(a,b){return (b.dl||0)-(a.dl||0)})[0],lo=A.slice().sort(function(a,b){return ((a.pr||0)-(a.pl||0))-((b.pr||0)-(b.pl||0))})[0];return 'Today '+jd(0)+'\nMost delayed project: '+(mx?mx.n+' ('+f(mx.dl)+' days)':'-')+'. Furthest behind plan: '+(lo?lo.n+' ('+f(lo.pr)+'% vs '+f(lo.pl)+'%)':'-')+'. Projects: '+A.length+'.\n'+L.join('\n')}catch(e){return ''}};
 })();
@@ -4862,11 +4867,7 @@ if(VXDEMO)vxDemoLock();
  var css=document.createElement('style');css.textContent='.lmdark{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}.lmlbl{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink,#fff)!important;font:700 12px Vazirmatn,system-ui,sans-serif!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}.lmlbl::before{display:none}#lmap .leaflet-popup-content{font-family:Vazirmatn,system-ui,sans-serif;direction:rtl}@media(max-width:760px){#mapw{grid-template-columns:1fr!important}#mapw aside{display:none!important}}';document.head.appendChild(css);
 })();
 /* 2026-12-02: the upload page is split into tabs so nothing scrolls: data centre · mpp files · guide · file report */
-(function(){var _rf=renderFiles;renderFiles=function(){var want=FT_.tab||'dc',base=want==='rpt'?'rpt':'dc';FT_.tab=base;_rf.apply(this,arguments);FT_.tab=want;
- var t=$('#fiTabs');if(t)t.innerHTML=[['dc','مرکز داده'],['mpp','فایل‌های mpp'],['guide','راهنما'],['rpt','گزارش فایل']].map(function(x){return '<button type="button" data-ft="'+x[0]+'" aria-pressed="'+(want===x[0])+'">'+x[1]+'</button>'}).join('');
- if(base!=='dc')return;var B=$('#fiBody');if(!B)return;
- var apply=function(){[].forEach.call(B.children,function(ch){if(ch.tagName==='STYLE')return;var k=ch.classList.contains('upguide')?'guide':ch.classList.contains('mppcard')?'mpp':'dc';ch.style.display=k===want?'':'none';if(k==='guide'&&want==='guide')ch.open=true})};
- apply();setTimeout(apply,60);setTimeout(apply,600)}})();
+/* moved inside the main scope (renderFiles, FT_ live there) */
 </script>
 <script src="../shared/ai/ai.js?v=426" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
