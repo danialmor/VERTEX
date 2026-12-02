@@ -14,7 +14,7 @@
     if (ready) return ready;
     ready = new Promise(function (res) {
       var a = document.createElement('link'); a.rel = 'stylesheet'; a.href = BASE + 'theme.css'; document.head.appendChild(a);
-      var b = document.createElement('link'); b.rel = 'stylesheet'; b.href = ROOT + 'shared/theme/adapter.css?v=2'; document.head.appendChild(b);
+      var b = document.createElement('link'); b.rel = 'stylesheet'; b.href = ROOT + 'shared/theme/adapter.css?v=3'; document.head.appendChild(b);
       var s = document.createElement('script'); s.src = BASE + 'theme.js'; s.onload = function () { res(window.Theme || null) }; s.onerror = function () { res(null) }; document.head.appendChild(s);
     });
     return ready;

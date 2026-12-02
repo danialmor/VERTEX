@@ -16,3 +16,9 @@ html[data-vxt] #v-plugin.vxpc{--pg:var(--t-accent);--pg2:var(--t-accent2);--pgS:
 /* pure-black glass themes: deeper blur, no coloured wash on the page */
 html[data-vxt=obsidian],html[data-vxt=onyx]{--g-blur:var(--t-blur,24px)}
 html[data-vxt=obsidian] body,html[data-vxt=onyx] body{background-color:#000!important}
+/* VERTEX app home (app/index.html, html[data-vxui=app]): its own tokens follow the Theme too (2026-12-02 fix:
+   before this, the page background turned light while cards and text stayed dark, and the greeting became unreadable). */
+html[data-vxt][data-vxui=app]{--bg:var(--t-bg)!important;--card:var(--t-surface)!important;--card2:var(--t-surface2)!important;
+ --ink:var(--t-ink)!important;--txt:var(--t-ink)!important;--mut:var(--t-soft)!important;--line:var(--t-line)!important;
+ --blue:var(--t-accent)!important;--sky:var(--t-accent2)!important;--ok:var(--t-ok)!important;--warn:var(--t-warn,#f0a53a)!important}
+html[data-vxt][data-vxui=app] body{color:var(--t-ink)}
