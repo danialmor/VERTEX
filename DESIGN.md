@@ -24,7 +24,7 @@ Order of authority: owner's explicit words in the current task → this file →
   Pages that still show Persian (e.g. Project Control) keep working, but new design work starts from English.
 - Control panel: source strings may be Persian; `admin/i18n-en.js` shows them in English. Every new Persian string
   shown in the panel (also `shared/releases.json` text) MUST get an English entry there.
-- Numbers in Persian UI: Persian digits (۰–۹). Dates: **Jalali** (e.g. ۱۴۰۵/۰۹/۱۰).
+- Numbers: **always Latin digits (0–9)** in every language, Persian included (owner rule 2026-12-02; enforced by `shared/latin-digits.js` on every page). Dates: **Jalali** (e.g. 1405/09/10).
 - Code, comments, docs for maintainers: English.
 - Copy: short, plain, active verbs, sentence case. Buttons say exactly what happens («ذخیره»، not «تأیید»).
   Errors say what went wrong and how to fix it. No marketing tone.

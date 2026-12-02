@@ -54,3 +54,6 @@
 - Per-person settings: `shared/prefs.js` saves vx.theme, dsDisp2 (Project Control display settings) and vxThemeRepo into the user profile (`/me/profile` → prefs, JSON, max 6000) and restores them on every page/device. hub/server.py and demo.js accept `prefs`.
 - Display settings drawer: 520px, 2 per row, theme rows, colours for every real project, whole drawer scrolls.
 - VXCTX: one context menu (right-click / long-press / ⋯) in Project Control: plugin cards (open, edit identity, versions, copy code/file, delete) and Design Planning rows (edit, status, progress, designer, +7 days, Rev+1, copy, delete).
+
+## 2026-12-02
+- Owner rule: digits are always Latin (0–9) on every page in every language. `shared/latin-digits.js` (MutationObserver over text, attributes, inputs and same-origin iframes) is loaded before `</body>` on every VERTEX page except `aide/` (Aide does it in its own source). DESIGN.md updated.
