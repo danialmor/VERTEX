@@ -65,3 +65,4 @@
 - msp-bi: #smart in the URL no longer auto-opens the smart page on load (it stayed in the URL and hijacked every reopen). Map places also saved to VERTEX Cloud doc msp-geo (merged on load).
 - New: docs/WORKPLAN-fa.md — owner work plan "نوشتن برنامه زمان‌بندی جدید" (project data, units, materials, WBS, auto activities, calendars, baseline, 3D model). Tick items there as they are done.
 - msp-bi plugin «تحلیل پروژه → گانت»: replaced the date table with ganttTree(rows): WBS tree open/close like «درخت», Shamsi dates, progress, timeline bar with today line; late rows red, critical names red.
+- Panel overview: each «بخش‌های اشتراک» card is a link to its platform (BRAND.platform(slug).href); planned or unknown parts stay plain.
