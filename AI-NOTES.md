@@ -64,3 +64,4 @@
 - msp-bi map: real world map (Leaflet 1.9.4 from unpkg + OpenStreetMap tiles, dark theme by CSS invert; CARTO now needs an API key so it is not used). Project places in localStorage mspGeo {code:[lat,lng]}; 📍 + click map or place search (Nominatim) sets them; unset projects shown approximately (dashed, ≈). drawMap is reassigned near the end of the main script.
 - msp-bi: #smart in the URL no longer auto-opens the smart page on load (it stayed in the URL and hijacked every reopen). Map places also saved to VERTEX Cloud doc msp-geo (merged on load).
 - New: docs/WORKPLAN-fa.md — owner work plan "نوشتن برنامه زمان‌بندی جدید" (project data, units, materials, WBS, auto activities, calendars, baseline, 3D model). Tick items there as they are done.
+- msp-bi plugin «تحلیل پروژه → گانت»: replaced the date table with ganttTree(rows): WBS tree open/close like «درخت», Shamsi dates, progress, timeline bar with today line; late rows red, critical names red.
