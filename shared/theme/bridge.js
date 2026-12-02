@@ -5,8 +5,8 @@
 (function () {
   if (window.VXTHEME) return;
   var BASE = 'https://danialmor.github.io/theme/v1/', me = document.currentScript, ROOT = me ? new URL('../../', me.src).href : '/';
-  var LIGHT = [['ice', 'Ice'], ['candy', 'Candy'], ['cacao', 'Cacao'], ['lagoon', 'Lagoon']], DARK = [['obsidian', 'Obsidian · مشکی مطلق'], ['onyx', 'Onyx · مشکی بنفش'], ['aurora', 'Aurora'], ['midnight', 'Midnight plum']];
-  var get = function () { try { var x = JSON.parse(localStorage.getItem('vxThemeRepo') || 'null'); return x && typeof x === 'object' ? x : { light: '', dark: 'obsidian' } } catch (e) { return { light: '', dark: 'obsidian' } } };
+  var LIGHT = [['ice', 'Ice'], ['candy', 'Candy'], ['cacao', 'Cacao'], ['lagoon', 'Lagoon']], DARK = [['obsidian', 'Obsidian (pure black)'], ['onyx', 'Onyx (pure black, violet)'], ['aurora', 'Aurora'], ['midnight', 'Midnight plum']];
+  var get = function () { var d = { light: 'ice', dark: 'obsidian' }; try { var x = JSON.parse(localStorage.getItem('vxThemeRepo') || 'null'); if (x && typeof x === 'object') { if (!x.light) x.light = d.light; if (!x.dark) x.dark = d.dark; return x } } catch (e) { } return d };
   var cfg = get(), el = document.documentElement, ready = null;
   var isDark = function () { return el.getAttribute('data-theme') === 'dark' };
   var on = function () { return !!(isDark() ? cfg.dark : cfg.light) };
@@ -30,7 +30,7 @@
   new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['data-theme'] });
   window.VXTHEME = {
     LIGHT: LIGHT, DARK: DARK, get: get,
-    set: function (side, id) { cfg = get(); cfg[side] = id || ''; try { localStorage.setItem('vxThemeRepo', JSON.stringify(cfg)) } catch (e) { } sync(); try { window.dispatchEvent(new CustomEvent('vx-theme', { detail: cfg })) } catch (e) { } },
+    set: function (side, id) { cfg = get(); cfg[side] = id || (side === 'dark' ? 'obsidian' : 'ice'); try { localStorage.setItem('vxThemeRepo', JSON.stringify(cfg)) } catch (e) { } sync(); try { window.dispatchEvent(new CustomEvent('vx-theme', { detail: cfg })) } catch (e) { } },
     lab: 'https://danialmor.github.io/theme/'
   };
   addEventListener('storage', function (e) { if (e.key === 'vxThemeRepo') { cfg = get(); sync() } });
