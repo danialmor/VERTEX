@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.34.0",
+    "version": "6.34.1",
     "changelog": [
+      {
+        "v": "6.34.1",
+        "date": "1405/09/13",
+        "title": "AI Planner: multi-milestone recovery template; clearer columns",
+        "items": [
+          "New template: recover a delay across several milestones (e.g. 77 days across structure, masonry, door frames, plaster, foam concrete) with days per milestone and how to win them back",
+          "Columns named First plan (red), Current (white), New (green)"
+        ]
+      },
       {
         "v": "6.34.0",
         "date": "1405/09/13",
