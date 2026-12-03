@@ -78,6 +78,9 @@ Both have light and dark themes (`html[data-theme=dark]`). Every new UI MUST be 
   (`--glass --glass2 --line --line2 --rad --r-xl --card-border --ink --bg1 --bg2 --bg3 …`).
 - MUST NOT write a literal colour, border, radius, shadow or background on a frame, card or scrollbar.
 
+## 3b. Tab header pattern (Danial's preferred, 2026-12-03)
+Every dashboard tab uses the Project Control header: `.head` row = title (`<h1>Word <b>word</b></h1>`) + `.stats` live figures (icon + big number + small label) + actions on the far side; then a `.bar` row = view pills (`.seg`) + filter chips / project picker + search. Content follows below in the frame. New tabs and redesigns MUST use it.
+
 ## 4. Boxes: exactly two levels
 | level | what | how |
 |---|---|---|
