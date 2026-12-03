@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.34.1",
+    "version": "6.35.0",
     "changelog": [
+      {
+        "v": "6.35.0",
+        "date": "1405/09/13",
+        "title": "Save AI plans to Project Control",
+        "items": [
+          "AI Planner: Save plan to Project Control (named, per project, online)",
+          "Project Control: new AI plans tab listing each project's saved plans with milestones and activities in First plan / Current / New"
+        ]
+      },
       {
         "v": "6.34.1",
         "date": "1405/09/13",
@@ -2666,6 +2675,17 @@
       "since": "6.34.0",
       "status": "live",
       "desc": "Four ready templates: recover lost days before a milestone, finish a milestone by a date, what-if an activity slips, look-ahead plan Recovery in four methods: proportional compression, critical first, longest first, fast-tracking; tree-style result, Excel export, Ask AI to explain and refine",
+      "files": [],
+      "links": [],
+      "check": []
+    },
+    {
+      "code": "VX-058",
+      "name": "Saved AI plans",
+      "platform": "ecosystem",
+      "since": "6.35.0",
+      "status": "live",
+      "desc": "AI Planner: Save plan to Project Control (named, per project, online) Project Control: new AI plans tab listing each project's saved plans with milestones and activities in First plan / Current / New",
       "files": [],
       "links": [],
       "check": []
