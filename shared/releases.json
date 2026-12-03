@@ -1,8 +1,19 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.31.2",
+    "version": "6.32.0",
     "changelog": [
+      {
+        "v": "6.32.0",
+        "date": "1405/09/12",
+        "title": "Delays per WBS, archive of completed projects, tab switches",
+        "items": [
+          "Tree: Delay vs baseline and Delay vs first plan for every WBS item; settings panel in English",
+          "Completed projects can be archived: hidden from schedule lists, data kept, can be shown again for review",
+          "Settings: switch the Schedule, Planning, Critical path, Baselines and Calendar tabs on or off",
+          "Left rail icons in full black; the moon button switches light/dark again"
+        ]
+      },
       {
         "v": "6.31.2",
         "date": "1405/09/12",
@@ -2578,6 +2589,17 @@
       "since": "3.74.5",
       "status": "live",
       "desc": "مشخصات واردشده حفظ می‌شود و ذخیره با تلاش دوباره و تأیید سرور انجام می‌شود وضعیت مرحله‌به‌مرحله‌ی ثبت روی کارت تب آموزش افزونه",
+      "files": [],
+      "links": [],
+      "check": []
+    },
+    {
+      "code": "VX-053",
+      "name": "WBS delays, archive, tab switches",
+      "platform": "ecosystem",
+      "since": "6.32.0",
+      "status": "live",
+      "desc": "Tree: Delay vs baseline and Delay vs first plan for every WBS item; settings panel in English Completed projects can be archived: hidden from schedule lists, data kept, can be shown again for review Settings: switch the Schedule, Planning, Critical path, Baselines and Calendar tabs on or off Left rail icons in full black; the moon button switches light/dark again",
       "files": [],
       "links": [],
       "check": []

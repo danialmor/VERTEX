@@ -31,6 +31,6 @@
     el.setAttribute('data-theme', side); try { localStorage.setItem('vx.theme', side) } catch (x) { } mark();
     var ms = box.querySelector('[data-ms]'); if (ms) ms.textContent = (m.name || m.id) + ' applied ✓';
   });
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('#themeBtn,[data-vxthemecard]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); open() }, true);
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-vxthemecard]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); open() }, true);
   window.VXTHEMECARD = { open: open, close: close };
 })();
