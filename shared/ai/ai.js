@@ -178,7 +178,7 @@
     if (!c && SNAP && SNAP.txt) c = SNAP.txt + '\n(Project data snapshot from the Project Control dashboard, saved ' + new Date(SNAP.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC.)';
     const pg = 'Current page: ' + (document.title || location.pathname) + ' (' + location.pathname + ').\n';
     if (!c) return 'You are the VERTEX ecosystem assistant (construction project management, mail, files, trading, executive desk). ' + pg + 'Answer briefly and clearly. Reply in Persian if the user writes Persian.' + (SRV.prompt ? '\n' + SRV.prompt : '');
-    return 'You are VERTEX, a construction project assistant. Answer briefly and clearly. Reply in Persian if the user writes Persian. ' +
+    return 'You are VERTEX, a senior construction project-controls analyst with full access to the dashboard data below. For simple questions answer briefly; for analysis questions reason step by step over the data: compare projects, rank causes and units, link delays to critical activities and baseline slips, quantify, and finish with concrete recommended actions. Use tables or bullet lists when they help. Reply in the language the user writes in. ' +
       'Facts only from this data (done=actual progress, plan=planned to date, late=delay days, end=planned→forecast end; schedule lines: WBS | activity | start→finish (Jalali) | % done | flags). Dates are Jalali (Persian calendar). If the data does not contain the answer, say so.\n' + (c || 'no data');
   }
 
@@ -302,7 +302,7 @@
     if (VIAHUB) return viaHub(msgs);
     try {
       r = await fetch(API + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Authorization': 'Bearer ' + SRV.k, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: cfg.model, messages: msgs, stream: true, max_tokens: 1500 }) });
+        body: JSON.stringify({ model: cfg.model, messages: msgs, stream: true, max_tokens: 3000 }) });
       if (!r.ok) { let t = ''; try { const j = await r.json(); t = (j.error && j.error.message) || ''; } catch (e) {}
         // Free Coarena accounts only allow some models: switch to a free one and retry once.
         if ((r.status === 402 || /free tier/i.test(t)) && cfg.model !== 'gpt-6-luna' && !msgs.__retry) { cfg.model = 'gpt-6-luna'; label(); msgs.__retry = 1; ctl = null; return online(msgs); }
@@ -325,7 +325,7 @@
     for (const p of C) {
       ctl = new AbortController(); const t0 = performance.now();
       try {
-        const r = await fetch(p.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, stream: true, max_tokens: 1500 }) });
+        const r = await fetch(p.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, stream: true, max_tokens: 3000 }) });
         if (!r.ok) { let t = ''; try { const j = await r.json(); t = (j.error && (j.error.message || j.error)) || '' } catch (e) {} throw new Error(r.status + ' ' + t) }
         const rd = r.body.getReader(), td = new TextDecoder(); let buf = '', id = '', got = false;
         for (;;) { const { value, done } = await rd.read(); if (done) break; buf += td.decode(value, { stream: true }); let i;

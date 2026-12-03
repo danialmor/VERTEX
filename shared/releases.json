@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.32.2",
+    "version": "6.33.0",
     "changelog": [
+      {
+        "v": "6.33.0",
+        "date": "1405/09/13",
+        "title": "AI with full dashboard data",
+        "items": [
+          "The assistant now sees the whole dashboard: portfolio, delay requests by project, cause and unit, critical path, baseline and WBS slips, archive",
+          "Analyst-level prompt with step-by-step reasoning and recommended actions; longer answers"
+        ]
+      },
       {
         "v": "6.32.2",
         "date": "1405/09/12",
@@ -2617,6 +2626,17 @@
       "since": "6.32.0",
       "status": "live",
       "desc": "Tree: Delay vs baseline and Delay vs first plan for every WBS item; settings panel in English Completed projects can be archived: hidden from schedule lists, data kept, can be shown again for review Settings: switch the Schedule, Planning, Critical path, Baselines and Calendar tabs on or off Left rail icons in full black; the moon button switches light/dark again",
+      "files": [],
+      "links": [],
+      "check": []
+    },
+    {
+      "code": "VX-056",
+      "name": "AI full data access",
+      "platform": "ecosystem",
+      "since": "6.33.0",
+      "status": "live",
+      "desc": "The assistant now sees the whole dashboard: portfolio, delay requests by project, cause and unit, critical path, baseline and WBS slips, archive Analyst-level prompt with step-by-step reasoning and recommended actions; longer answers",
       "files": [],
       "links": [],
       "check": []

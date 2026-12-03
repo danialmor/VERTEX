@@ -4937,6 +4937,27 @@ document.addEventListener('contextmenu',function(e){var tr=e.target.closest&&e.t
  if(base!=='dc')return;var B=$('#fiBody');if(!B)return;
  var apply=function(){[].forEach.call(B.children,function(ch){if(ch.tagName==='STYLE')return;var k=ch.classList.contains('upguide')?'guide':ch.classList.contains('mppcard')?'mpp':'dc';ch.style.display=k===want?'':'none';if(k==='guide'&&want==='guide')ch.open=true})};
  apply();setTimeout(apply,60);setTimeout(apply,600)}})();
+/* VX-056 full data access for the AI assistant: every answer gets a compact analytics pack (portfolio, delays by cause/unit,
+   critical path and baseline variance, WBS slips, archive) on top of the question-specific activity lines from VX_CTX. */
+function vxAiPack(q){var out=[],DAYS=864e5,now=Date.now(),R=function(n){return Math.round(n)};try{
+ var all=_dPraw?_dPraw():dProjects(),sel=gsX&&gsX();
+ out.push('PORTFOLIO (code | name | actual% | planned% | delay days | planned finish → forecast finish | archived):');
+ all.forEach(function(p){var x=(PX||[]).filter(function(y){return String(y.uid)===String(p.code)})[0]||{};out.push(p.code+' | '+(p.en||p.fa)+' | '+(x.pr!=null?x.pr:'?')+' | '+(x.pl!=null?x.pl:'?')+' | '+(x.dl||0)+' | '+(x.end||'?')+' → '+(x.endD||'?')+(ARCH&&ARCH.codes[p.code]?' | archived':''))});
+ var dl=(typeof dlReal==='function'&&dlReal()?dlRealRows():(MD.dl||[]));if(dl.length){var g=function(f){var m={};dl.forEach(function(x){[].concat(f(x)).forEach(function(k){if(k){m[k]=m[k]||[0,0];m[k][0]++;m[k][1]+=+x.days||0}})});return Object.keys(m).map(function(k){return [k,m[k][0],m[k][1]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,15)};
+  out.push('\nDELAY REQUESTS: '+dl.length+' total, '+dl.filter(function(x){return x.st==='open'}).length+' awaiting response, '+dl.reduce(function(a,x){return a+(+x.days||0)},0)+' requested days.');
+  out.push('By project (requests, days): '+g(function(x){return dlPName(x)}).map(function(r){return r[0]+' '+r[1]+'/'+r[2]+'d'}).join('; '));
+  out.push('By cause (requests, days): '+g(dlCats).map(function(r){return r[0]+' '+r[1]+'/'+r[2]+'d'}).join('; '));
+  out.push('By unit (requests, days): '+g(function(x){return x.unit||'unit not specified'}).map(function(r){return r[0]+' '+r[1]+'/'+r[2]+'d'}).join('; '));
+  if(sel){var mine=dl.filter(function(x){var n=dlNorm(dlPName(x)||'');return String(x.p)===String(sel.uid)||[sel.n,sel.en].filter(Boolean).some(function(k){k=dlNorm(k);return n&&(n.indexOf(k)>=0||k.indexOf(n)>=0)})}).slice(0,25);if(mine.length)out.push('Requests for '+sel.n+': '+mine.map(function(x){return '['+(x.date||'')+'] '+dlCats(x).join('/')+' · '+(x.days||0)+'d · '+(x.unit||'-')+' · '+(x.st)+' · '+String(x.desc||'').slice(0,80)}).join(' || '))}}
+ var L=window.VX_TASKS?VX_TASKS():[];if(sel)L=L.filter(function(x){return String(x.p.code)===String(sel.uid)});
+ L.slice(0,sel?1:15).forEach(function(x){var T=x.P.tasks,lv=T.filter(function(t){return !t.sum&&t.s&&t.f&&t.p<100}),crit=lv.filter(function(t){return t.crit||(t.sl!=null&&t.sl<=0)}),neg=lv.filter(function(t){return t.sl!=null&&t.sl<0}),
+  sl=T.filter(function(t){return t.bf&&t.f}).map(function(t){return [t,R((t.f-t.bf)/DAYS)]}),late=sl.filter(function(a){return a[1]>0}).sort(function(a,b){return b[1]-a[1]}),wbs=late.filter(function(a){return a[0].sum}).slice(0,10),act=late.filter(function(a){return !a[0].sum}).slice(0,10);
+  out.push('\nPROJECT '+x.p.code+' '+(x.p.en||x.p.fa)+': '+T.length+' activities, open '+lv.length+', critical open '+crit.length+', negative slack '+neg.length+', activities behind baseline '+late.length+'.');
+  if(wbs.length)out.push('WBS behind baseline (WBS | name | days): '+wbs.map(function(a){return (a[0].w||'')+' '+a[0].n+' +'+a[1]}).join('; '));
+  if(act.length)out.push('Activities most behind baseline: '+act.map(function(a){return (a[0].w||'')+' '+a[0].n+' +'+a[1]}).join('; '));
+  if(sel&&crit.length)out.push('Critical open activities: '+crit.slice(0,25).map(function(t){return (t.w||'')+' '+t.n+' '+(t.p||0)+'%'}).join('; '))});
+}catch(e){out.push('(analytics pack error: '+e.message+')')}return out.join('\n')}
+var _vxCtxBase=null;setTimeout(function(){_vxCtxBase=window.VX_CTX;window.VX_CTX=function(q){var a='';try{a=_vxCtxBase?_vxCtxBase(q):''}catch(e){}return a+'\n\n=== FULL DASHBOARD ANALYTICS (use for complex analysis; compare, rank, find causes, suggest actions) ===\n'+vxAiPack(q)}},0);
 window.VX_DATA=function(){try{return PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return {n:x.n,en:x.en||'',pr:Math.round(x.pr||0),pl:Math.round(x.pl||0),dl:Math.round(x.dl||0),end:String(x.end||''),endD:String(x.endD||''),est:!!x.est}})}catch(e){return []}};
 window.VX_CTX=function(){try{var f=function(v){return v==null||v===''?'-':(typeof v==='number'?Math.round(v):String(v))};var L=PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return x.n+' ('+(x.en||'')+'): '+f(x.pr)+'% done, plan '+f(x.pl)+'%, late '+f(x.dl)+'d, end '+f(x.end)+'→'+f(x.endD)});var A=PX.filter(function(x){return x.real!==false&&!x.ns});var mx=A.slice().sort(function(a,b){return (b.dl||0)-(a.dl||0)})[0],lo=A.slice().sort(function(a,b){return ((a.pr||0)-(a.pl||0))-((b.pr||0)-(b.pl||0))})[0];return 'Today '+jd(0)+'\nMost delayed project: '+(mx?mx.n+' ('+f(mx.dl)+' days)':'-')+'. Furthest behind plan: '+(lo?lo.n+' ('+f(lo.pr)+'% vs '+f(lo.pl)+'%)':'-')+'. Projects: '+A.length+'.\n'+L.join('\n')}catch(e){return ''}};
 })();
@@ -4994,7 +5015,7 @@ if(VXDEMO)vxDemoLock();
 /* 2026-12-02: the upload page is split into tabs so nothing scrolls: data centre · mpp files · guide · file report */
 /* moved inside the main scope (renderFiles, FT_ live there) */
 </script>
-<script src="../shared/ai/ai.js?v=426" defer></script>
+<script src="../shared/ai/ai.js?v=427" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);
