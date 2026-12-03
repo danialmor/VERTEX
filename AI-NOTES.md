@@ -1,3 +1,5 @@
+> **Standing rule (2026-12-03):** English is the base language. Whatever you touch, rewrite it in English (text, labels, comments, release notes). Other languages come only from translator/engine.js.
+
 
 ## 6.4.0 — VX-015 user profiles / VX-016 skip initial password
 - admin/people.js (window.VXP): own profile editor (details, photo, documents) mounted on the Profile page; read-only profile dialog for admins

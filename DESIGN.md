@@ -17,6 +17,7 @@ Order of authority: owner's explicit words in the current task → this file →
 - Free / low-cost solutions only. No new paid service without asking.
 
 ## 1. Language and direction
+- **MANDATORY (Danial's standing rule, 2026-12-03): English is the base and main language of the whole ecosystem.** Every part you change or fix MUST be rewritten in English in the same commit: visible text, labels, messages, release notes, comments. Never add new Persian source text. Step by step the whole site becomes English; Persian and every other language are shown only through the translator.
 - **The design base is English (LTR).** Design every new screen in English first; names, labels and layouts are
   decided in English. The home page and the control panel show English. Platform names: English is the base
   (`en` / `desc_en` in `shared/brand.js` and the control-panel editor), Persian is the translation.
