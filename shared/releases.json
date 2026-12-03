@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.32.0",
+    "version": "6.32.1",
     "changelog": [
+      {
+        "v": "6.32.1",
+        "date": "1405/09/12",
+        "title": "Critical path, Baselines and Calendar use the Project Control header",
+        "items": [
+          "Title with live figures, actions on the right, filter pills and project picker in the bar below"
+        ]
+      },
       {
         "v": "6.32.0",
         "date": "1405/09/12",
