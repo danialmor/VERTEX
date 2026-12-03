@@ -1,0 +1,157 @@
+/* VERTEX · AI Planner tab (VX-057).
+   Four ready templates that re-plan a project from its latest MS Project version, deterministically (so the numbers are exact),
+   then let the AI assistant explain and refine the result:
+     1. Recover lost days before a milestone   2. Finish a milestone by a target date
+     3. What-if: an activity slips N days        4. Look-ahead plan (next 2/4 weeks)
+   Recovery is offered in several methods: proportional compression, critical-first crashing, longest-activities-first, fast-tracking.
+   Remaining work = activities not complete that finish after the data date (the latest actual progress) and before the milestone finish. */
+(function () {
+  'use strict';
+  var DAY = 864e5, $ = function (s, r) { return (r || document).querySelector(s) };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) };
+  var fmt; function jd(t) { if (!t) return '—'; try { fmt = fmt || new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }); var p = {}; fmt.formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value }); return p.year + '/' + p.month + '/' + p.day } catch (e) { return new Date(t).toISOString().slice(0, 10) } }
+  var dd = function (a, b) { return Math.round((b - a) / DAY) };
+  var TPL = [
+    ['recover', 'Recover lost days before a milestone', 'Example: Farabi is 16 days behind; win them back before the end of the structure.'],
+    ['target', 'Finish a milestone by a date', 'Pick a milestone and the date it must finish; the planner finds the days to recover.'],
+    ['whatif', 'What-if: an activity slips', 'See how a slip of N days in one activity moves the milestone and the project finish.'],
+    ['ahead', 'Look-ahead plan', 'What must start and finish in the next 2 or 4 weeks, critical items first.']
+  ];
+  var METHODS = [
+    ['prop', 'Proportional compression', 'Every remaining activity is shortened by the same percentage.'],
+    ['crit', 'Critical first', 'Only critical / zero-float activities are crashed (max 40% each); the rest move with them.'],
+    ['long', 'Longest activities first', 'The longest remaining activities are shortened first (max 35% each).'],
+    ['fast', 'Fast-tracking (overlap)', 'Durations stay; later activities start earlier and overlap the work before them.']
+  ];
+  var S = { tpl: 'recover', pc: '', ms: '', days: 0, target: '', act: '', slip: 10, look: 14, res: null };
+
+  function projects() { return window.VX_TASKS ? VX_TASKS() : [] }
+  function proj() { var L = projects(); return L.filter(function (x) { return String(x.p.code) === String(S.pc) })[0] || L[0] }
+  function leaves(P) { return P.tasks.filter(function (t) { return !t.sum && t.s && t.f }) }
+  function milestones(P) { return P.tasks.filter(function (t) { return t.sum && t.w && t.w.split('.').length <= 3 && t.f }) }
+  function under(P, m) { var w = String(m.w) + '.'; return leaves(P).filter(function (t) { return String(t.w || '').indexOf(w) === 0 }) }
+  function dataDate(P) { var d = 0; leaves(P).forEach(function (t) { if (t.p > 0) { var x = t.p >= 100 ? t.f : t.s + (t.f - t.s) * t.p / 100; if (x > d) d = x } }); return Math.max(d || 0, 0) || Date.now() }
+  function guessMs(P) { var M = milestones(P), r = /اسکلت|structur|frame|skeleton|سفت/i; return (M.filter(function (t) { return r.test(t.n) })[0] || M[0] || {}).w || '' }
+  function baseDelay(m) { return m && m.bf ? Math.max(0, dd(m.bf, m.f)) : 0 }
+
+  /* piecewise time-map: compress the given intervals (union) so that the total saving equals N; returns map(d) and the achieved saving */
+  function mapper(T0, ivs, N, cap) {
+    ivs = ivs.map(function (a) { return [Math.max(a[0], T0), a[1]] }).filter(function (a) { return a[1] > a[0] }).sort(function (a, b) { return a[0] - b[0] });
+    var U = []; ivs.forEach(function (a) { var l = U[U.length - 1]; if (l && a[0] <= l[1]) l[1] = Math.max(l[1], a[1]); else U.push([a[0], a[1]]) });
+    var len = U.reduce(function (s, a) { return s + (a[1] - a[0]) }, 0), want = N * DAY, k = len ? Math.min(cap, want / len) : 0, got = len * k;
+    return { got: Math.round(got / DAY), k: k, f: function (d) { var cut = 0; for (var i = 0; i < U.length; i++) { var a = U[i]; if (d <= a[0]) break; cut += (Math.min(d, a[1]) - a[0]) * k } return d - cut } };
+  }
+  function plan(P, m, N, method) {
+    var T0 = dataDate(P), L = under(P, m).filter(function (t) { return t.p < 100 && t.f > T0 }), F = m.f, rows, M, note = '';
+    if (!L.length) return { err: 'No remaining activities under this milestone after the data date ' + jd(T0) + '.' };
+    if (method === 'fast') {
+      var cutAt = T0 + (F - T0) * 0.35, sh = N * DAY;
+      rows = L.map(function (t) { var mv = t.s >= cutAt ? Math.min(sh, Math.max(0, t.s - T0)) : 0; return { t: t, ns: t.s - mv, nf: t.f - mv } });
+      var nf = Math.max.apply(null, rows.map(function (r) { return r.nf })); M = { got: Math.max(0, dd(nf, F)) };
+      note = 'Activities starting after ' + jd(cutAt) + ' move ' + N + ' days earlier and overlap the work before them. Check that crews, materials and the method statement allow the overlap.';
+    } else {
+      var ivs = method === 'prop' ? [[T0, F]] : method === 'crit' ? L.filter(function (t) { return t.crit || (t.sl != null && t.sl <= 0) }).map(function (t) { return [t.s, t.f] }) : L.slice().sort(function (a, b) { return (b.f - b.s) - (a.f - a.s) }).slice(0, Math.max(3, Math.ceil(L.length * .3))).map(function (t) { return [t.s, t.f] });
+      if (!ivs.length) { ivs = [[T0, F]]; note = 'No critical activities were found in this window, so all remaining work was compressed instead. ' }
+      M = mapper(T0, ivs, N, method === 'prop' ? 0.6 : method === 'crit' ? 0.4 : 0.35);
+      rows = L.map(function (t) { return { t: t, ns: M.f(t.s), nf: M.f(t.f) } });
+      note += method === 'prop' ? 'Every remaining activity is about ' + Math.round(M.k * 100) + '% shorter (more crews, longer shifts or overtime).' : method === 'crit' ? 'Critical activities in the window are about ' + Math.round(M.k * 100) + '% shorter; non-critical work follows the new dates.' : 'The longest remaining activities are about ' + Math.round(M.k * 100) + '% shorter.';
+    }
+    rows.forEach(function (r) { r.d0 = Math.max(0, dd(r.t.s, r.t.f)); r.d1 = Math.max(0, dd(r.ns, r.nf)); r.cut = r.d0 - r.d1; r.mv = dd(r.ns, r.t.s) });
+    var nf2 = Math.max.apply(null, rows.map(function (r) { return r.nf }));
+    return { T0: T0, rows: rows, got: Math.min(N, Math.max(0, dd(nf2, F))), want: N, F: F, NF: nf2, note: note, method: method };
+  }
+
+  /* ── styles ── */
+  var css = '#v-aip .apw{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px}#v-aip .apc{padding:14px 16px;border-radius:18px;background:var(--glass2);border:1px solid var(--line)}#v-aip h3{margin:0 0 8px;font-size:14px}'
+    + '#v-aip .tpl{display:grid;gap:8px}#v-aip .tpl button{all:unset;cursor:pointer;padding:10px 12px;border-radius:14px;border:1px solid var(--line);display:block}#v-aip .tpl button b{display:block;font-size:13px}#v-aip .tpl button small{opacity:.7;font-size:11.5px;line-height:1.5;display:block;margin-top:2px}#v-aip .tpl button[aria-pressed=true]{border-color:var(--brand,#2f78c4);background:color-mix(in srgb,var(--brand,#2f78c4) 10%,transparent)}'
+    + '#v-aip label{display:block;font-size:12px;opacity:.75;margin:10px 0 4px}#v-aip select,#v-aip input{width:100%;box-sizing:border-box;height:36px;border-radius:12px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);padding:0 10px;font:inherit}'
+    + '#v-aip .go{margin-top:12px;width:100%;height:40px;border-radius:999px;border:0;background:var(--ink);color:var(--bg1);font:600 14px inherit;cursor:pointer}#v-aip .mt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#v-aip .mt button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}#v-aip .mt button[aria-pressed=true]{background:var(--ink);color:var(--bg1);border-color:transparent}'
+    + '#v-aip .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}#v-aip .sum div{padding:8px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}#v-aip .sum small{display:block;font-size:11px;opacity:.7}#v-aip .sum b{font-size:17px}'
+    + '#v-aip table{width:100%;border-collapse:collapse;font-size:12.5px}#v-aip th{text-align:start;font-size:11.5px;opacity:.7;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--t-surface,var(--bg1))}#v-aip td{padding:6px 8px;border-bottom:1px solid var(--line)}#v-aip tr.g td{font-weight:600;background:color-mix(in srgb,var(--brand,#2f78c4) 7%,transparent)}#v-aip .tw{max-height:calc(100svh - 360px);overflow:auto;border-radius:14px;border:1px solid var(--line)}'
+    + '#v-aip .pl{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}#v-aip .pl.g{background:#dcfae6;color:#067647}#v-aip .pl.r{background:#fee4e2;color:#b42318}#v-aip .pl.y{background:#fef0c7;color:#b54708}#v-aip .nt{font-size:12.5px;opacity:.85;line-height:1.7;margin:8px 0}#v-aip .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#v-aip .acts button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#v-aip .em{padding:40px;text-align:center;opacity:.7}'
+    + '@media(max-width:980px){#v-aip .apw{grid-template-columns:1fr}#v-aip .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function form() {
+    var L = projects(); if (!L.length) return '<p class="em">No schedules yet. Upload MS Project files first.</p>';
+    if (!S.pc) { var g = window.gsX && gsX(); S.pc = g ? String(g.uid) : String(L[0].p.code) }
+    var x = proj(), P = x.P; if (!S.ms || !P.tasks.some(function (t) { return t.w === S.ms })) { S.ms = guessMs(P); var m0 = P.tasks.filter(function (t) { return t.w === S.ms })[0]; S.days = baseDelay(m0) || S.days || 10 }
+    var M = milestones(P), m = P.tasks.filter(function (t) { return t.w === S.ms })[0];
+    var h = '<div class="tpl" role="group" aria-label="Templates">' + TPL.map(function (t) { return '<button type="button" data-tpl="' + t[0] + '" aria-pressed="' + (S.tpl === t[0]) + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>' }).join('') + '</div>'
+      + '<label>Project</label><select data-ap="pc">' + L.map(function (y) { return '<option value="' + y.p.code + '"' + (String(y.p.code) === String(S.pc) ? ' selected' : '') + '>' + esc(y.p.code + ' · ' + (y.p.en || y.p.fa)) + '</option>' }).join('') + '</select>';
+    if (S.tpl !== 'ahead') h += '<label>Milestone (WBS)</label><select data-ap="ms">' + M.map(function (t) { return '<option value="' + esc(t.w) + '"' + (t.w === S.ms ? ' selected' : '') + '>' + esc(t.w + ' · ' + t.n) + ' — ' + jd(t.f) + '</option>' }).join('') + '</select>'
+      + (m ? '<p class="nt">Current finish ' + jd(m.f) + (m.bf ? ' · baseline ' + jd(m.bf) + ' · <b>' + baseDelay(m) + ' days</b> behind baseline' : ' · no baseline') + ' · data date ' + jd(dataDate(P)) + '</p>' : '');
+    if (S.tpl === 'recover') h += '<label>Days to recover</label><input type="number" min="1" max="400" data-ap="days" value="' + (S.days || 1) + '">';
+    if (S.tpl === 'target') h += '<label>Target finish date</label><input type="date" data-ap="target" value="' + (S.target || (m && m.bf ? new Date(m.bf).toISOString().slice(0, 10) : '')) + '">';
+    if (S.tpl === 'whatif') { var Lv = m ? under(P, m).filter(function (t) { return t.p < 100 }) : []; if (!S.act && Lv[0]) S.act = Lv[0].w; h += '<label>Activity that slips</label><select data-ap="act">' + Lv.slice(0, 400).map(function (t) { return '<option value="' + esc(t.w) + '"' + (t.w === S.act ? ' selected' : '') + '>' + esc((t.w || '') + ' · ' + t.n) + '</option>' }).join('') + '</select><label>Slip (days)</label><input type="number" min="1" max="400" data-ap="slip" value="' + S.slip + '">' }
+    if (S.tpl === 'ahead') h += '<label>Window</label><select data-ap="look"><option value="14"' + (S.look == 14 ? ' selected' : '') + '>Next 2 weeks</option><option value="28"' + (S.look == 28 ? ' selected' : '') + '>Next 4 weeks</option></select>';
+    return h + '<button type="button" class="go" data-go>Plan it</button>';
+  }
+
+  function table(rows, cols) { return '<div class="tw"><table><thead><tr>' + cols.map(function (c) { return '<th>' + c[0] + '</th>' }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' }
+  function grouped(P, R, cells) { /* tree-like: group rows under their parent WBS */ var by = {}, ord = []; R.forEach(function (r) { var w = String(r.t.w || ''), pw = w.split('.').slice(0, -1).join('.'); if (!by[pw]) { by[pw] = []; ord.push(pw) } by[pw].push(r) });
+    var out = []; ord.forEach(function (pw) { var g = P.tasks.filter(function (t) { return t.w === pw })[0]; out.push('<tr class="g"><td colspan="9">' + esc(pw + ' · ' + (g ? g.n : '')) + '</td></tr>'); by[pw].forEach(function (r) { out.push(cells(r)) }) }); return out }
+
+  function result() {
+    var x = proj(); if (!x) return ''; var P = x.P, m = P.tasks.filter(function (t) { return t.w === S.ms })[0];
+    if (S.tpl === 'ahead') {
+      var T0 = Date.now(), T1 = T0 + S.look * DAY, R = leaves(P).filter(function (t) { return t.p < 100 && t.s <= T1 && t.f >= T0 }).sort(function (a, b) { return (b.crit ? 1 : 0) - (a.crit ? 1 : 0) || a.s - b.s }).map(function (t) { return { t: t } });
+      S.res = { kind: 'ahead', rows: R, P: P, x: x };
+      return '<div class="sum"><div><small>Activities in window</small><b>' + R.length + '</b></div><div><small>Critical</small><b style="color:#b42318">' + R.filter(function (r) { return r.t.crit }).length + '</b></div><div><small>Starting</small><b>' + R.filter(function (r) { return r.t.s >= T0 }).length + '</b></div><div><small>Finishing</small><b>' + R.filter(function (r) { return r.t.f <= T1 }).length + '</b></div></div>'
+        + table(grouped(P, R, function (r) { var t = r.t; return '<tr><td>' + esc(t.w || '') + '</td><td>' + esc(t.n) + '</td><td>' + jd(t.s) + '</td><td>' + jd(t.f) + '</td><td>' + Math.round(t.p || 0) + '%</td><td>' + (t.crit ? '<span class="pl r">Critical</span>' : t.sl != null ? '<span class="pl g">' + Math.round(t.sl) + ' d float</span>' : '') + '</td></tr>' }), [['WBS'], ['Activity'], ['Start'], ['Finish'], ['Progress'], ['Float']]) + acts();
+    }
+    if (!m) return '<p class="em">Choose a milestone.</p>';
+    if (S.tpl === 'whatif') {
+      var a = P.tasks.filter(function (t) { return t.w === S.act })[0]; if (!a) return '<p class="em">Choose an activity.</p>';
+      var N = +S.slip || 0, crit = a.crit || (a.sl != null && a.sl <= 0), fl = a.sl != null ? Math.round(a.sl) : 0, eff = crit ? N : Math.max(0, N - fl), after = under(P, m).filter(function (t) { return t.s >= a.f && t.p < 100 });
+      S.res = { kind: 'whatif', P: P, x: x, a: a, N: N, eff: eff };
+      return '<div class="sum"><div><small>Slip</small><b>' + N + ' d</b></div><div><small>Float of the activity</small><b>' + (crit ? '0 (critical)' : fl + ' d') + '</b></div><div><small>Milestone moves</small><b style="color:' + (eff ? '#b42318' : '#067647') + '">' + eff + ' d</b></div><div><small>New milestone finish</small><b>' + jd(m.f + eff * DAY) + '</b></div></div>'
+        + '<p class="nt">' + (eff ? 'Because the activity has ' + (crit ? 'no float' : 'only ' + fl + ' days of float') + ', ' + after.length + ' later activities under this milestone move ' + eff + ' days, and the milestone finishes ' + eff + ' days later.' : 'The activity has enough float (' + fl + ' days) to absorb the slip; the milestone does not move.') + '</p>'
+        + table(grouped(P, after.slice(0, 300).map(function (t) { return { t: t } }), function (r) { var t = r.t; return '<tr><td>' + esc(t.w || '') + '</td><td>' + esc(t.n) + '</td><td>' + jd(t.s) + '</td><td>' + jd(t.s + eff * DAY) + '</td><td>' + jd(t.f + eff * DAY) + '</td><td>' + (eff ? '<span class="pl r">+' + eff + ' d</span>' : '<span class="pl g">No change</span>') + '</td></tr>' }), [['WBS'], ['Activity'], ['Start now'], ['New start'], ['New finish'], ['Change']]) + acts();
+    }
+    var Nd = S.tpl === 'target' ? Math.max(0, dd(new Date(S.target || m.bf || m.f).getTime(), m.f)) : +S.days || 0;
+    if (!Nd) return '<p class="em">' + (S.tpl === 'target' ? 'The milestone already finishes on or before the target date.' : 'Enter the days to recover.') + '</p>';
+    var r = plan(P, m, Nd, S.method || 'prop'); if (r.err) return '<p class="em">' + esc(r.err) + '</p>';
+    S.res = { kind: 'plan', P: P, x: x, m: m, r: r };
+    var ok = r.got >= r.want;
+    return '<div class="mt" role="group" aria-label="Method">' + METHODS.map(function (k) { return '<button type="button" data-method="' + k[0] + '" title="' + esc(k[2]) + '" aria-pressed="' + ((S.method || 'prop') === k[0]) + '">' + k[1] + '</button>' }).join('') + '</div>'
+      + '<div class="sum"><div><small>Days to recover</small><b>' + r.want + '</b></div><div><small>Recovered</small><b style="color:' + (ok ? '#067647' : '#b54708') + '">' + r.got + '</b></div><div><small>Milestone finish now</small><b>' + jd(r.F) + '</b></div><div><small>New milestone finish</small><b>' + jd(r.NF) + '</b></div></div>'
+      + '<p class="nt">' + esc(r.note) + (ok ? '' : ' <b>Only ' + r.got + ' of ' + r.want + ' days can be recovered this way</b>; try another method or combine two.') + ' Window: data date ' + jd(r.T0) + ' → ' + jd(r.F) + ', ' + r.rows.length + ' remaining activities.</p>'
+      + table(grouped(P, r.rows.sort(function (a, b) { return a.t.s - b.t.s }), function (q) { var t = q.t; return '<tr><td>' + esc(t.w || '') + '</td><td>' + esc(t.n) + (t.crit ? ' <span class="pl r">C</span>' : '') + '</td><td>' + jd(t.s) + ' → ' + jd(t.f) + '</td><td>' + q.d0 + ' d</td><td>' + jd(q.ns) + ' → ' + jd(q.nf) + '</td><td>' + q.d1 + ' d</td><td>' + (q.cut > 0 ? '<span class="pl g">−' + q.cut + ' d</span>' : '') + (q.mv > 0 ? ' <span class="pl y">' + q.mv + ' d earlier</span>' : '') + '</td></tr>' }),
+        [['WBS'], ['Activity'], ['Current'], ['Dur.'], ['New'], ['New dur.'], ['Change']]) + acts();
+  }
+  function acts() { return '<div class="acts"><button type="button" data-ai>Ask AI to explain and refine</button><button type="button" data-csv>Export Excel</button></div>' }
+
+  function render() {
+    var v = $('#v-aip .apx'); if (!v) return; var L = projects();
+    var st = document.getElementById('aipStats'); if (st) st.innerHTML = [['M3 17l5-6 4 3 5-8 4 5', TPL.length, 'Templates'], ['M4 6h16M4 12h10M4 18h6', METHODS.length, 'Recovery methods'], ['M20 6 9 17l-5-5', L.length, 'Projects']].map(function (c) { return '<div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><path d="' + c[0] + '"/></svg></span><div><b class="fa">' + c[1] + '</b><small>' + c[2] + '</small></div></div>' }).join('');
+    v.innerHTML = '<div class="apw"><div class="apc">' + form() + '</div><div class="apc" id="apOut">' + (S.ran ? result() : '<p class="em">Choose a template on the left and press <b>Plan it</b>.</p>') + '</div></div>';
+  }
+  function csv() { var R = S.res; if (!R) return; var rows = [];
+    if (R.kind === 'plan') { rows.push(['WBS', 'Activity', 'Start', 'Finish', 'Duration', 'New start', 'New finish', 'New duration', 'Days cut', 'Moved earlier']); R.r.rows.forEach(function (q) { rows.push([q.t.w, q.t.n, jd(q.t.s), jd(q.t.f), q.d0, jd(q.ns), jd(q.nf), q.d1, q.cut, q.mv]) }) }
+    else if (R.kind === 'ahead') { rows.push(['WBS', 'Activity', 'Start', 'Finish', 'Progress', 'Critical']); R.rows.forEach(function (q) { rows.push([q.t.w, q.t.n, jd(q.t.s), jd(q.t.f), q.t.p, q.t.crit ? 'yes' : '']) }) }
+    else { rows.push(['Activity', 'Slip', 'Milestone moves']); rows.push([R.a.n, R.N, R.eff]) }
+    var t = '﻿' + rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c }).join(',') }).join('\r\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'ai-plan_' + S.tpl + '_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click() }
+  function askAI() { var R = S.res; if (!R || !window.VXAI) return; var x = R.x, q;
+    if (R.kind === 'plan') { var top = R.r.rows.filter(function (q) { return q.cut > 0 || q.mv > 0 }).sort(function (a, b) { return (b.cut + b.mv) - (a.cut + a.mv) }).slice(0, 40).map(function (q) { return (q.t.w || '') + ' ' + q.t.n + ': ' + q.d0 + '→' + q.d1 + ' d, ' + jd(q.ns) + '→' + jd(q.nf) }).join('\n');
+      q = 'Recovery plan for project ' + x.p.code + ' ' + (x.p.en || x.p.fa) + ': recover ' + R.r.want + ' days before milestone "' + R.m.n + '" (now ' + jd(R.r.F) + '). Method: ' + METHODS.filter(function (k) { return k[0] === R.r.method })[0][1] + '. Recovered ' + R.r.got + ' days, new finish ' + jd(R.r.NF) + '.\nMain changes:\n' + top + '\nExplain this plan, check it is realistic (crews, overtime, materials, curing times, sequence), propose a better mix of methods if needed, and give a short action list for the site team.' }
+    else if (R.kind === 'whatif') q = 'What-if for ' + x.p.code + ': activity "' + R.a.n + '" slips ' + R.N + ' days; the milestone moves ' + R.eff + ' days. Explain the impact and how to absorb it.';
+    else q = 'Look-ahead for ' + x.p.code + ' ' + (x.p.en || x.p.fa) + ' (next ' + S.look + ' days): ' + R.rows.slice(0, 40).map(function (r) { return r.t.n + (r.t.crit ? ' [critical]' : '') }).join('; ') + '. Turn this into a weekly site plan with priorities and risks.';
+    try { VXAI.open(); VXAI.send(q) } catch (e) { } }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#v-aip')) return; var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tpl) { S.tpl = b.dataset.tpl; S.ran = false; render(); return }
+    if (b.hasAttribute('data-go')) { S.ran = true; render(); return }
+    if (b.dataset.method) { S.method = b.dataset.method; var o = $('#apOut'); if (o) o.innerHTML = result(); return }
+    if (b.hasAttribute('data-csv')) return csv();
+    if (b.hasAttribute('data-ai')) return askAI();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t.closest || !t.closest('#v-aip') || !t.dataset.ap) return; var k = t.dataset.ap;
+    S[k] = t.type === 'number' ? +t.value : t.value; if (k === 'pc') { S.ms = ''; S.act = '' } if (k === 'ms') { S.act = ''; var x = proj(), m = x && x.P.tasks.filter(function (q) { return q.w === S.ms })[0]; S.days = baseDelay(m) || S.days }
+    render();
+  });
+  var v0 = document.getElementById('v-aip'); if (v0) new MutationObserver(function () { if (v0.classList.contains('active') && !v0._r) { v0._r = 1; render() } if (!v0.classList.contains('active')) v0._r = 0 }).observe(v0, { attributes: true, attributeFilter: ['class'] });
+  window.VXAIPLAN = { plan: plan, render: render };
+})();
