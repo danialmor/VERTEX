@@ -67,7 +67,7 @@
     + '#v-aip label{display:block;font-size:12px;opacity:.75;margin:10px 0 4px}#v-aip select,#v-aip input{width:100%;box-sizing:border-box;height:36px;border-radius:12px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);padding:0 10px;font:inherit}'
     + '#v-aip .go{margin-top:12px;width:100%;height:40px;border-radius:999px;border:0;background:var(--ink);color:var(--bg1);font:600 14px inherit;cursor:pointer}#v-aip .mt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#v-aip .mt button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}#v-aip .mt button[aria-pressed=true]{background:var(--ink);color:var(--bg1);border-color:transparent}'
     + '#v-aip .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}#v-aip .sum div{padding:8px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}#v-aip .sum small{display:block;font-size:11px;opacity:.7}#v-aip .sum b{font-size:17px}'
-    + '#v-aip table{width:100%;border-collapse:collapse;font-size:12.5px}#v-aip th{text-align:start;font-size:11.5px;opacity:.7;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--t-surface,var(--bg1))}#v-aip td{padding:6px 8px;border-bottom:1px solid var(--line)}#v-aip tr.g td{font-weight:600;background:color-mix(in srgb,var(--brand,#2f78c4) 7%,transparent)}#v-aip .tw{max-height:calc(100svh - 360px);overflow:auto;border-radius:14px;border:1px solid var(--line)}'
+    + '#v-aip table{width:100%;border-collapse:collapse;font-size:12.5px}#v-aip th{text-align:start;font-size:11.5px;opacity:.7;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--t-surface,var(--bg1))}#v-aip td{padding:6px 8px;border-bottom:1px solid var(--line)}#v-aip tr.g{cursor:pointer}#v-aip .gt{all:unset;cursor:pointer;width:18px;display:inline-block;text-align:center;margin-inline-end:4px}#v-aip tr.g td{font-weight:600;background:color-mix(in srgb,var(--brand,#2f78c4) 7%,transparent)}#v-aip .tw{max-height:calc(100svh - 360px);overflow:auto;border-radius:14px;border:1px solid var(--line)}'
     + '#v-aip .pl{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}#v-aip .pl.g{background:#dcfae6;color:#067647}#v-aip .pl.r{background:#fee4e2;color:#b42318}#v-aip .pl.y{background:#fef0c7;color:#b54708}#v-aip .nt{font-size:12.5px;opacity:.85;line-height:1.7;margin:8px 0}#v-aip .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#v-aip .acts button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#v-aip .em{padding:40px;text-align:center;opacity:.7}'
     + '@media(max-width:980px){#v-aip .apw{grid-template-columns:1fr}#v-aip .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -90,7 +90,12 @@
 
   function table(rows, cols) { return '<div class="tw"><table><thead><tr>' + cols.map(function (c) { return '<th>' + c[0] + '</th>' }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' }
   function grouped(P, R, cells) { /* tree-like: group rows under their parent WBS */ var by = {}, ord = []; R.forEach(function (r) { var w = String(r.t.w || ''), pw = w.split('.').slice(0, -1).join('.'); if (!by[pw]) { by[pw] = []; ord.push(pw) } by[pw].push(r) });
-    var out = []; ord.forEach(function (pw) { var g = P.tasks.filter(function (t) { return t.w === pw })[0]; out.push('<tr class="g"><td colspan="9">' + esc(pw + ' · ' + (g ? g.n : '')) + '</td></tr>'); by[pw].forEach(function (r) { out.push(cells(r)) }) }); return out }
+    var out = []; S.col = S.col || {}; ord.forEach(function (pw) { var g = P.tasks.filter(function (t) { return t.w === pw })[0], L = by[pw], c = !!S.col[pw];
+      var s0 = Math.min.apply(null, L.map(function (r) { return r.t.s })), f0 = Math.max.apply(null, L.map(function (r) { return r.t.f })), hasN = L[0].ns != null, s1 = hasN ? Math.min.apply(null, L.map(function (r) { return r.ns })) : null, f1 = hasN ? Math.max.apply(null, L.map(function (r) { return r.nf })) : null, gain = hasN ? dd(f1, f0) : 0;
+      var tog = '<button type="button" class="gt" data-gp="' + esc(pw) + '" aria-expanded="' + !c + '" aria-label="' + (c ? 'Expand' : 'Collapse') + '">' + (c ? '▸' : '▾') + '</button>';
+      out.push(hasN ? '<tr class="g" data-gp="' + esc(pw) + '"><td>' + tog + esc(pw) + '</td><td>' + esc(g ? g.n : '') + ' <small style="opacity:.6">(' + L.length + ')</small></td><td>' + jd(s0) + ' → ' + jd(f0) + '</td><td>' + dd(s0, f0) + ' d</td><td>' + jd(s1) + ' → ' + jd(f1) + '</td><td>' + dd(s1, f1) + ' d</td><td>' + (gain > 0 ? '<span class="pl g">finishes ' + gain + ' d earlier</span>' : '') + '</td></tr>'
+        : '<tr class="g" data-gp="' + esc(pw) + '"><td>' + tog + esc(pw) + '</td><td colspan="2">' + esc(g ? g.n : '') + ' <small style="opacity:.6">(' + L.length + ')</small></td><td colspan="4">' + jd(s0) + ' → ' + jd(f0) + ' · ' + dd(s0, f0) + ' d</td></tr>');
+      L.forEach(function (r) { out.push(cells(r).replace('<tr', '<tr data-in="' + esc(pw) + '"' + (c ? ' hidden' : ''))) }) }); return out }
 
   function result() {
     var x = proj(); if (!x) return ''; var P = x.P, m = P.tasks.filter(function (t) { return t.w === S.ms })[0];
@@ -120,7 +125,7 @@
       + table(grouped(P, r.rows.sort(function (a, b) { return a.t.s - b.t.s }), function (q) { var t = q.t; return '<tr><td>' + esc(t.w || '') + '</td><td>' + esc(t.n) + (t.crit ? ' <span class="pl r">C</span>' : '') + '</td><td>' + jd(t.s) + ' → ' + jd(t.f) + '</td><td>' + q.d0 + ' d</td><td>' + jd(q.ns) + ' → ' + jd(q.nf) + '</td><td>' + q.d1 + ' d</td><td>' + (q.cut > 0 ? '<span class="pl g">−' + q.cut + ' d</span>' : '') + (q.mv > 0 ? ' <span class="pl y">' + q.mv + ' d earlier</span>' : '') + '</td></tr>' }),
         [['WBS'], ['Activity'], ['Current'], ['Dur.'], ['New'], ['New dur.'], ['Change']]) + acts();
   }
-  function acts() { return '<div class="acts"><button type="button" data-ai>Ask AI to explain and refine</button><button type="button" data-csv>Export Excel</button></div>' }
+  function acts() { return '<div class="acts"><button type="button" data-colall="1">Collapse all</button><button type="button" data-colall="0">Expand all</button><button type="button" data-ai>Ask AI to explain and refine</button><button type="button" data-csv>Export Excel</button></div>' }
 
   function render() {
     var v = $('#v-aip .apx'); if (!v) return; var L = projects();
@@ -140,10 +145,14 @@
     try { VXAI.open(); VXAI.send(q) } catch (e) { } }
 
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('#v-aip')) return; var b = e.target.closest('button'); if (!b) return;
+    if (!e.target.closest || !e.target.closest('#v-aip')) return;
+    var gr = e.target.closest('tr.g[data-gp]'); if (gr) { var k = gr.dataset.gp; S.col = S.col || {}; S.col[k] = !S.col[k]; [].forEach.call(document.querySelectorAll('#v-aip tr[data-in]'), function (r) { if (r.dataset.in === k) r.hidden = S.col[k] }); var t = gr.querySelector('.gt'); if (t) { t.textContent = S.col[k] ? '▸' : '▾'; t.setAttribute('aria-expanded', String(!S.col[k])) } return }
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('gt') || (!b.dataset.tpl && false)) { }
     if (b.dataset.tpl) { S.tpl = b.dataset.tpl; S.ran = false; render(); return }
     if (b.hasAttribute('data-go')) { S.ran = true; render(); return }
     if (b.dataset.method) { S.method = b.dataset.method; var o = $('#apOut'); if (o) o.innerHTML = result(); return }
+    if (b.dataset.colall != null) { var on = b.dataset.colall === '1'; S.col = {}; [].forEach.call(document.querySelectorAll('#v-aip tr.g[data-gp]'), function (g) { S.col[g.dataset.gp] = on; var t = g.querySelector('.gt'); if (t) t.textContent = on ? '▸' : '▾' }); [].forEach.call(document.querySelectorAll('#v-aip tr[data-in]'), function (r) { r.hidden = on }); return }
     if (b.hasAttribute('data-csv')) return csv();
     if (b.hasAttribute('data-ai')) return askAI();
   });
