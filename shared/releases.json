@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.35.0",
+    "version": "6.35.1",
     "changelog": [
+      {
+        "v": "6.35.1",
+        "date": "1405/09/13",
+        "title": "AI Planner: one Recovery plan template",
+        "items": [
+          "Recover-days, target-date and what-if are merged into the Recovery plan template (one or more milestones, days or a target date, four methods, optional what-if slip)"
+        ]
+      },
       {
         "v": "6.35.0",
         "date": "1405/09/13",

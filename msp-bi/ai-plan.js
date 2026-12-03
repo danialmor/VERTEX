@@ -12,10 +12,7 @@
   var fmt; function jd(t) { if (!t) return '—'; try { fmt = fmt || new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }); var p = {}; fmt.formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value }); return p.year + '/' + p.month + '/' + p.day } catch (e) { return new Date(t).toISOString().slice(0, 10) } }
   var dd = function (a, b) { return Math.round((b - a) / DAY) };
   var TPL = [
-    ['recover', 'Recover lost days before a milestone', 'Example: Farabi is 16 days behind; win them back before the end of the structure.'],
-    ['target', 'Finish a milestone by a date', 'Pick a milestone and the date it must finish; the planner finds the days to recover.'],
-    ['whatif', 'What-if: an activity slips', 'See how a slip of N days in one activity moves the milestone and the project finish.'],
-    ['multi', 'Multi-milestone recovery plan', 'Example: Bolvar Mehr is 77 days behind; recover them across structure, masonry, door frames, plaster and foam concrete by the end of the rough works.'],
+    ['multi', 'Recovery plan (one or more milestones)', 'Recover lost days, or reach a target date, across one or several milestones; with recovery methods and an optional what-if slip. Example: Bolvar Mehr is 77 days behind; recover them across structure, masonry, door frames, plaster and foam concrete.'],
     ['ahead', 'Look-ahead plan', 'What must start and finish in the next 2 or 4 weeks, critical items first.']
   ];
   var METHODS = [
@@ -24,7 +21,7 @@
     ['long', 'Longest activities first', 'The longest remaining activities are shortened first (max 35% each).'],
     ['fast', 'Fast-tracking (overlap)', 'Durations stay; later activities start earlier and overlap the work before them.']
   ];
-  var S = { tpl: 'recover', pc: '', ms: '', days: 0, target: '', act: '', slip: 10, look: 14, res: null };
+  var S = { goal: 'days', wiOn: false, tpl: 'multi', pc: '', ms: '', days: 0, target: '', act: '', slip: 10, look: 14, res: null };
 
   function projects() { return window.VX_TASKS ? VX_TASKS() : [] }
   function proj() { var L = projects(); return L.filter(function (x) { return String(x.p.code) === String(S.pc) })[0] || L[0] }
@@ -84,7 +81,11 @@
       if (!S.ph || S.phP !== S.pc) { S.ph = PH.filter(function (t) { return KW.test(t.n) && t.w.split('.').length === (t.w.split('.').length) }).filter(function (t) { var par = PH.filter(function (q) { return q.w === t.w.split('.')[0] })[0]; return !(t.w.indexOf('.') > 0 && par && KW.test(par.n) && /اسکلت|structur/i.test(par.n)) }).map(function (t) { return t.w }); S.phP = S.pc; var pxx = (window.PX || []).filter(function (y) { return String(y.uid) === String(S.pc) })[0]; S.mdays = S.mdays || 0 }
       var last = P.tasks.filter(function (t) { return S.ph.indexOf(t.w) >= 0 }).sort(function (a, b) { return b.f - a.f })[0];
       if (!S.mdays) S.mdays = Math.max(1, last && last.bf ? dd(last.bf, last.f) : 30);
-      h += '<label>Days to recover in total</label><input type="number" min="1" max="600" data-ap="mdays" value="' + S.mdays + '">'
+      var lastM = P.tasks.filter(function (t) { return (S.ph || []).indexOf(t.w) >= 0 }).sort(function (a, b) { return b.f - a.f })[0];
+      h += '<label>Goal</label><select data-ap="goal"><option value="days"' + (S.goal === 'days' ? ' selected' : '') + '>Recover a number of days</option><option value="date"' + (S.goal === 'date' ? ' selected' : '') + '>Finish the last milestone by a date</option></select>'
+        + (S.goal === 'date' ? '<label>Target finish date</label><input type="date" data-ap="target" value="' + (S.target || (lastM && lastM.bf ? new Date(lastM.bf).toISOString().slice(0, 10) : '')) + '">' : '<label>Days to recover in total</label><input type="number" min="1" max="600" data-ap="mdays" value="' + S.mdays + '">')
+        + '<label style="display:flex;gap:8px;align-items:center;opacity:1;margin-top:12px"><input type="checkbox" data-ap="wiOn" style="width:auto;height:auto"' + (S.wiOn ? ' checked' : '') + '> Include a what-if slip</label>'
+        + (S.wiOn ? (function () { var Lv = []; P.tasks.forEach(function (t) { if (!t.sum && t.p < 100 && (S.ph || []).some(function (w) { return String(t.w || '').indexOf(w + '.') === 0 })) Lv.push(t) }); if (!S.act && Lv[0]) S.act = Lv[0].w; return '<label>Activity that slips</label><select data-ap="act">' + Lv.slice(0, 500).map(function (t) { return '<option value="' + esc(t.w) + '"' + (t.w === S.act ? ' selected' : '') + '>' + esc((t.w || '') + ' · ' + t.n) + '</option>' }).join('') + '</select><label>Slip (days)</label><input type="number" min="1" max="400" data-ap="slip" value="' + S.slip + '">' })() : '')
         + '<label>Phases to recover (milestones)</label><div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 8px">' + PH.map(function (t) { var on = S.ph.indexOf(t.w) >= 0, sub = t.w.indexOf('.') > 0; return '<label style="display:flex;gap:6px;align-items:center;margin:3px 0;opacity:1;font-size:12.5px;padding-inline-start:' + (sub ? 16 : 0) + 'px"><input type="checkbox" data-ph="' + esc(t.w) + '"' + (on ? ' checked' : '') + ' style="width:auto;height:auto"> ' + esc(t.w + ' · ' + t.n) + ' <small style="opacity:.6">' + jd(t.f) + '</small></label>' }).join('') + '</div>';
       return h + '<button type="button" class="go" data-go>Plan it</button>' }
     if (S.tpl !== 'ahead') h += '<label>Milestone (WBS)</label><select data-ap="ms">' + M.map(function (t) { return '<option value="' + esc(t.w) + '"' + (t.w === S.ms ? ' selected' : '') + '>' + esc(t.w + ' · ' + t.n) + ' — ' + jd(t.f) + '</option>' }).join('') + '</select>'
@@ -146,18 +147,26 @@
   }
   function multi(P, x) {
     var PH = P.tasks.filter(function (t) { return (S.ph || []).indexOf(t.w) >= 0 }).sort(function (a, b) { return a.f - b.f }); if (!PH.length) return '<p class="em">Tick at least one phase.</p>';
-    var T0 = dataDate(P), N = +S.mdays || 0, all = [], seen = {};
+    var T0 = dataDate(P), END0 = Math.max.apply(null, PH.map(function (m) { return m.f })), N = S.goal === 'date' ? Math.max(0, dd(new Date(S.target || PH[PH.length - 1].bf || END0).getTime(), END0)) : +S.mdays || 0, all = [], seen = {}, wi = null;
+    if (S.wiOn) { var a = P.tasks.filter(function (t) { return t.w === S.act })[0]; if (a) { var cr = a.crit || (a.sl != null && a.sl <= 0), fl = a.sl != null ? Math.max(0, Math.round(a.sl)) : 0, eff = cr ? (+S.slip || 0) : Math.max(0, (+S.slip || 0) - fl); wi = { a: a, eff: eff, fl: cr ? 0 : fl }; N += eff } }
+    if (!N) return '<p class="em">' + (S.goal === 'date' ? 'The last milestone already finishes on or before the target date.' : 'Enter the days to recover.') + '</p>';
     PH.forEach(function (m) { under(P, m).forEach(function (t) { if (t.p < 100 && t.f > T0 && !seen[t.w]) { seen[t.w] = 1; all.push(t) } }) });
     if (!all.length) return '<p class="em">No remaining activities in these phases after the data date ' + jd(T0) + '.</p>';
-    var M = mapper(T0, all.map(function (t) { return [t.s, t.f] }), N, 0.4), END = Math.max.apply(null, PH.map(function (m) { return m.f })), got = Math.max(0, dd(M.f(END), END));
-    var rows = all.map(function (t) { var ns = M.f(t.s), nf = M.f(t.f), r = { t: t, ns: ns, nf: nf }; r.d0 = Math.max(0, dd(t.s, t.f)); r.d1 = Math.max(0, dd(ns, nf)); r.cut = r.d0 - r.d1; r.mv = dd(ns, t.s); return r });
+    var meth = S.method || 'prop', END = END0, M, rows;
+    if (meth === 'fast') { var cutAt = T0 + (END - T0) * 0.35, sh = N * DAY; M = { k: 0, f: function (d) { return d >= cutAt ? d - Math.min(sh, Math.max(0, d - T0)) : d } }; rows = all.map(function (t) { var mv = t.s >= cutAt ? Math.min(sh, Math.max(0, t.s - T0)) : 0; return { t: t, ns: t.s - mv, nf: t.f - mv } }) }
+    else { var ivs = meth === 'crit' ? all.filter(function (t) { return t.crit || (t.sl != null && t.sl <= 0) }).map(function (t) { return [t.s, t.f] }) : meth === 'long' ? all.slice().sort(function (a, b) { return (b.f - b.s) - (a.f - a.s) }).slice(0, Math.max(3, Math.ceil(all.length * .3))).map(function (t) { return [t.s, t.f] }) : all.map(function (t) { return [t.s, t.f] });
+      if (!ivs.length) ivs = all.map(function (t) { return [t.s, t.f] }); M = mapper(T0, ivs, N, meth === 'prop' ? 0.4 : meth === 'crit' ? 0.4 : 0.35); rows = all.map(function (t) { return { t: t, ns: M.f(t.s), nf: M.f(t.f) } }) }
+    rows.forEach(function (r) { r.d0 = Math.max(0, dd(r.t.s, r.t.f)); r.d1 = Math.max(0, dd(r.ns, r.nf)); r.cut = r.d0 - r.d1; r.mv = dd(r.ns, r.t.s) });
+    var got = Math.min(N, Math.max(0, dd(Math.max.apply(null, rows.map(function (r) { return r.nf })), END)));
     var TIP = [[/اسکلت|ستون|سقف|دال|فونداسیون|structur|column|slab/i, 'add a second formwork set and a rebar crew, pour on a fixed cycle, use early-strength concrete where curing allows'], [/دیوار|masonry|wall|بلوک|آجر/i, 'run two masonry crews on alternate floors, keep blocks staged per floor a week ahead'], [/چهار ?چوب|فریم|frame|door/i, 'install frames right behind the masonry crew, floor by floor, with frames delivered in advance'], [/گچ|خاک|plaster/i, 'start plaster on each floor as soon as masonry and duct/chasing finish there; add a night or second shift'], [/فوم|foam/i, 'pour foam concrete floor by floor after services in the floor are signed off; book the pump in blocks']];
     var tip = function (n) { for (var i = 0; i < TIP.length; i++)if (TIP[i][0].test(n)) return TIP[i][1]; return 'add crews or extend shifts on the longest open activities' };
     var ph = PH.map(function (m) { var L = rows.filter(function (r) { return String(r.t.w).indexOf(m.w + '.') === 0 }), nf = M.f(m.f), sv = dd(nf, m.f), d0 = L.reduce(function (a, r) { return a + r.d0 }, 0), d1 = L.reduce(function (a, r) { return a + r.d1 }, 0); return { m: m, L: L, nf: nf, sv: sv, pct: d0 ? Math.round((d0 - d1) / d0 * 100) : 0, base: m.bf ? dd(m.bf, m.f) : null } });
-    S.res = { kind: 'multi', P: P, x: x, ph: ph, rows: rows, N: N, got: got, T0: T0 };
+    S.res = { kind: 'multi', P: P, x: x, ph: ph, rows: rows, N: N, got: got, T0: T0, method: meth, wi: wi };
     var ok = got >= N;
-    return '<div class="sum"><div><small>Days to recover</small><b>' + N + '</b></div><div><small>Recovered by the last milestone</small><b style="color:' + (ok ? '#067647' : '#b54708') + '">' + got + '</b></div><div class="sfp"><small>Last milestone · first plan</small><b>' + jd(Math.max.apply(null, PH.map(function (m) { return m.bf || 0 })) || 0) + '</b></div><div><small>Last milestone · current</small><b>' + jd(END) + '</b></div><div><small>Last milestone · new</small><b>' + jd(M.f(END)) + '</b></div></div>'
-      + '<p class="nt">Remaining work in the ticked phases is about <b>' + Math.round(M.k * 100) + '% shorter</b> from the data date ' + jd(T0) + '. Each milestone below shows how much of the ' + N + ' days it wins back.' + (ok ? '' : ' <b>Only ' + got + ' of ' + N + ' days fit in these phases at a maximum of 40% compression</b>; tick more phases (for example services) or accept part of the delay.') + '</p>'
+    return '<div class="mt" role="group" aria-label="Method">' + METHODS.map(function (k) { return '<button type="button" data-method="' + k[0] + '" title="' + esc(k[2]) + '" aria-pressed="' + (meth === k[0]) + '">' + k[1] + '</button>' }).join('') + '</div>'
+      + (wi ? '<p class="nt" style="background:rgba(247,144,9,.1);padding:8px 12px;border-radius:12px">What-if: <b>' + esc(wi.a.n) + '</b> slips ' + (+S.slip) + ' days' + (wi.fl ? ', ' + wi.fl + ' days of float absorb part of it' : ' (critical, no float)') + ' → <b>' + wi.eff + ' extra days</b> are added to the days to recover.</p>' : '')
+      + '<div class="sum"><div><small>Days to recover</small><b>' + N + '</b></div><div><small>Recovered by the last milestone</small><b style="color:' + (ok ? '#067647' : '#b54708') + '">' + got + '</b></div><div class="sfp"><small>Last milestone · first plan</small><b>' + jd(Math.max.apply(null, PH.map(function (m) { return m.bf || 0 })) || 0) + '</b></div><div><small>Last milestone · current</small><b>' + jd(END) + '</b></div><div><small>Last milestone · new</small><b>' + jd(M.f(END)) + '</b></div></div>'
+      + '<p class="nt">' + (meth === 'fast' ? 'Durations stay; activities in the later part of the window start up to ' + N + ' days earlier and overlap the work before them' : 'Remaining work in the ticked phases is about <b>' + Math.round(M.k * 100) + '% shorter</b> (' + METHODS.filter(function (k) { return k[0] === meth })[0][1] + ')') + ' from the data date ' + jd(T0) + '. Each milestone below shows how much of the ' + N + ' days it wins back.' + (ok ? '' : ' <b>Only ' + got + ' of ' + N + ' days fit in these phases at a maximum of 40% compression</b>; tick more phases (for example services) or accept part of the delay.') + '</p>'
       + '<div class="tw" style="max-height:none;margin-bottom:10px"><table class="mt2"><thead><tr><th>Milestone</th><th>First plan finish</th><th>Current finish</th><th>New finish</th><th>Days recovered</th><th>Work shorter by</th><th>How</th></tr></thead><tbody>'
       + ph.map(function (q) { return '<tr><td><b>' + esc(q.m.w + ' · ' + q.m.n) + '</b> <small style="opacity:.6">(' + q.L.length + ')</small></td><td class="fp">' + jd(q.m.bf) + (q.base != null ? ' <small>(' + (q.base > 0 ? '+' + q.base : q.base) + ' d)</small>' : '') + '</td><td class="cu">' + jd(q.m.f) + '</td><td class="nw">' + jd(q.nf) + '</td><td>' + (q.sv > 0 ? '<span class="pl g">' + q.sv + ' d</span>' : '—') + '</td><td>' + q.pct + '%</td><td style="white-space:normal;font-size:11.5px;min-width:220px">' + esc(tip(q.m.n)) + '</td></tr>' }).join('') + '</tbody></table></div>'
       + table(grouped(P, rows.sort(function (a, b) { return a.t.s - b.t.s }), function (q) { var t = q.t; return '<tr><td>' + esc(t.w || '') + '</td><td>' + esc(t.n) + (t.crit ? ' <span class="pl r">C</span>' : '') + '</td><td class="fp">' + (t.bs && t.bf ? jd(t.bs) + ' → ' + jd(t.bf) : '—') + '</td><td>' + jd(t.s) + ' → ' + jd(t.f) + '</td><td>' + q.d0 + ' d</td><td>' + jd(q.ns) + ' → ' + jd(q.nf) + '</td><td>' + q.d1 + ' d</td><td>' + (q.cut > 0 ? '<span class="pl g">−' + q.cut + ' d</span>' : '') + (q.mv > 0 ? ' <span class="pl y">' + q.mv + ' d earlier</span>' : '') + '</td></tr>' }),
@@ -191,7 +200,7 @@
     if (b.classList.contains('gt') || (!b.dataset.tpl && false)) { }
     if (b.dataset.tpl) { S.tpl = b.dataset.tpl; S.ran = false; render(); return }
     if (b.hasAttribute('data-go')) { S.ran = true; render(); return }
-    if (b.dataset.method) { S.method = b.dataset.method; var o = $('#apOut'); if (o) o.innerHTML = result(); return }
+    if (b.dataset.method) { S.method = b.dataset.method; if (S.res) S.res.method = S.method; var o = $('#apOut'); if (o) o.innerHTML = result(); return }
     if (b.dataset.colall != null) { var on = b.dataset.colall, lv = on === '1' ? 1 : on === '2' ? 2 : on === '3' ? 3 : 0; S.col = {}; [].forEach.call(document.querySelectorAll('#v-aip .at tr.g[data-gp]'), function (g) { var d = g.dataset.gp.split('.').length; if (lv && d >= lv) S.col[g.dataset.gp] = true }); vis(); return }
     if (b.hasAttribute('data-save')) return savePlan(b);
     if (b.hasAttribute('data-csv')) return csv();
@@ -200,7 +209,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target; if (t.closest && t.closest('#v-aip') && t.dataset.ph) { S.ph = S.ph || []; var i = S.ph.indexOf(t.dataset.ph); if (t.checked && i < 0) S.ph.push(t.dataset.ph); if (!t.checked && i >= 0) S.ph.splice(i, 1); if (S.ran) { var o = $('#apOut'); if (o) o.innerHTML = result() } return }
     if (!t.closest || !t.closest('#v-aip') || !t.dataset.ap) return; var k = t.dataset.ap;
-    S[k] = t.type === 'number' ? +t.value : t.value; if (k === 'pc') { S.ms = ''; S.act = ''; S.ph = null; S.mdays = 0 } if (k === 'ms') { S.act = ''; var x = proj(), m = x && x.P.tasks.filter(function (q) { return q.w === S.ms })[0]; S.days = baseDelay(m) || S.days }
+    S[k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value; if (k === 'pc') { S.ms = ''; S.act = ''; S.ph = null; S.mdays = 0 } if (k === 'ms') { S.act = ''; var x = proj(), m = x && x.P.tasks.filter(function (q) { return q.w === S.ms })[0]; S.days = baseDelay(m) || S.days }
     render();
   });
   var v0 = document.getElementById('v-aip'); if (v0) new MutationObserver(function () { if (v0.classList.contains('active') && !v0._r) { v0._r = 1; render() } if (!v0.classList.contains('active')) v0._r = 0 }).observe(v0, { attributes: true, attributeFilter: ['class'] });
@@ -210,7 +219,7 @@
   function snapshot() { var R = S.res; if (!R) return null; var x = R.x, base = { id: 'p' + Date.now().toString(36), at: Date.now(), code: String(x.p.code), proj: x.p.en || x.p.fa, tpl: S.tpl, by: (window.VXUSER && VXUSER.name) || '' };
     var row = function (q) { return [q.t.w || '', q.t.n, q.t.bs || 0, q.t.bf || 0, q.t.s, q.t.f, q.ns || 0, q.nf || 0, q.cut || 0, q.mv || 0, q.t.crit ? 1 : 0] };
     if (R.kind === 'plan') return Object.assign(base, { title: 'Recover ' + R.r.want + ' d before ' + R.m.n, method: R.r.method, want: R.r.want, got: R.r.got, ms: [[R.m.w + ' ' + R.m.n, R.m.bf || 0, R.r.F, R.r.NF, R.r.got]], rows: R.r.rows.map(row), note: R.r.note });
-    if (R.kind === 'multi') return Object.assign(base, { title: 'Recover ' + R.N + ' d across ' + R.ph.length + ' milestones', method: 'multi', want: R.N, got: R.got, ms: R.ph.map(function (q) { return [q.m.w + ' ' + q.m.n, q.m.bf || 0, q.m.f, q.nf, q.sv] }), rows: R.rows.map(row) });
+    if (R.kind === 'multi') return Object.assign(base, { title: 'Recover ' + R.N + ' d across ' + R.ph.length + ' milestones', method: 'multi', want: R.N, got: R.got, ms: R.ph.map(function (q) { return [q.m.w + ' ' + q.m.n, q.m.bf || 0, q.m.f, q.nf, q.sv] }), rows: R.rows.map(row), method: R.method || 'prop' });
     if (R.kind === 'ahead') return Object.assign(base, { title: 'Look-ahead ' + S.look + ' days', rows: R.rows.map(row), ms: [] });
     return Object.assign(base, { title: 'What-if: ' + R.a.n + ' slips ' + R.N + ' d', ms: [], rows: [], note: 'Milestone moves ' + R.eff + ' days.' }) }
   function savePlan(b) { var p = snapshot(); if (!p) return; var nm = prompt('Name for this plan', p.title); if (nm === null) return; p.title = nm || p.title; (SV.plans[p.code] = SV.plans[p.code] || []).unshift(p); b.disabled = true; b.textContent = 'Saving…';
