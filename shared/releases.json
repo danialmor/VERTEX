@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-02",
   "ecosystem": {
-    "version": "6.32.1",
+    "version": "6.32.2",
     "changelog": [
+      {
+        "v": "6.32.2",
+        "date": "1405/09/12",
+        "title": "Home: no more jumping; Motion setting",
+        "items": [
+          "Smart tile and approval list no longer replay their animation or reset the scroll when they refresh",
+          "Settings › Motion: Smooth, Calm (default) or Still"
+        ]
+      },
       {
         "v": "6.32.1",
         "date": "1405/09/12",
