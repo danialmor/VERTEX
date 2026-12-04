@@ -89,3 +89,8 @@
 
 ## Danial-only free tier (1405/09/14)
 - AI stays II at ai/ — no rename. Danial-only free-tier providers (freellmapi idea) — see ai/PLATFORM.md. Fields tier/rpd in ai-config providers; multi-key rotation in chain(); cap check in route().
+
+## VX-050 themed dialogs (1405/09/14)
+- shared/dialog.js (loaded by auth.js; direct tag in aide/, msp-bi-next/, trading pages without auth.js). Replaces window.alert/confirm/prompt with one themed floating box.
+- Old sync calls: inside a user action the box opens, the call returns no/null, and after OK the same action is replayed with the answers (chained questions supported). Outside a user action the browser box is used.
+- New code MUST use `await VXD.confirm(t)`, `await VXD.prompt(t, v)`, `await VXD.alert(t)` — never the browser boxes.

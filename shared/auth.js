@@ -7,6 +7,7 @@
   var OWN = 'danialmor', REP = 'VERTEX', SK = 'vxSess', DAYS = 30;
   var SH = new URL('./', document.currentScript.src).href;          // …/shared/
   var ROOT = new URL('../', SH).href;                                 // …/VERTEX/
+  try { if (!window.VXD) { var vxdl = document.createElement('script'); vxdl.src = ROOT + 'shared/dialog.js?v=1'; (document.head || document.documentElement).appendChild(vxdl) } } catch (e) { }   // VX-050 themed alert/confirm/prompt
   var STATIC = /github\.io$/i.test(location.hostname);
   function u8b(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
   function bu8(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
