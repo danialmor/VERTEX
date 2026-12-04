@@ -20,7 +20,8 @@
   var U = null, P = {}, pick = '', photo = '', blob = null;
   var site = function () { return 'vxp-' + String((U && (U.ucode || U.code || U.id)) || 'x').toLowerCase().replace(/[^a-z0-9]/g, '') };
   var purl = function (p) { return p && window.VX_CLOUD ? VX_CLOUD.fileUrl(site(), p) + '?v=' + encodeURIComponent(P.photo_t || p) : '' };
-  function opts(list, cur, attr) { return '<div class="op">' + list.map(function (x) { return '<button type="button" class="' + (x[0] === cur ? 'on' : '') + '" ' + attr + '="' + x[0] + '">' + esc(x[1]) + '</button>' }).join('') + '</div>' }
+  var CAL_READY = ['persian', 'gregory'];   // VX-056: only these are complete everywhere; others are shown switched off until added
+  function opts(list, cur, attr) { return '<div class="op">' + list.map(function (x) { var off = attr === 'data-cal' && CAL_READY.indexOf(x[0]) < 0; return '<button type="button" class="' + (x[0] === cur ? 'on' : '') + '" ' + (off ? 'disabled title="Coming in a future version" style="opacity:.4;cursor:not-allowed"' : attr + '="' + x[0] + '"') + '>' + esc(x[1]) + (off ? ' · soon' : '') + '</button>' }).join('') + '</div>' }
   function draw() {
     var nm = (U && U.name) || '', L = (window.VXAV && VXAV.list) || [], T = window.VXTHEME, tc = T ? T.get() : {}, dark = document.documentElement.getAttribute('data-theme') === 'dark';
     var av = L.map(function (a) { return '<button type="button" data-av="' + a.id + '" class="' + (!photo && pick === a.id ? 'on' : '') + '" aria-label="Avatar">' + VXAV.svg(a.id, nm, 44) + '</button>' }).join('');
@@ -30,7 +31,7 @@
       + '<h3>Details</h3><label>Name</label><input data-f="name" value="' + esc(nm) + '"><label>Job title</label><input data-f="title" value="' + esc(P.title) + '"><label>Phone</label><input data-f="phone" dir="ltr" value="' + esc(P.phone) + '"><label>Email</label><input data-f="email" dir="ltr" value="' + esc(P.email) + '">'
       + '<h3>Theme</h3><button type="button" class="up" style="border:0;background:none;color:inherit;padding:0" data-vxthemecard>Open the Theme card</button>'
       + (window.VXLANG ? '<h3>Language</h3>' + opts(Object.keys(VXLANG.LANGS).map(function (k) { return [k, VXLANG.LANGS[k][0]] }), VXLANG.lang(), 'data-lang')
-        + '<h3>Calendar</h3>' + opts(Object.keys(VXLANG.CALS).map(function (k) { return [k, VXLANG.CALS[k]] }), VXLANG.cal(), 'data-cal') : '')
+        + '<h3>Calendar</h3>' + opts(Object.keys(VXLANG.CALS).map(function (k) { return [k, VXLANG.CALS[k]] }), VXLANG.cal(), 'data-cal') + '<small class="calsoon" style="display:block;opacity:.6;font-size:12px;margin-top:6px">Solar Hijri and Gregorian are ready. The other calendars are switched off for now and will be added in a future version.</small>' : '')
       + '<button type="button" class="sv" data-save>Save</button><div class="ms" data-ms></div>';
     box.querySelector('.pn').innerHTML = h;
   }

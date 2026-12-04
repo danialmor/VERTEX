@@ -20,7 +20,7 @@
   if (!LANGS[lang]) lang = 'en';
   /* calendar (VX-044): dates written in the app as Jalali yyyy/mm/dd are shown in the person's calendar (localStorage vx.cal) */
   var CALS = { persian: 'Solar Hijri (Jalali)', gregory: 'Gregorian', 'islamic-umalqura': 'Lunar Hijri', hebrew: 'Hebrew', chinese: 'Chinese', japanese: 'Japanese', buddhist: 'Buddhist', indian: 'Indian national' };
-  var cal = (function () { try { return localStorage.getItem('vx.cal') || 'persian' } catch (e) { return 'persian' } })(); if (!CALS[cal]) cal = 'persian';
+  var cal = (function () { try { return localStorage.getItem('vx.cal') || 'persian' } catch (e) { return 'persian' } })(); if (!CALS[cal] || (cal !== 'persian' && cal !== 'gregory')) cal = 'persian';
   function j2g(jy, jm, jd) { jy += 1595; var days = -355668 + 365 * jy + ~~(jy / 33) * 8 + ~~(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186); var gy = 400 * ~~(days / 146097); days %= 146097; if (days > 36524) { gy += 100 * ~~(--days / 36524); days %= 36524; if (days >= 365) days++ } gy += 4 * ~~(days / 1461); days %= 1461; if (days > 365) { gy += ~~((days - 1) / 365); days = (days - 1) % 365 } var gd = days + 1, sal = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], gm = 0; for (gm = 0; gm < 13 && gd > sal[gm]; gm++) gd -= sal[gm]; return [gy, gm, gd] }
   var DATE_RE = /(^|[^\d\/])(1[2-4]\d\d)\/(\d{1,2})\/(\d{1,2})(?![\d\/])/g, fmt = null;
   function calStr(t) { return window.VXCAL ? VXCAL.conv(t) : t }   // VX-056: one calendar engine for every date form (shared/cal.js)
