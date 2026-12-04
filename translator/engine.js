@@ -27,7 +27,7 @@
   var API = {
     LANGS: LANGS, lang: function () { return lang },
     set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l); localStorage.setItem('vxLang', l === 'en' ? 'en' : 'fa') } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },  // waits for the profile save (shared/prefs.js)
-    CALS: CALS, cal: function () { return cal }, setCal: function (c) { if (!CALS[c]) return; try { localStorage.setItem('vx.cal', c) } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },
+    CALS: CALS, READY: ['persian', 'gregory'], ready: function (c) { return c === 'persian' || c === 'gregory' }, cal: function () { return cal }, setCal: function (c) { if (!CALS[c] || (c !== 'persian' && c !== 'gregory')) return; try { localStorage.setItem('vx.cal', c) } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },
     stats: function () { return { lang: lang, memory: Object.keys(MEM).length, pending: PEND.size, translated: done } }
   };
   window.VXLANG = API;
