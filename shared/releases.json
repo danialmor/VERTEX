@@ -1,8 +1,18 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.40.0",
+    "version": "6.41.0",
     "changelog": [
+      {
+        "v": "6.41.0",
+        "date": "1405/09/14",
+        "title": "Project Control text rewritten in English at the source",
+        "items": [
+          "About 1,700 Persian phrases in Project Control replaced with their English text (from the ecosystem translation memory), so English shows without waiting for the AI translator",
+          "Phrases also used to read Excel data stay in Persian until each is checked; the translator still covers them",
+          "Browsers now load the new calendar, dialog and translator files (cache versions raised)"
+        ]
+      },
       {
         "v": "6.40.0",
         "date": "1405/09/14",
