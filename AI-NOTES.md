@@ -80,3 +80,6 @@
   5. `cfg.route === 'priority'` keeps the admin order instead of speed.
 - Debug: `VXAI_ROUTE()` in the browser console lists the current order, average ms and cool-downs.
 - Not yet covered: the own-server hub path (`VIAHUB`, `/api/v1/ai`) proxies to one key on the server and has no failover.
+
+## Standing working rule (Danial, 2026-12-04)
+- Solve every issue at the root, never case by case or superficially: find the underlying cause, fix it once in the shared layer so it applies to every page and platform, then confirm which places it covers.
