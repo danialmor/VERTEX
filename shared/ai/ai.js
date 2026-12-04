@@ -273,10 +273,51 @@
   function chain(model) {
     const L = []; const P = (SRV.prov || []).filter(p => p.k);
     const hasCo = P.some(p => /coarena\.ai/.test(p.base));
-    if (SRV.k && !hasCo) L.push({ id: 'coarena', name: 'Coarena', base: API, k: SRV.k, model: model || cfg.model, pri: -1 });
+    if (SRV.k && !hasCo) { L.push({ id: 'coarena', name: 'Coarena', base: API, k: SRV.k, model: model || cfg.model, pri: -1 }); if ((model || cfg.model) !== 'gpt-6-luna') L.push({ id: 'coarena-free', name: 'Coarena (free model)', base: API, k: SRV.k, model: 'gpt-6-luna', pri: 99 }) }
     P.forEach(p => L.push(Object.assign({}, p, { model: p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '') })));
     return L.filter(p => p.model).sort((a, b) => a.pri - b.pri);
   }
+
+  /* ── AI ROUTER (one channel for the whole ecosystem) ─────────────────────────────────────────────
+     Every platform asks through window.VXAI; the router decides which provider answers:
+     1) fastest first: providers are ranked by measured speed (rolling average of their recent answers,
+        on this device and, merged in, the ecosystem usage doc «ai-usage» so new devices start smart);
+     2) a provider that fails or times out is skipped for a cool-down (1 min, doubling up to 15 min);
+     3) every attempt has a time limit (first token for streams, full answer for ask) — a hanging
+        provider never blocks: the next one takes over automatically;
+     4) short questions (ask) are hedged: if the fastest has not answered in HEDGE ms the second
+        fastest starts too, and the first good answer wins.
+     Admin order (control panel › AI) is the tie-breaker and is used as-is when cfg.route === 'priority'. */
+  const RT_K = 'vxaiRoute', HEDGE = 3500, T_FIRST = 15000, T_ASK = 45000;
+  let RT = {}; try { RT = JSON.parse(localStorage.getItem(RT_K) || '{}') } catch (e) { RT = {} }
+  const rtSave = () => { try { localStorage.setItem(RT_K, JSON.stringify(RT)) } catch (e) { } };
+  const rtGet = id => (RT[id] = RT[id] || { ms: 0, n: 0, fail: 0, until: 0 });
+  function rtOk(id, ms) { const r = rtGet(id); r.ms = r.n ? Math.round(r.ms * 0.7 + ms * 0.3) : Math.round(ms); r.n = Math.min(50, r.n + 1); r.fail = 0; r.until = 0; rtSave() }
+  function rtBad(id) { const r = rtGet(id); r.fail = Math.min(5, r.fail + 1); r.until = Date.now() + Math.min(15, Math.pow(2, r.fail - 1)) * 60000; rtSave() }
+  (async () => { try { const CL = await needCloud(); if (!CL || !CL.on) return; const j = await CL.getDoc('ai-usage'); const D = (j && j.d) || {}; const days = Object.keys(D).sort().slice(-7), agg = {};
+    days.forEach(d => Object.keys(D[d]).forEach(pid => { const a = D[d][pid], b = agg[pid] = agg[pid] || { ok: 0, ms: 0 }; b.ok += a.ok || 0; b.ms += a.ms || 0 }));
+    Object.keys(agg).forEach(pid => { const a = agg[pid]; if (a.ok >= 3) { const r = rtGet(pid); if (!r.n) { r.ms = Math.round(a.ms / a.ok); r.n = 1 } } }); rtSave() } catch (e) { } })();
+  function route(C) {
+    const now = Date.now(), up = C.filter(p => !(RT[p.id] && RT[p.id].until > now)), down = C.filter(p => RT[p.id] && RT[p.id].until > now).sort((a, b) => RT[a.id].until - RT[b.id].until);
+    if (cfg.route !== 'priority') { const known = up.filter(p => RT[p.id] && RT[p.id].n).map(p => RT[p.id].ms), mid = Math.max(4000, known.length ? known.sort((a, b) => a - b)[Math.floor(known.length / 2)] : 0);
+      up.sort((a, b) => { const x = RT[a.id] && RT[a.id].n ? RT[a.id].ms : mid, y = RT[b.id] && RT[b.id].n ? RT[b.id].ms : mid; return (x - y) || (a.pri - b.pri) }) }
+    return up.concat(down);   /* providers in cool-down are still tried last, so a fully down channel recovers by itself */
+  }
+  async function callOne(p, msgs, max, signal) {
+    const t0 = performance.now(), lim = new AbortController(), tm = setTimeout(() => lim.abort(), T_ASK), onAb = () => lim.abort(); if (signal) signal.addEventListener('abort', onAb);
+    try { const r = await fetch(p.base + '/chat/completions', { method: 'POST', signal: lim.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, max_tokens: max }) });
+      const j = await r.json(); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || r.status); const a = String(((j.choices || [{}])[0].message || {}).content || ''); if (!a) throw new Error('empty');
+      const ms = performance.now() - t0; meter(p.id, true, ms); rtOk(p.id, ms); return a.replace(/^\s*\[\?\]\s*/, '') }
+    catch (e) { if (!(signal && signal.aborted)) { meter(p.id, false, performance.now() - t0); rtBad(p.id) } else { const r = rtGet(p.id), el = performance.now() - t0 + HEDGE; if (!r.n || r.ms < el) { r.ms = Math.round(Math.max(r.ms, el)); r.n = Math.max(1, r.n); rtSave() } } throw new Error(p.name + ': ' + (lim.signal.aborted && !(signal && signal.aborted) ? 'timeout' : (e.message || e))) }
+    finally { clearTimeout(tm); if (signal) signal.removeEventListener('abort', onAb) }
+  }
+  function askRouted(C, msgs, max) {
+    const L = route(C); return new Promise((res, rej) => { let i = 0, live = 0, done = false, errs = [], hedge = 0; const stop = new AbortController();
+      const next = () => { if (done || i >= L.length) { if (!live && !done) rej(new Error(errs.join(' · ') || 'no provider')); return } const p = L[i++]; live++;
+        clearTimeout(hedge); if (i < L.length) hedge = setTimeout(next, HEDGE);
+        callOne(p, msgs, max, stop.signal).then(a => { if (done) return; done = true; clearTimeout(hedge); stop.abort(); res(a) }).catch(e => { live--; if (done) return; errs.push(e.message); clearTimeout(hedge); next() }) };
+      next() }) }
+  window.VXAI_ROUTE = () => { const C = chain(); return route(C).map(p => ({ id: p.id, name: p.name, ms: RT[p.id] && RT[p.id].n ? RT[p.id].ms : null, coolDownUntil: RT[p.id] && RT[p.id].until > Date.now() ? new Date(RT[p.id].until).toISOString() : null })) };
   const PLAT = (() => { const m = location.pathname.match(/\/([\w-]+)\/(?:index\.html)?$/); return m ? m[1] : 'home' })();
   const USE_K = 'vxaiUse';
   function meter(pid, ok, ms) {
@@ -296,7 +337,7 @@
 
   let ctl = null;
   async function online(msgs) {
-    if (!VIAHUB) { const C = chain(); if (C.length > 1 || (C[0] && C[0].id !== 'coarena')) return onlineChain(msgs, C); }
+    if (!VIAHUB) { const C = chain(); if (C.length) return onlineChain(msgs, route(C)); }
     ctl = new AbortController();
     let r;
     if (VIAHUB) return viaHub(msgs);
@@ -323,17 +364,17 @@
   async function onlineChain(msgs, C) {
     let lastErr = '';
     for (const p of C) {
-      ctl = new AbortController(); const t0 = performance.now();
+      ctl = new AbortController(); const t0 = performance.now(), my = ctl; let slow = false, ft = setTimeout(() => { slow = true; my.abort() }, T_FIRST);
       try {
         const r = await fetch(p.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, stream: true, max_tokens: 3000 }) });
         if (!r.ok) { let t = ''; try { const j = await r.json(); t = (j.error && (j.error.message || j.error)) || '' } catch (e) {} throw new Error(r.status + ' ' + t) }
         const rd = r.body.getReader(), td = new TextDecoder(); let buf = '', id = '', got = false;
         for (;;) { const { value, done } = await rd.read(); if (done) break; buf += td.decode(value, { stream: true }); let i;
           while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!ln.startsWith('data:')) continue; const d = ln.slice(5).trim(); if (d === '[DONE]') continue;
-            try { const j = JSON.parse(d); id = id || j.id || ''; const x = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content; if (x && cur) { got = true; cur.textContent += x; log.scrollTop = log.scrollHeight; } } catch (e) {} } }
+            try { const j = JSON.parse(d); id = id || j.id || ''; const x = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content; if (x && cur) { if (!got) { clearTimeout(ft); rtOk(p.id, performance.now() - t0) } got = true; cur.textContent += x; log.scrollTop = log.scrollHeight; } } catch (e) {} } }
         if (!got) throw new Error('پاسخ خالی');
         meter(p.id, true, performance.now() - t0); const el = cur; finish(); if (id && el && /coarena\.ai/.test(p.base)) rateBar(el, id); return;
-      } catch (e) { if (e.name === 'AbortError') { const el = cur; finish(); return } meter(p.id, false, performance.now() - t0); lastErr = p.name + ': ' + (e.message || e); if (cur) cur.textContent = ''; }
+      } catch (e) { clearTimeout(ft); if (e.name === 'AbortError' && !slow) { const el = cur; finish(); return } meter(p.id, false, performance.now() - t0); rtBad(p.id); lastErr = p.name + ': ' + (slow ? 'no answer in ' + (T_FIRST / 1000) + ' s' : (e.message || e)); if (cur) cur.textContent = ''; }
     }
     const el = cur; finish(); if (el && !el.textContent) el.remove(); sys('خطا: هیچ‌کدام از سرویس‌های هوش مصنوعی پاسخ ندادند — ' + String(lastErr).replace(/</g, '&lt;'));
   }
@@ -497,8 +538,7 @@
     if (VIAHUB && cfg.mode !== 'local') { const r = await fetch('/api/v1/ai', { method: 'POST', headers: { 'Authorization': 'Bearer ' + htok(), 'Content-Type': 'application/json' }, body: JSON.stringify({ system: msgs[0].content, prompt: q, model: cfg.model }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j.text || ''; }
     const C = chain();
     if (cfg.mode !== 'local' && C.length) { let le = '';
-      for (const p of C) { const t0 = performance.now(); try { const r = await fetch(p.base + '/chat/completions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, max_tokens: opt.max || 700 }) }); const j = await r.json(); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || r.status); const a = String(((j.choices || [{}])[0].message || {}).content || ''); if (!a) throw new Error('empty'); meter(p.id, true, performance.now() - t0); return a.replace(/^\s*\[\?\]\s*/, '') } catch (e) { meter(p.id, false, performance.now() - t0); le = e.message || e } }
-      throw new Error(String(le)); }
+      return askRouted(C, msgs, opt.max || 700); }
     if (cfg.mode === 'local' || !SRV.k) throw new Error('no-online-ai');
     const call = async (model) => fetch(API + '/chat/completions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + SRV.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: msgs, max_tokens: opt.max || 700 }) });
     let r = await call(cfg.model); if (r.status === 402 && cfg.model !== 'gpt-6-luna') r = await call('gpt-6-luna');

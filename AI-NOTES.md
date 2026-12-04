@@ -68,3 +68,15 @@
 - New: docs/WORKPLAN-fa.md — owner work plan "نوشتن برنامه زمان‌بندی جدید" (project data, units, materials, WBS, auto activities, calendars, baseline, 3D model). Tick items there as they are done.
 - msp-bi plugin «تحلیل پروژه → گانت»: replaced the date table with ganttTree(rows): WBS tree open/close like «درخت», Shamsi dates, progress, timeline bar with today line; late rows red, critical names red.
 - Panel overview: each «بخش‌های اشتراک» card is a link to its platform (BRAND.platform(slug).href); planned or unknown parts stay plain.
+
+## AI router — one channel for the whole ecosystem (2026-12-04)
+- Every platform (home, msp-bi, admin, ai, app, desk, files, trading, aide, translator) asks through `window.VXAI` from `shared/ai/ai.js`. No platform may call an AI provider directly (admin's provider test in admin/aipro.js is the only exception).
+- Providers = Coarena (key in config) + every OpenAI-compatible provider the admin adds in Control panel › AI. Adding a new AI = adding a provider there; nothing else changes.
+- Routing (`route()` in ai.js):
+  1. Fastest first, by rolling average answer time per provider (this device, seeded from cloud doc `ai-usage`, last 7 days). Unknown providers count as 4 s.
+  2. Failure or timeout puts a provider in cool-down: 1, 2, 4, 8, 15 min. Cooled-down providers are still tried last, so the channel heals itself.
+  3. Time limits: streams must send the first token within 15 s; `ask` must answer within 45 s. Then the next provider takes over.
+  4. `ask` is hedged: if the fastest has not answered in 3.5 s, the next one starts as well; first good answer wins, the others are cancelled.
+  5. `cfg.route === 'priority'` keeps the admin order instead of speed.
+- Debug: `VXAI_ROUTE()` in the browser console lists the current order, average ms and cool-downs.
+- Not yet covered: the own-server hub path (`VIAHUB`, `/api/v1/ai`) proxies to one key on the server and has no failover.
