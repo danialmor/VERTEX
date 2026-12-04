@@ -83,3 +83,6 @@
 
 ## Standing working rule (Danial, 2026-12-04)
 - Solve every issue at the root, never case by case or superficially: find the underlying cause, fix it once in the shared layer so it applies to every page and platform, then confirm which places it covers.
+
+## Rule: delegated click attributes (2026-12-04)
+- Click handlers find their target with closest('[data-x]'). Never put the same data-x on a container as a state marker: every click inside it then triggers the handler (this broke the Upload drop zone: #fiBody had data-ft, the tab handler re-rendered the page on each click and the file input was destroyed before the picker opened). Use a different name for markers (Upload now uses data-fv) and scope tab handlers to their bar (#fiTabs [data-ft]).
