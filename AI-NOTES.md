@@ -94,3 +94,8 @@
 - shared/dialog.js (loaded by auth.js; direct tag in aide/, msp-bi-next/, trading pages without auth.js). Replaces window.alert/confirm/prompt with one themed floating box.
 - Old sync calls: inside a user action the box opens, the call returns no/null, and after OK the same action is replayed with the answers (chained questions supported). Outside a user action the browser box is used.
 - New code MUST use `await VXD.confirm(t)`, `await VXD.prompt(t, v)`, `await VXD.alert(t)` — never the browser boxes.
+
+## VX-056 one calendar (1405/09/14)
+- shared/cal.js (window.VXCAL), loaded by auth.js (direct tag in aide/, msp-bi-next/, trading pages). Person's choice = localStorage vx.cal ('persian' default | 'gregory' | other Intl), synced by prefs.js, set in the profile card.
+- Display-layer pass over all text nodes (SVG included) + title/aria-label/placeholder: Jalali numeric / day-month-year / month-year (Persian or English month names) ⇄ Gregorian numeric (yyyy-mm-dd) / "5 Dec 2026" / "Dec 26". Data and inputs are never changed.
+- translator/engine.js calStr delegates to VXCAL.conv. New code: write dates in any of these forms, or use VXCAL.fmt(date, 'num'|'dmy'|'my'). Use data-nocal on an element to opt out.

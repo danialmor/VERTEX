@@ -178,6 +178,7 @@ Every dashboard tab uses the Project Control header: `.head` row = title (`<h1>W
 
 ## 16. MUST NOT (summary)
 - Hard-code brand, platform names, versions or colours of frames/cards.
+- Format dates by hand for one calendar only — every date goes through VXCAL (shared/cal.js, VX-056) so the person's calendar applies.
 - Use the browser's alert/confirm/prompt boxes — use `VXD.confirm/prompt/alert` (shared/dialog.js, VX-050).
 - Add a third nested bordered box, a new icon-button shape, filled/emoji icons as controls.
 - Use `100vh`/`dvh`, let the whole page scroll on tablet/desktop, or blur a scrolling frame.

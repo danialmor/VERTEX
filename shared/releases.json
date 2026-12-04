@@ -1,8 +1,18 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.39.0",
+    "version": "6.40.0",
     "changelog": [
+      {
+        "v": "6.40.0",
+        "date": "1405/09/14",
+        "title": "One calendar for the whole ecosystem (VX-056)",
+        "items": [
+          "Each person's calendar choice (profile: Solar Hijri or Gregorian) now changes every date on every page",
+          "Covers numeric dates, dates with month names (Persian or English), chart axis labels (SVG), titles and hints, in both directions",
+          "Digits always Latin; shared/cal.js (VXCAL) is the single engine, also used by the translator"
+        ]
+      },
       {
         "v": "6.39.0",
         "date": "1405/09/14",

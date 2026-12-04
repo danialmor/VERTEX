@@ -23,7 +23,7 @@
   var cal = (function () { try { return localStorage.getItem('vx.cal') || 'persian' } catch (e) { return 'persian' } })(); if (!CALS[cal]) cal = 'persian';
   function j2g(jy, jm, jd) { jy += 1595; var days = -355668 + 365 * jy + ~~(jy / 33) * 8 + ~~(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186); var gy = 400 * ~~(days / 146097); days %= 146097; if (days > 36524) { gy += 100 * ~~(--days / 36524); days %= 36524; if (days >= 365) days++ } gy += 4 * ~~(days / 1461); days %= 1461; if (days > 365) { gy += ~~((days - 1) / 365); days = (days - 1) % 365 } var gd = days + 1, sal = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], gm = 0; for (gm = 0; gm < 13 && gd > sal[gm]; gm++) gd -= sal[gm]; return [gy, gm, gd] }
   var DATE_RE = /(^|[^\d\/])(1[2-4]\d\d)\/(\d{1,2})\/(\d{1,2})(?![\d\/])/g, fmt = null;
-  function calStr(t) { if (cal === 'persian' || t.indexOf('/') < 0) return t; try { fmt = fmt || new Intl.DateTimeFormat((lang === 'en' ? 'en-GB' : lang) + '-u-ca-' + cal + '-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }) } catch (e) { return t } return t.replace(DATE_RE, function (m, pre, y, mo, d) { var g = j2g(+y, +mo, +d); return pre + fmt.format(new Date(Date.UTC(g[0], g[1] - 1, g[2], 12))) }) }
+  function calStr(t) { return window.VXCAL ? VXCAL.conv(t) : t }   // VX-056: one calendar engine for every date form (shared/cal.js)
   var API = {
     LANGS: LANGS, lang: function () { return lang },
     set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l); localStorage.setItem('vxLang', l === 'en' ? 'en' : 'fa') } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },  // waits for the profile save (shared/prefs.js)
@@ -61,7 +61,7 @@
   function text(n) {
     if (!n.parentElement || skipEl(n.parentElement)) return;
     if (lang !== 'fa' && lang !== 'ar' && DIG.test(n.nodeValue) && !/[\u0600-\u06EF\u06FA-\u06FF]/.test(n.nodeValue.replace(/[٪٫٬]/g, ''))) { n.__vx = 1; n.nodeValue = latin(n.nodeValue); return }   // Persian digits only → Latin digits, no AI needed
-    var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) { if (cal !== 'persian' && DATE_RE.test(n.nodeValue)) { DATE_RE.lastIndex = 0; var cv = calStr(n.nodeValue); if (cv !== n.nodeValue) { n.__vx = 1; n.nodeValue = cv } } DATE_RE.lastIndex = 0; return } src.set(n, orig);
+    var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) { if (DATE_RE.test(n.nodeValue)) { DATE_RE.lastIndex = 0; var cv = calStr(n.nodeValue); if (cv !== n.nodeValue) { n.__vx = 1; n.nodeValue = cv } } DATE_RE.lastIndex = 0; return } src.set(n, orig);
     var lead = orig.match(/^\s*/)[0], tail = orig.match(/\s*$/)[0];
     want(orig, function (tr) { var v = calStr(lead + tr + tail); if (n.nodeValue !== v) { n.__vx = 1; n.nodeValue = v; done++ } });
   }
