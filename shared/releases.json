@@ -1,8 +1,20 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.35.1",
+    "version": "6.36.0",
     "changelog": [
+      {
+        "v": "6.36.0",
+        "date": "1405/09/14",
+        "title": "AI II: IV pool (freellmapi-style free-tier routing for Danial)",
+        "items": [
+          "Providers can be marked IV pool (Danial only); public users keep the normal API list",
+          "One provider can hold several keys; each key is its own route entry and they rotate, with cool-down on quota",
+          "Optional requests/day cap per key, reset at 00:00 UTC",
+          "Presets for free tiers: Cerebras, Groq, Gemini, Mistral, OpenRouter :free, GitHub Models, NVIDIA NIM, Zhipu GLM, LLM7",
+          "Cloud worker 1.6.0: relay allows the new free-tier hosts"
+        ]
+      },
       {
         "v": "6.35.1",
         "date": "1405/09/13",
@@ -1409,9 +1421,19 @@
       ]
     },
     "ai": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.4.0",
+          "date": "1405/09/14",
+          "title": "IV pool — free-tier routing for Danial",
+          "items": [
+            "IV pool providers (tier iv) are used only by Danial; public users use the shared API list",
+            "Several keys per provider rotate; quota or failure cools a key down and the next answers",
+            "Requests/day cap per key (UTC day)"
+          ]
+        },
         {
           "v": "1.3.0",
           "date": "1405/09/10",

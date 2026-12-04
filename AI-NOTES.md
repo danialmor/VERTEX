@@ -86,3 +86,6 @@
 
 ## Rule: delegated click attributes (2026-12-04)
 - Click handlers find their target with closest('[data-x]'). Never put the same data-x on a container as a state marker: every click inside it then triggers the handler (this broke the Upload drop zone: #fiBody had data-ft, the tab handler re-rendered the page on each click and the file input was destroyed before the picker opened). Use a different name for markers (Upload now uses data-fv) and scope tab handlers to their bar (#fiTabs [data-ft]).
+
+## VX-0xx IV pool (1405/09/14)
+- AI II stays at ai/. "IV" = Danial's private free-tier pool (freellmapi idea) — see ai/PLATFORM.md «IV pool». Fields tier/rpd in ai-config providers; multi-key rotation in chain(); cap check in route().

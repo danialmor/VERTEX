@@ -212,11 +212,11 @@
   function needCloud() { if (window.VX_CLOUD) return Promise.resolve(window.VX_CLOUD); return new Promise(function (res) { var sc = document.createElement('script'); sc.src = new URL('../cloud.js', BASE).href; sc.onload = function () { res(window.VX_CLOUD || null) }; sc.onerror = function () { res(null) }; document.head.appendChild(sc) }) }
   async function loadSrv() {
     // 1) VERTEX Cloud (Cloudflare) doc "ai-config" — set in control panel → هوش مصنوعی
-    try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('ai-config'); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0 })).sort((a, b) => a.pri - b.pri) }; return applySrv(); } } } catch (e) {}
+    try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('ai-config'); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'iv' ? 'iv' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; return applySrv(); } } } catch (e) {}
     // Settings live in the control panel (هوش مصنوعی) → shared/ai/config.json. GitHub API first (fresh), Pages copy as fallback.
     const tries = ['https://api.github.com/repos/danialmor/VERTEX/contents/shared/ai/config.json?ref=main&t=' + Date.now(), BASE + 'config.json?t=' + Date.now()];
     for (const u of tries) {
-      try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github') ? { Accept: 'application/vnd.github.raw+json' } : {} }); if (r.ok) { const j = await r.json(); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0 })).sort((a, b) => a.pri - b.pri) }; break; } } } catch (e) {}
+      try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github') ? { Accept: 'application/vnd.github.raw+json' } : {} }); if (r.ok) { const j = await r.json(); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'iv' ? 'iv' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; break; } } } catch (e) {}
     }
     applySrv();
   }
@@ -270,11 +270,18 @@
   // On our own server the hub holds the Coarena key (config ai_key) and proxies: /api/v1/ai/stream, /api/v1/ai/feedback.
 
   // ── provider chain (control panel → هوش مصنوعی): Coarena first unless the admin reorders; any OpenAI-compatible API can be added; on failure the next one answers
+  const ivOwner = () => { try { const x = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null'); return !!(x && x.role === 'admin') } catch (e) { return false } };
+  const utcDay = () => new Date().toISOString().slice(0, 10);
   function chain(model) {
     const L = []; const P = (SRV.prov || []).filter(p => p.k);
     const hasCo = P.some(p => /coarena\.ai/.test(p.base));
     if (SRV.k && !hasCo) { L.push({ id: 'coarena', name: 'Coarena', base: API, k: SRV.k, model: model || cfg.model, pri: -1 }); if ((model || cfg.model) !== 'gpt-6-luna') L.push({ id: 'coarena-free', name: 'Coarena (free model)', base: API, k: SRV.k, model: 'gpt-6-luna', pri: 99 }) }
-    P.forEach(p => L.push(Object.assign({}, p, { model: p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '') })));
+    /* IV pool (freellmapi idea): providers marked tier 'iv' are free-tier keys only Danial (role admin) uses; everyone else gets the public list.
+       A provider field may hold several keys (space, comma or new line): each key becomes its own route entry, so the router rotates them
+       and a key that hits its quota cools down while the next key answers. rpd = optional requests-per-day cap per key (resets 00:00 UTC). */
+    const own = ivOwner();
+    P.forEach(p => { if (p.tier === 'iv' && !own) return; const ks = String(p.k).split(/[\s,;]+/).filter(Boolean), md = p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '');
+      ks.forEach((k, n) => L.push(Object.assign({}, p, { id: ks.length > 1 ? p.id + '#' + (n + 1) : p.id, name: ks.length > 1 ? p.name + ' #' + (n + 1) : p.name, k, model: md }))) });
     L.forEach(p => { if (/\/ai\/v1$/.test(p.base) && /deepseek-r1-distill/.test(p.model)) p.model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast' });
     if (!L.some(p => /workers\.dev\/ai\/v1$/.test(p.base))) L.push({ id: 'cfai', name: 'Cloudflare Workers AI (free)', base: 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev/ai/v1', k: 'free', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', pri: 999 });
     return L.filter(p => p.model).sort((a, b) => a.pri - b.pri);
@@ -294,13 +301,13 @@
   let RT = {}; try { RT = JSON.parse(localStorage.getItem(RT_K) || '{}') } catch (e) { RT = {} }
   const rtSave = () => { try { localStorage.setItem(RT_K, JSON.stringify(RT)) } catch (e) { } };
   const rtGet = id => (RT[id] = RT[id] || { ms: 0, n: 0, fail: 0, until: 0 });
-  function rtOk(id, ms) { const r = rtGet(id); r.ms = r.n ? Math.round(r.ms * 0.7 + ms * 0.3) : Math.round(ms); r.n = Math.min(50, r.n + 1); r.fail = 0; r.until = 0; rtSave() }
+  function rtOk(id, ms) { const r = rtGet(id); if (r.day !== utcDay()) { r.day = utcDay(); r.cnt = 0 } r.cnt = (r.cnt || 0) + 1; r.ms = r.n ? Math.round(r.ms * 0.7 + ms * 0.3) : Math.round(ms); r.n = Math.min(50, r.n + 1); r.fail = 0; r.until = 0; rtSave() }
   function rtBad(id, why) { const r = rtGet(id); if (/balance|insufficient|quota|daily free limit|402/i.test(why || '')) { r.fail = 5; r.until = Date.now() + 6 * 3600000; rtSave(); return } r.fail = Math.min(5, r.fail + 1); r.until = Date.now() + Math.min(15, Math.pow(2, r.fail - 1)) * 60000; rtSave() }
   (async () => { try { const CL = await needCloud(); if (!CL || !CL.on) return; const j = await CL.getDoc('ai-usage'); const D = (j && j.d) || {}; const days = Object.keys(D).sort().slice(-7), agg = {};
     days.forEach(d => Object.keys(D[d]).forEach(pid => { const a = D[d][pid], b = agg[pid] = agg[pid] || { ok: 0, ms: 0 }; b.ok += a.ok || 0; b.ms += a.ms || 0 }));
     Object.keys(agg).forEach(pid => { const a = agg[pid]; if (a.ok >= 3) { const r = rtGet(pid); if (!r.n) { r.ms = Math.round(a.ms / a.ok); r.n = 1 } } }); rtSave() } catch (e) { } })();
   function route(C) {
-    const now = Date.now(), up = C.filter(p => !(RT[p.id] && RT[p.id].until > now)), down = C.filter(p => RT[p.id] && RT[p.id].until > now).sort((a, b) => RT[a.id].until - RT[b.id].until);
+    const now = Date.now(), cool = p => (RT[p.id] && RT[p.id].until > now) || (p.rpd && RT[p.id] && RT[p.id].day === utcDay() && RT[p.id].cnt >= p.rpd), up = C.filter(p => !cool(p)), down = C.filter(cool).sort((a, b) => ((RT[a.id] || {}).until || 0) - ((RT[b.id] || {}).until || 0));
     if (cfg.route !== 'priority') { const known = up.filter(p => RT[p.id] && RT[p.id].n).map(p => RT[p.id].ms), mid = Math.max(4000, known.length ? known.sort((a, b) => a - b)[Math.floor(known.length / 2)] : 0);
       up.sort((a, b) => { const x = RT[a.id] && RT[a.id].n ? RT[a.id].ms : mid, y = RT[b.id] && RT[b.id].n ? RT[b.id].ms : mid; return (x - y) || (a.pri - b.pri) }) }
     return up.concat(down);   /* providers in cool-down are still tried last, so a fully down channel recovers by itself */

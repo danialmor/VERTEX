@@ -13,10 +13,10 @@
      GET    /ai/v1/models                    → the allowed Workers AI models
      GET|PUT|DELETE /ai/cred                 → Cloudflare API token for Workers AI, kept only inside the worker (never returned)
    Names: doc [a-z0-9._-]{1,60}; site [a-z0-9-]{1,40}; file name ≤120 chars, no slashes, known extensions. */
-const VERSION = '1.5.3';
+const VERSION = '1.6.0';
 // 1.5.1: hosts that speak the OpenAI Responses API only (RESP) get chat/completions translated to /responses and back (incl. stream)
 // 1.5.0: /relay/<host>/… — forwards AI API calls (OpenAI-compatible) to allow-listed hosts for sites the browser cannot reach directly (CORS / network)
-const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai'];
+const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai', 'integrate.api.nvidia.com', 'api.cerebras.ai', 'api.sambanova.ai', 'models.github.ai', 'open.bigmodel.cn', 'api.llm7.io'];
 const RESP = { 'api.xingchiapi.com': { 'x-openai-actor-authorization': 'local-image-extension' , 'user-agent': 'codex_cli_rs/0.80.0', 'originator': 'codex_cli_rs'} };
 const DOC = /^[a-z0-9._-]{1,60}$/i, SITE = /^[a-z0-9-]{1,40}$/, FILE = /^[^/\\\x00-\x1f]{1,120}\.(xlsx|xls|csv|tsv|txt|xml|json|pdf|mpp|png|jpg|jpeg|webp|docx)$/i;
 const MAX_FILE = 20 * 1024 * 1024, MAX_DOC = 20 * 1024 * 1024;
