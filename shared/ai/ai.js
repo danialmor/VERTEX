@@ -771,5 +771,8 @@
     ['close', 'full', 'page'].forEach(k => { const x = box.querySelector('[data-x=' + k + ']'); if (x) x.hidden = true }); fab.style.display = 'none';
     const c0 = new URLSearchParams(location.search).get('c'); const go = () => { if (c0 && CH.list.find(c => c.id === c0)) chShow(c0); chSide() }; go(); setTimeout(() => { chPull && chPull(); setTimeout(go, 800) }, 300);
   }
-  window.VXAI = { open: () => { if (!box.classList.contains('open')) toggle(); }, full: (on) => { setFull(on !== false); if (!box.classList.contains('open')) toggle(); }, send, ask, ready: () => !!(cfg && (VIAHUB || (cfg.mode !== 'local' && SRV.k))) };
+  /* for the AI platform tabs (shared/ai/tabs.js): the live route with its memory, and one question to one chosen service */
+  const svcList = () => { const C = chain(); return route(C).map((p, i) => { const r = RT[p.id] || {}; return { id: p.id, name: p.name, base: p.base, model: p.model, owner: p.tier === 'owner', rank: i + 1, ms: r.n ? r.ms : null, n: r.n || 0, fail: r.fail || 0, until: r.until > Date.now() ? r.until : 0, today: r.day === utcDay() ? (r.cnt || 0) : 0, rpd: p.rpd || 0 } }) };
+  async function askVia(id, q) { const p = chain().find(x => x.id === id); if (!p) throw new Error('unknown service'); const t0 = performance.now(); const a = await callOne(p, [{ role: 'system', content: 'Answer clearly and briefly.' }, { role: 'user', content: q }], 800); return { a, ms: Math.round(performance.now() - t0) } }
+  window.VXAI = { open: () => { if (!box.classList.contains('open')) toggle(); }, full: (on) => { setFull(on !== false); if (!box.classList.contains('open')) toggle(); }, send, ask, services: svcList, askVia, ready: () => !!(cfg && (VIAHUB || (cfg.mode !== 'local' && SRV.k))) };
 })();

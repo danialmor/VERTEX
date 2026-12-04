@@ -29,3 +29,9 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 - Control panel → AI: free-tier presets (Cerebras, Groq, Gemini, Mistral, OpenRouter :free, GitHub Models, NVIDIA NIM via relay, Zhipu, LLM7), "Danial only" checkbox, requests/day field, (Danial only) note in the table.
 - Worker 1.6.0 adds relay hosts for these providers (needs `wrangler deploy`).
 - Control panel tab **Free tier (freellmapi)** (`admin/freetier.js`, NAV_ADMIN = Danial only): live check of every free-tier service and each key; read-only.
+
+## Platform tabs (1.5.0, 1405/09/14)
+- `shared/ai/tabs.js` (loaded only by ai/index.html): tab bar Chat · Services · Usage · Compare · Prompts · Free tier (session role admin only).
+- Engine API added in ai.js: `VXAI.services()` (route order with speed, today count, cap, rest time) and `VXAI.askVia(id, q) → {a, ms}`.
+- Usage reads cloud doc `ai-usage`; Prompts = cloud doc `ai-prompts` {items:[{id,c,t,p}]} (seeded with 8 construction prompts until first save; only Danial edits).
+- Free-tier catalogue + live check moved to `shared/ai/freetier-core.js` (window.VXFREE), used by this tab and by admin/freetier.js.

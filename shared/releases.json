@@ -1,8 +1,21 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.38.0",
+    "version": "6.39.0",
     "changelog": [
+      {
+        "v": "6.39.0",
+        "date": "1405/09/14",
+        "title": "AI platform II: tabs — Services, Usage, Compare, Prompts, Free tier",
+        "items": [
+          "AI page gets a tab bar: Chat · Services · Usage · Compare · Prompts · Free tier (Danial only)",
+          "Services: live route order, speed, today's use, resting time, one-tap test",
+          "Usage: 14-day requests, success, answer time, by service and by platform",
+          "Compare: one question to several services side by side with times",
+          "Prompts: shared construction prompt library (reports, letters, estimates, delays); Danial adds/edits",
+          "Free tier (freellmapi): live check of every free service and key, now on the AI page too"
+        ]
+      },
       {
         "v": "6.38.0",
         "date": "1405/09/14",
@@ -1448,9 +1461,17 @@
       ]
     },
     "ai": {
-      "version": "1.4.0",
+      "version": "1.5.0",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.5.0",
+          "date": "1405/09/14",
+          "title": "Platform tabs",
+          "items": [
+            "Tabs: Chat, Services, Usage, Compare, Prompts, Free tier (Danial only)"
+          ]
+        },
         {
           "v": "1.4.0",
           "date": "1405/09/14",
