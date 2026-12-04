@@ -21,10 +21,10 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 - Keys only in `ai-config` (obfuscated) or the worker; never in a page or the repo.
 - Design follows `DESIGN.md`.
 
-## IV pool (1.4.0, 1405/09/14) — freellmapi idea inside the existing router
+## Danial-only free tier (1.4.0, 1405/09/14) — freellmapi idea inside the existing router
 - Source idea: github.com/danialmor/freellmapi (fork of tashfeenahmed/freellmapi). Not run as a server: GitHub Pages cannot run Node; the idea is ported into `shared/ai/ai.js`.
-- `ai-config.providers[]` new fields: `tier` ('iv' = IV pool, used only when the session role is `admin`, i.e. Danial; '' = everyone) and `rpd` (requests/day per key, 0 = no cap, UTC day).
+- `ai-config.providers[]` new fields: `tier` ('owner' = used only when the session role is `admin`, i.e. Danial; '' = everyone) and `rpd` (requests/day per key, 0 = no cap, UTC day).
 - `k` may hold several keys (space/comma/newline). `chain()` expands them into entries `<id>#n`; the router (fastest first, cool-down, hedge) rotates them.
-- Public users: only providers without tier 'iv' — the APIs Danial adds now and later in the AI tab.
-- Control panel → AI: IV presets (Cerebras, Groq, Gemini, Mistral, OpenRouter :free, GitHub Models, NVIDIA NIM via relay, Zhipu, LLM7), "IV pool" checkbox, requests/day field, IV badge in the table.
+- Public users: only providers without tier 'owner' — the APIs Danial adds now and later in the AI tab.
+- Control panel → AI: free-tier presets (Cerebras, Groq, Gemini, Mistral, OpenRouter :free, GitHub Models, NVIDIA NIM via relay, Zhipu, LLM7), "Danial only" checkbox, requests/day field, (Danial only) note in the table.
 - Worker 1.6.0 adds relay hosts for these providers (needs `wrangler deploy`).

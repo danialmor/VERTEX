@@ -212,11 +212,11 @@
   function needCloud() { if (window.VX_CLOUD) return Promise.resolve(window.VX_CLOUD); return new Promise(function (res) { var sc = document.createElement('script'); sc.src = new URL('../cloud.js', BASE).href; sc.onload = function () { res(window.VX_CLOUD || null) }; sc.onerror = function () { res(null) }; document.head.appendChild(sc) }) }
   async function loadSrv() {
     // 1) VERTEX Cloud (Cloudflare) doc "ai-config" — set in control panel → هوش مصنوعی
-    try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('ai-config'); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'iv' ? 'iv' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; return applySrv(); } } } catch (e) {}
+    try { const CL = await needCloud(); if (CL && CL.on) { const j = await CL.getDoc('ai-config'); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'owner' || p.tier === 'owner' ? 'owner' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; return applySrv(); } } } catch (e) {}
     // Settings live in the control panel (هوش مصنوعی) → shared/ai/config.json. GitHub API first (fresh), Pages copy as fallback.
     const tries = ['https://api.github.com/repos/danialmor/VERTEX/contents/shared/ai/config.json?ref=main&t=' + Date.now(), BASE + 'config.json?t=' + Date.now()];
     for (const u of tries) {
-      try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github') ? { Accept: 'application/vnd.github.raw+json' } : {} }); if (r.ok) { const j = await r.json(); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'iv' ? 'iv' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; break; } } } catch (e) {}
+      try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github') ? { Accept: 'application/vnd.github.raw+json' } : {} }); if (r.ok) { const j = await r.json(); if (j && (j.k || j.model || j.mode)) { SRV = { k: dec(j.k), model: j.model || '', t: j.t || 0, mode: j.mode || 'coarena', enabled: j.enabled !== false, name: j.name || '', prompt: String(j.prompt || '').slice(0, 2000), prov: (j.providers || []).filter(p => p && p.on !== false && p.base).map(p => ({ id: String(p.id || p.name), name: p.name || p.id, base: String(p.base).replace(/\/+$/, ''), k: dec(p.k), model: p.model || '', pri: +p.pri || 0, tier: p.tier === 'owner' || p.tier === 'owner' ? 'owner' : '', rpd: +p.rpd || 0 })).sort((a, b) => a.pri - b.pri) }; break; } } } catch (e) {}
     }
     applySrv();
   }
@@ -270,17 +270,17 @@
   // On our own server the hub holds the Coarena key (config ai_key) and proxies: /api/v1/ai/stream, /api/v1/ai/feedback.
 
   // ── provider chain (control panel → هوش مصنوعی): Coarena first unless the admin reorders; any OpenAI-compatible API can be added; on failure the next one answers
-  const ivOwner = () => { try { const x = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null'); return !!(x && x.role === 'admin') } catch (e) { return false } };
+  const isOwnerSess = () => { try { const x = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null'); return !!(x && x.role === 'admin') } catch (e) { return false } };
   const utcDay = () => new Date().toISOString().slice(0, 10);
   function chain(model) {
     const L = []; const P = (SRV.prov || []).filter(p => p.k);
     const hasCo = P.some(p => /coarena\.ai/.test(p.base));
     if (SRV.k && !hasCo) { L.push({ id: 'coarena', name: 'Coarena', base: API, k: SRV.k, model: model || cfg.model, pri: -1 }); if ((model || cfg.model) !== 'gpt-6-luna') L.push({ id: 'coarena-free', name: 'Coarena (free model)', base: API, k: SRV.k, model: 'gpt-6-luna', pri: 99 }) }
-    /* IV pool (freellmapi idea): providers marked tier 'iv' are free-tier keys only Danial (role admin) uses; everyone else gets the public list.
+    /* Danial-only free tier (freellmapi idea): providers marked tier 'owner' are free-tier keys only Danial (role admin) uses; everyone else gets the public list.
        A provider field may hold several keys (space, comma or new line): each key becomes its own route entry, so the router rotates them
        and a key that hits its quota cools down while the next key answers. rpd = optional requests-per-day cap per key (resets 00:00 UTC). */
-    const own = ivOwner();
-    P.forEach(p => { if (p.tier === 'iv' && !own) return; const ks = String(p.k).split(/[\s,;]+/).filter(Boolean), md = p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '');
+    const own = isOwnerSess();
+    P.forEach(p => { if (p.tier === 'owner' && !own) return; const ks = String(p.k).split(/[\s,;]+/).filter(Boolean), md = p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '');
       ks.forEach((k, n) => L.push(Object.assign({}, p, { id: ks.length > 1 ? p.id + '#' + (n + 1) : p.id, name: ks.length > 1 ? p.name + ' #' + (n + 1) : p.name, k, model: md }))) });
     L.forEach(p => { if (/\/ai\/v1$/.test(p.base) && /deepseek-r1-distill/.test(p.model)) p.model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast' });
     if (!L.some(p => /workers\.dev\/ai\/v1$/.test(p.base))) L.push({ id: 'cfai', name: 'Cloudflare Workers AI (free)', base: 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev/ai/v1', k: 'free', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', pri: 999 });
