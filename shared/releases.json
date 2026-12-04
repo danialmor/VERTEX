@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.37.0",
+    "version": "6.37.1",
     "changelog": [
+      {
+        "v": "6.37.1",
+        "date": "1405/09/14",
+        "title": "AI welcome cards: fixed size and mouse-wheel scrolling",
+        "items": [
+          "Feature cards keep one fixed height on every category tab (titles and hints clamp to 2 lines)",
+          "Mouse wheel scrolls the card row sideways (LTR and RTL)"
+        ]
+      },
       {
         "v": "6.37.0",
         "date": "1405/09/14",

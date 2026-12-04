@@ -688,6 +688,11 @@
 #vxai.full .welcome .cats button.on{background:var(--ink,#14181a);color:var(--card,#fff);border-color:transparent}
 #vxai.full .welcome .cards{display:flex!important;gap:12px;width:100%;overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;justify-content:safe center}
 #vxai.full .welcome .cards button{flex:0 0 clamp(190px,22%,260px);scroll-snap-align:start}
+#vxai.full .welcome .cards{scroll-snap-type:x proximity}
+/* one fixed card size on every category tab: titles and hints clamp to 2 lines, so the box never grows or shrinks */
+#vxai.full .welcome .cards button{height:190px;min-height:190px;max-height:190px;overflow:hidden;align-content:start}
+#vxai.full .welcome .cards b,#vxai.full .welcome .cards small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vxai.full .welcome .cats{flex-wrap:nowrap}
 #vxai.full .welcome .cards button{position:relative;display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:150px;padding:16px;border-radius:22px;font-size:15px;line-height:1.7;border:1px solid rgba(127,127,127,.18);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--card,#fff)),var(--card,#fff) 70%);box-shadow:0 2px 10px rgba(0,0,0,.04);transition:transform .15s,box-shadow .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #vxai.full .welcome .cards button:active{transform:scale(.97)}
 @media (hover:hover){#vxai.full .welcome .cards button:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.09)}}
@@ -745,6 +750,10 @@
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
   welDraw(); setTimeout(welDraw, 2500);
+  /* mouse wheel scrolls the cards sideways (works for LTR and RTL); the page only scrolls when the row is at its end */
+  wel.addEventListener('wheel', e => { const c = e.target.closest('.cards'); if (!c || c.scrollWidth <= c.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const rtl = getComputedStyle(c).direction === 'rtl', d = (rtl ? -1 : 1) * e.deltaY, max = c.scrollWidth - c.clientWidth, pos = Math.abs(c.scrollLeft);
+    if ((e.deltaY > 0 && pos >= max - 1) || (e.deltaY < 0 && pos <= 1)) return; e.preventDefault(); c.scrollBy({ left: d, behavior: 'smooth' }) }, { passive: false });
   log.appendChild(wel); wel.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'demo') { location.href = AIROOT + 'msp-bi/?demo' } else box.querySelector('textarea').focus(); return }
     const c = e.target.closest('[data-c]'); if (c) { tCat = +c.dataset.c; return welDraw() }
