@@ -4294,7 +4294,7 @@ function updExport(kind){var R=updBuild();if(!R)return;var T=R.T,nm=UPD.code+'_'
  T.forEach(function(t,i){var lv=t.w==='0'?0:(t.w?t.w.split('.').length:1);out+='<Task><UID>'+i+'</UID><ID>'+i+'</ID><Name>'+x(t.n)+'</Name><WBS>'+x(t.w||'')+'</WBS><OutlineLevel>'+lv+'</OutlineLevel><Summary>'+(t.sum?1:0)+'</Summary><Critical>'+(t.crit?1:0)+'</Critical><Start>'+dt(t.s)+'</Start><Finish>'+dt(t.f,1)+'</Finish><PercentComplete>'+Math.round(t.p||0)+'</PercentComplete><Manual>0</Manual>'+(t.bs||t.bf?'<Baseline><Number>0</Number><Start>'+dt(t.bs||t.s)+'</Start><Finish>'+dt(t.bf||t.f,1)+'</Finish></Baseline>':'')+'</Task>\n'});
  out+='</Tasks>\n</Project>\n';updDl(nm+'.xml',out,'application/xml')}
 var _show92=show;show=function(v,a){if(v==='score')v='home';var r=_show92.apply(this,arguments);if(v==='upd')setTimeout(function(){if(cur==='upd'){renderUpd();gsPill()}},260);return r};
-var _gsPill92=gsPill;gsPill=function(){_gsPill92();if(cur!=='upd')return;var el=document.querySelector('.top .pillsel');if(!el)return;var x=gsX();el.querySelector('i').textContent=x?(x.en||x.n).slice(0,1):'A';el.querySelector('span').textContent=x?x.n:'Choose a project'};
+var _gsPill92=gsPill;gsPill=function(){_gsPill92();if(cur!=='upd')return;var el=document.querySelector('.top .pillsel');if(!el)return;var x=gsX();el.querySelector('i').textContent=x?(x.en||x.n).slice(0,1):'A';el.querySelector('span').textContent=x?(x.en||x.n):'Choose a project'};
 document.addEventListener('click',function(e){if(cur==='upd'&&e.target.closest('.top .pillsel')){e.stopPropagation();gsMenu()}},true);
 var _gsSet92=gsSet;gsSet=function(v){if(cur==='upd'&&UPD.dirty&&!confirm('تغییرهای ذخیره‌نشده از بین می‌رود. ادامه؟'))return;_gsSet92(v);if(cur==='upd')renderUpd()};
 /* 3.92: دستیار هوش مصنوعی برنامه‌ی زمان‌بندی پروژه را هم می‌خواند (پروژه‌ی نام‌برده در سؤال، یا پروژه‌ی انتخاب‌شده) */
@@ -4603,7 +4603,7 @@ function gsOn(){return GS!=='all'&&cur==='sched'}
 function gIn(o){if(!gsOn())return true;var x=pxOf(rootOf(o));return !!x&&String(x.uid)===GS}
 function gsPill(){var el=document.querySelector('.top .pillsel');if(!el)return;var x0=gsX();if(GS!=='all'&&!x0&&gsList().length){GS='all'}var x=cur==='sched'?x0:null;
  el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-haspopup','listbox');el.style.cursor='pointer';el.title='Show one project or all projects in every tab';
- el.querySelector('i').textContent=x?(x.en||x.n).slice(0,1):'A';el.querySelector('span').textContent=x?(x.en||x.n)+' · '+x.n:'All projects'}
+ el.querySelector('i').textContent=x?(x.en||x.n).slice(0,1):'A';el.querySelector('span').textContent=x?(x.en||x.n):'All projects'}
 function gsMenu(){var old=document.getElementById('gsMenu');if(old){old.remove();return}var el=document.querySelector('.top .pillsel'),r=el.getBoundingClientRect(),L=gsList();
  var m=document.createElement('div');m.id='gsMenu';m.setAttribute('role','listbox');m.style.cssText='position:fixed;z-index:9000;top:'+(r.bottom+8)+'px;left:'+Math.max(8,Math.min(innerWidth-300,r.left))+'px;width:290px;max-height:min(70vh,560px);overflow:auto;background:var(--glass2,#fff);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:6px';
  m.innerHTML='<button type="button" class="gsi'+(GS==='all'?' on':'')+'" data-gs="all"><span class="nm2"><b>همه‌ی پروژه‌ها</b><span class="nmf">'+fa(L.length)+' پروژه با هم</span></span></button>'+L.map(function(x){return '<button type="button" class="gsi'+(GS===String(x.uid)?' on':'')+'" data-gs="'+esc(String(x.uid))+'"><i class="pdot" style="background:'+(PC[x.c]||'#888')+'"></i>'+NM(x.n,x.en)+'<em class="fa">'+fa(x.pr)+'%</em></button>'}).join('');
@@ -4798,7 +4798,7 @@ var _rDC75=renderDC;renderDC=function(){_rDC75();try{if(CLOUDF){var Bq=$('#fiBod
  document.addEventListener('click',function(){setTimeout(function(){var r=read(cur);if(r!=null&&r!==get())put(r)},0)},true);
  /* one look for the selected project in every tab: green pill (html.gs1) + «English · فارسی» */
  var _gp=gsPill;gsPill=function(){_gp();try{var el=document.querySelector('.top .pillsel');if(!el)return;var u=get(),x=u&&u!=='all'?byUid(u):null;
-  document.documentElement.classList.toggle('gs1',!!x);if(!x)return;el.querySelector('i').textContent=(x.en||x.n).slice(0,1);el.querySelector('span').textContent=(x.en?x.en+' · ':'')+x.n}catch(e){}};
+  document.documentElement.classList.toggle('gs1',!!x);if(!x)return;el.querySelector('i').textContent=(x.en||x.n).slice(0,1);el.querySelector('span').textContent=x.en||x.n}catch(e){}};
  var _gb=window.gsBan;if(typeof gsBan==='function'){var _gb2=gsBan;gsBan=function(){_gb2();var u=get();document.documentElement.classList.toggle('gs1',!!(u&&u!=='all'&&byUid(u)))}}
  document.addEventListener('click',function(){setTimeout(function(){try{gsPill()}catch(e){}},30)},true);
  setTimeout(function(){apply(get());try{gsPill()}catch(e){}},1500);
