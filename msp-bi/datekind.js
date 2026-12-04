@@ -16,6 +16,7 @@
   function kind(txt) { for (var k in K) if (K[k].re.test(txt)) return k; return '' }
   var SEL = 'th, .whc, .sum small, .stat small, .kv dt, .msh b, label, .sum .sfp small';
   function mark(root) {
+    [].forEach.call((root || document).querySelectorAll('i.dki:empty'), function (i) { var k = ['fp', 'cu', 'nw'].filter(function (x) { return i.classList.contains(x) })[0]; if (k) { i.innerHTML = ico(k); if (!i.title) i.title = K[k].t } });
     [].forEach.call((root || document).querySelectorAll(SEL), function (el) {
       if (el.querySelector('.dki,select') || el.closest('.vxdk,#nav,.top')) return;
       var tx = (el.textContent || '').replace(/[▼▲▾▸]/g, '').trim(); if (!tx || tx.length > 60) return;
