@@ -24,7 +24,7 @@
     + '@media(max-width:980px){#v-pdata .pdg{grid-template-columns:1fr;grid-auto-rows:minmax(220px,auto)}#v-pdata .pdx{height:auto}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  var AIP = function (c) { try { var s = JSON.parse(localStorage.getItem('vxAiPlans') || 'null'); return (s && s.plans && s.plans[c]) || [] } catch (e) { return [] } };
+  var AIP = function (c) { try { if (window.VXAIPLAN && VXAIPLAN.latest) { var x = VXAIPLAN.latest(c); return x ? [x] : [] } var s = JSON.parse(localStorage.getItem('vxAiPlans') || 'null'); return (s && s.plans && s.plans[c]) || [] } catch (e) { return [] } };
   function counts(c) {
     var d = D(), sc = d.sched(c), f = filesOf(c);
     return { info: d.info(c) ? 1 : 0, ver: sc.hist.length || sc.files.length, files: f ? f.length : null, mpp: f ? f.filter(function (x) { return KIND(x.name) === 'MPP' }).length : 0, xl: f ? f.filter(function (x) { return KIND(x.name) !== 'MPP' }).length : 0, dl: d.delays(c).length, ai: AIP(c).length, sc: sc, f: f };
