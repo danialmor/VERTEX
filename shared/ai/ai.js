@@ -234,11 +234,11 @@
   }
   const CFG_K = 'vxaiCfg';
   let cfg = { mode: 'coarena', model: 'gpt-6-luna' };
-  try { const o = JSON.parse(localStorage.getItem(CFG_K) || '{}'); delete o.key; Object.assign(cfg, o); } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(CFG_K) || '{}'); delete o.key; delete o.mode; Object.assign(cfg, o); } catch (e) {}   /* mode comes only from the control panel (ai-config) or VX_AI_LOCAL — a device copy made the AI page start the local model */
   if (window.VX_AI_LOCAL) cfg.mode = 'local'; // page asked for the on-device model only (control panel): no outside server
   const setEl = box.querySelector('#vxaiSet');
   const fld = k => setEl.querySelector('[data-k=' + k + ']');
-  function saveCfg() { try { localStorage.setItem(CFG_K, JSON.stringify(cfg)); } catch (e) {} setEl.classList.toggle('loc', cfg.mode === 'local'); label(); }
+  function saveCfg() { try { const o = Object.assign({}, cfg); delete o.mode; localStorage.setItem(CFG_K, JSON.stringify(o)); } catch (e) {} setEl.classList.toggle('loc', cfg.mode === 'local'); label(); }
   function label() { if (VIAHUB && cfg.mode !== 'local') { stEl.textContent = 'آنلاین · Coarena از طریق سرور خودمان · ' + cfg.model; return; } if (cfg.mode === 'local') { if (!ready) stEl.textContent = 'محلی · Qwen 0.5B · بدون سرور'; } else stEl.textContent = 'آنلاین · Coarena · ' + cfg.model + (SRV.k ? '' : ' · کلید در کنترل پنل وارد نشده'); }
   fld('mode').value = cfg.mode;
   ['mode', 'model'].forEach(k => fld(k).addEventListener('change', () => { cfg[k] = fld(k).value.trim(); if (k === 'model') cfg.modelSet = 1; saveCfg(); if (k === 'mode' && cfg.mode === 'local') ensureWorker(); }));
@@ -447,7 +447,8 @@
   box.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => send(b.textContent)));
   box.querySelector('[data-x=close]').addEventListener('click', toggle);
   const fullB = box.querySelector('[data-x=full]');
-  function setFull(on) { box.classList.toggle('full', on); fullB.textContent = on ? '⤡' : '⤢'; fullB.title = on ? 'کادر کوچک' : 'صفحه‌ی کامل دستیار'; try { localStorage.setItem('vxaiFull', on ? '1' : '0') } catch (e) {} }
+  function needTabs() { if (window.__vxTabs) return; window.__vxTabs = 1; ['freetier-core.js?v=1', 'tabs.js?v=2'].forEach(f => { const sc = document.createElement('script'); sc.src = new URL(f, BASE).href; document.head.appendChild(sc) }) }
+  function setFull(on) { if (on) needTabs(); box.classList.toggle('full', on); fullB.textContent = on ? '⤡' : '⤢'; fullB.title = on ? 'کادر کوچک' : 'صفحه‌ی کامل دستیار'; try { localStorage.setItem('vxaiFull', on ? '1' : '0') } catch (e) {} }
   fullB.addEventListener('click', () => setFull(!box.classList.contains('full')));
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
   if (/^#ai$/.test(location.hash)) setTimeout(() => { setFull(true); if (!box.classList.contains('open')) toggle(); }, 800);

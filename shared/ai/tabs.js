@@ -1,4 +1,5 @@
 /* VERTEX · AI II — platform tabs on the AI page (ai/index.html), 1405/09/14.
+   Loaded by shared/ai/ai.js whenever the assistant goes full screen, on every page — one AI, same tabs everywhere.
    Tab bar at the top: Chat (the assistant, unchanged) · Services · Usage · Compare · Prompts · Free tier (Danial only).
    Every tab reads the same engine as the chat (shared/ai/ai.js → VXAI.services / VXAI.askVia / VXAI.send) and the same cloud docs:
    ai-config (services), ai-usage (14-day usage), ai-prompts (prompt library). Free tier uses shared/ai/freetier-core.js (VXFREE).
@@ -11,7 +12,7 @@
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) };
   var CL = function () { return window.VX_CLOUD && VX_CLOUD.on ? VX_CLOUD : null };
   var ROOT = (function () { try { return new URL('../../', [].map.call(document.scripts, function (x) { return x.src }).filter(function (x) { return /shared\/ai\/tabs\.js/.test(x) })[0]).href } catch (e) { return '../' } })();
-  var CSS = '#vxaiTb{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:500 13px Geist,Vazirmatn,system-ui,sans-serif;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}'
+  var CSS = '#vxaiTb[hidden],#vxaiPane[hidden]{display:none!important}#vxaiTb{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:500 13px Geist,Vazirmatn,system-ui,sans-serif;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}'
     + '#vxaiTb button{border:0;background:transparent;color:rgba(0,0,0,.6);padding:7px 14px;border-radius:7px;font:inherit;cursor:pointer;white-space:nowrap}#vxaiTb button:hover{background:rgba(0,0,0,.05)}#vxaiTb button.on{background:#000;color:#fff}'
     + '#vxaiPane{position:fixed;inset:66px 0 0 0;z-index:2147482990;background:#fff;color:#1e2939;overflow:auto;font:14px/1.6 Geist,Vazirmatn,system-ui,sans-serif;padding:24px clamp(16px,4vw,64px) 40px}'
     + '#vxaiPane h2{margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.02em}#vxaiPane .sub{color:rgba(0,0,0,.5);margin:0 0 18px;font-size:13px}'
@@ -34,7 +35,9 @@
     document.body.appendChild(tb);
     var pane = document.createElement('section'); pane.id = 'vxaiPane'; pane.dir = 'ltr'; pane.hidden = true; document.body.appendChild(pane);
     tb.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab) });
-    show(cur);
+    /* same tabs on every page: shown whenever the assistant is open full screen (AI page, or full view on any platform) */
+    var box = document.getElementById('vxai'), sync = function () { var on = box.classList.contains('full') && box.classList.contains('open'); tb.hidden = !on; if (!on) pane.hidden = true; else show(cur) };
+    new MutationObserver(sync).observe(box, { attributes: true, attributeFilter: ['class'] }); sync();
   }
   function show(t) {
     cur = t; try { localStorage.setItem('vxaiTab', t) } catch (e) { }

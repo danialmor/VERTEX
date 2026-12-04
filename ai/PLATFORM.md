@@ -35,3 +35,4 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 - Engine API added in ai.js: `VXAI.services()` (route order with speed, today count, cap, rest time) and `VXAI.askVia(id, q) → {a, ms}`.
 - Usage reads cloud doc `ai-usage`; Prompts = cloud doc `ai-prompts` {items:[{id,c,t,p}]} (seeded with 8 construction prompts until first save; only Danial edits).
 - Free-tier catalogue + live check moved to `shared/ai/freetier-core.js` (window.VXFREE), used by this tab and by admin/freetier.js.
+- One AI everywhere (1405/09/14): ai.js loads tabs.js + freetier-core.js itself when the assistant goes full screen, so the dashboard's full view and ai/ are the same page. ai/index.html no longer loads its own imagine.css or tabs. Assistant mode (online/local) is never stored on the device (vxaiCfg keeps no `mode`); it comes from ai-config, or VX_AI_LOCAL on the control panel only. Every page loads the same engine version (ai.js?v=433).
