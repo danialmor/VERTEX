@@ -541,7 +541,10 @@
     dog = setTimeout(() => { if (recOn && !any) resetRec(started ? 'صدایی دریافت نشد؛ دوباره 🎙 را بزنید و بلافاصله صحبت کنید.' : 'مرورگر به میکروفون پاسخ نداد. اگر در iPad هستید: Settings ← General ← Keyboard ← Enable Dictation را روشن کنید؛ یا داخل کادر پیام دکمه‌ی 🎤 صفحه‌کلید را بزنید.'); }, 8000);
   }
   ta.addEventListener('input', () => { ta.style.height = '32px'; ta.style.height = Math.min(90, ta.scrollHeight) + 'px'; });
-  function toggle() { box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); ta.focus(); } }
+  /* owner rule 1405/09/14: every AI button in the ecosystem opens the AI platform page (VERTEX/ai/) instead of a box on top of the page.
+     Questions sent from other pages travel with ?q= and are asked there. VXAI.ask (answers inside a page's own feature) is unchanged. */
+  function goAI(q) { try { chSave() } catch (e) { } location.href = AIROOT + 'ai/' + (q ? '?q=' + encodeURIComponent(q) : (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '')) }
+  function toggle() { if (!window.VXAI_PAGE && !box.classList.contains('open')) return goAI(); box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); ta.focus(); } }
   fab.addEventListener('click', toggle);
   // Programmatic one-shot question (no chat UI): used by page widgets (e.g. the home spotlight). Resolves to the answer text.
   async function ask(q, sysTxt, opt) {
@@ -770,10 +773,10 @@
   if (window.VXAI_PAGE) {
     document.documentElement.classList.add('vxai-page'); setFull(true); if (!box.classList.contains('open')) toggle();
     ['close', 'full', 'page'].forEach(k => { const x = box.querySelector('[data-x=' + k + ']'); if (x) x.hidden = true }); fab.style.display = 'none';
-    const c0 = new URLSearchParams(location.search).get('c'); const go = () => { if (c0 && CH.list.find(c => c.id === c0)) chShow(c0); chSide() }; go(); setTimeout(() => { chPull && chPull(); setTimeout(go, 800) }, 300);
+    const q0 = new URLSearchParams(location.search).get('q'); if (q0) { history.replaceState(null, '', location.pathname); setTimeout(() => send(q0), 900) } const c0 = new URLSearchParams(location.search).get('c'); const go = () => { if (c0 && CH.list.find(c => c.id === c0)) chShow(c0); chSide() }; go(); setTimeout(() => { chPull && chPull(); setTimeout(go, 800) }, 300);
   }
   /* for the AI platform tabs (shared/ai/tabs.js): the live route with its memory, and one question to one chosen service */
   const svcList = () => { const C = chain(); return route(C).map((p, i) => { const r = RT[p.id] || {}; return { id: p.id, name: p.name, base: p.base, model: p.model, owner: p.tier === 'owner', rank: i + 1, ms: r.n ? r.ms : null, n: r.n || 0, fail: r.fail || 0, until: r.until > Date.now() ? r.until : 0, today: r.day === utcDay() ? (r.cnt || 0) : 0, rpd: p.rpd || 0 } }) };
   async function askVia(id, q) { const p = chain().find(x => x.id === id); if (!p) throw new Error('unknown service'); const t0 = performance.now(); const a = await callOne(p, [{ role: 'system', content: 'Answer clearly and briefly.' }, { role: 'user', content: q }], 800); return { a, ms: Math.round(performance.now() - t0) } }
-  window.VXAI = { open: () => { if (!box.classList.contains('open')) toggle(); }, full: (on) => { setFull(on !== false); if (!box.classList.contains('open')) toggle(); }, send, ask, services: svcList, askVia, ready: () => !!(cfg && (VIAHUB || (cfg.mode !== 'local' && SRV.k))) };
+  window.VXAI = { open: () => { if (!box.classList.contains('open')) toggle(); }, full: (on) => { if (!window.VXAI_PAGE) return goAI(); setFull(on !== false); if (!box.classList.contains('open')) toggle(); }, send: (q, r) => window.VXAI_PAGE ? send(q, r) : goAI(q), ask, services: svcList, askVia, ready: () => !!(cfg && (VIAHUB || (cfg.mode !== 'local' && SRV.k))) };
 })();

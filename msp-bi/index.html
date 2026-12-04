@@ -5069,7 +5069,7 @@ if(VXDEMO)vxDemoLock();
 /* 2026-12-02: the upload page is split into tabs so nothing scrolls: data centre · mpp files · guide · file report */
 /* moved inside the main scope (renderFiles, FT_ live there) */
 </script>
-<script src="../shared/ai/ai.js?v=433" defer></script>
+<script src="../shared/ai/ai.js?v=434" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);

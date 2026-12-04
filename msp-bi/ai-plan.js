@@ -239,7 +239,7 @@
     else if (R.kind === 'multi') q = 'Multi-milestone recovery for ' + x.p.code + ' ' + (x.p.en || x.p.fa) + ': ' + R.N + ' days behind. Data date ' + jd(R.T0) + '. Plan by milestone:\n' + R.ph.map(function (q) { return q.m.w + ' ' + q.m.n + ': baseline ' + jd(q.m.bf) + ', updated ' + jd(q.m.f) + ', recovery ' + jd(q.nf) + ', recovers ' + q.sv + ' d, work ' + q.pct + '% shorter, ' + q.L.length + ' activities' }).join('\n') + '\nTotal recovered: ' + R.got + ' of ' + R.N + ' days.\nCheck this plan phase by phase (structure, masonry, door frames, plaster, foam concrete): crews, shifts, materials, curing, handover between trades and floors. Propose how to split the ' + R.N + ' days between the milestones, the crew/shift changes per phase, the main risks, and a short weekly action list.';
     else if (R.kind === 'whatif') q = 'What-if for ' + x.p.code + ': activity "' + R.a.n + '" slips ' + R.N + ' days; the milestone moves ' + R.eff + ' days. Explain the impact and how to absorb it.';
     else q = 'Look-ahead for ' + x.p.code + ' ' + (x.p.en || x.p.fa) + ' (next ' + S.look + ' days): ' + R.rows.slice(0, 40).map(function (r) { return r.t.n + (r.t.crit ? ' [critical]' : '') }).join('; ') + '. Turn this into a weekly site plan with priorities and risks.';
-    try { VXAI.open(); VXAI.send(q) } catch (e) { } }
+    try { VXAI.send(q) } catch (e) { } }
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('#v-aip')) return;

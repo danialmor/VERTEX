@@ -35,10 +35,7 @@
     '#vxDock.on .vxT{transform:rotate(var(--a)) translateX(46px) scaleX(1);opacity:1;pointer-events:auto}.vxT svg{width:18px;height:18px;flex:none;fill:none;stroke:#7fb6ff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}' +
     '.vxT[data-k=ai] svg{stroke:#f0a53a}.vxT:hover,.vxT:focus-visible{background:rgba(30,41,64,.95)!important;border-color:#7fb6ff;outline:none}.vxT span{white-space:nowrap}' +
     '@media (prefers-reduced-motion:reduce){.vxT,#vxDockB{transition:none}}';
-  function openAI() {
-    if (window.VXAI && window.VXAI.open) return window.VXAI.open();
-    var sc = document.createElement('script'); sc.src = ROOT + 'shared/ai/ai.js?v=433'; sc.onload = function () { setTimeout(function () { window.VXAI && window.VXAI.open() }, 50) }; document.head.appendChild(sc);
-  }
+  function openAI() { location.href = ROOT + 'ai/' }   // every AI button opens the AI platform page
   function mount() {
     if (document.getElementById('vxDock')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

@@ -132,7 +132,7 @@ h1{margin:0;font-size:28px;font-weight:900}
   var MN = { 'project-control': 'کنترل پروژه', mail: 'نامه‌نگاری', 'file-manager': 'فایل منیجر', messenger: 'پیام‌رسان', 'executive-desk': 'میز مدیرعامل', trading: 'تریدینگ', scores: 'امتیازها' };
   $('outBtn').onclick = function () { try { VX_AUTH.logout() } catch (e) { location.href = '../admin/' } };
   
-  $('askF').onsubmit = function (e) { e.preventDefault(); var q = $('askQ').value.trim(); if (!q) return; if (window.VXAI) { VXAI.open(); setTimeout(function () { VXAI.send && VXAI.send(q) }, 300) } $('askQ').value = '' };
+  $('askF').onsubmit = function (e) { e.preventDefault(); var q = $('askQ').value.trim(); if (!q) return; if (window.VXAI) { VXAI.send(q) } $('askQ').value = '' };
   var ME = null, SUB = {}, LV = [];
   function view() { var v = location.hash.slice(1); if (!ME || ME.user.role !== 'owner') v = ''; ['Home', 'Team', 'Levels'].forEach(function (k) { $('v' + k).hidden = (k.toLowerCase() !== (v === 'team' || v === 'levels' ? v : 'home')) });
     [].forEach.call(document.querySelectorAll('[data-nav]'), function (a) { a.classList.toggle('on', a.dataset.nav === (v === 'team' || v === 'levels' ? v : '')) });
@@ -202,7 +202,7 @@ h1{margin:0;font-size:28px;font-weight:900}
   }).catch(function () { $('wD').textContent = 'آب‌وهوا در دسترس نیست' });
 })();
 </script>
-<script src="../shared/ai/ai.js?v=433" defer></script>
+<script src="../shared/ai/ai.js?v=434" defer></script>
 <script src="../shared/latin-digits.js?v=1"></script>
 </body>
 </html>
