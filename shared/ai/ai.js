@@ -447,7 +447,7 @@
   box.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => send(b.textContent)));
   box.querySelector('[data-x=close]').addEventListener('click', toggle);
   const fullB = box.querySelector('[data-x=full]');
-  function needTabs() { if (window.__vxTabs) return; window.__vxTabs = 1; ['freetier-core.js?v=1', 'tabs.js?v=2'].forEach(f => { const sc = document.createElement('script'); sc.src = new URL(f, BASE).href; document.head.appendChild(sc) }) }
+  function needTabs() { if (window.__vxTabs) return; window.__vxTabs = 1; ['freetier-core.js?v=1', 'tabs.js?v=3'].forEach(f => { const sc = document.createElement('script'); sc.src = new URL(f, BASE).href; document.head.appendChild(sc) }) }
   function setFull(on) { if (on) needTabs(); box.classList.toggle('full', on); fullB.textContent = on ? '⤡' : '⤢'; fullB.title = on ? 'کادر کوچک' : 'صفحه‌ی کامل دستیار'; try { localStorage.setItem('vxaiFull', on ? '1' : '0') } catch (e) {} }
   fullB.addEventListener('click', () => setFull(!box.classList.contains('full')));
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
