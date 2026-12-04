@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var K = {
-    fp: { re: /^\s*(first plan|baseline|برنامه[‌ ]?ی? ?(اولیه|ابتدایی)|تاریخ پایان برنامه[‌ ]?ی? ?(اولیه|ابتدایی)|delay vs first plan)/i, t: 'First plan: the dates of the first approved schedule (baseline). Used as the reference for delay.', p: 'M5 21V4M5 4h11l-2 4 2 4H5' },
+    fp: { re: /^\s*(first plan|baseline|planned (start|finish|end)|start \(planned\)|finish \(planned\)|(شروع|پایان) ?(\(برنامه\)|برنامه[‌ ]?ای)|برنامه[‌ ]?ی? ?(اولیه|ابتدایی)|تاریخ پایان برنامه[‌ ]?ی? ?(اولیه|ابتدایی)|delay vs first plan)/i, t: 'First plan: the dates of the first approved schedule (baseline). Used as the reference for delay.', p: 'M5 21V4M5 4h11l-2 4 2 4H5' },
     cu: { re: /^\s*(current|updated|today'?s plan|range|start|finish|end|شروع|پایان|برنامه[‌ ]?ی? ?فعلی|فعلی|پایان فعلی|بازه)/i, t: 'Current plan: the dates in the latest uploaded schedule (where the project stands now).', p: 'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
     nw: { re: /^\s*(new plan|new finish|new start|new dur|new\b|بسته[‌ ]?ی? ?تازه|recovery (finish|start|duration)|برنامه[‌ ]?ی? ?تازه|تازه|جدید|تاریخ پایان جدید|مدت جدید)/i, t: 'New plan: the dates proposed by the AI Planner to recover the delay.', p: 'M4 12h12M12 6l6 6-6 6M19 4l.8 1.7L21.5 6.5l-1.7.8L19 9l-.8-1.7-1.7-.8 1.7-.8z' }
   };
