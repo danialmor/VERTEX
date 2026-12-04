@@ -28,3 +28,4 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 - Public users: only providers without tier 'owner' — the APIs Danial adds now and later in the AI tab.
 - Control panel → AI: free-tier presets (Cerebras, Groq, Gemini, Mistral, OpenRouter :free, GitHub Models, NVIDIA NIM via relay, Zhipu, LLM7), "Danial only" checkbox, requests/day field, (Danial only) note in the table.
 - Worker 1.6.0 adds relay hosts for these providers (needs `wrangler deploy`).
+- Control panel tab **Free tier (freellmapi)** (`admin/freetier.js`, NAV_ADMIN = Danial only): live check of every free-tier service and each key; read-only.

@@ -15,10 +15,11 @@
     ecosite: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 3 2.5 15 0 18 M12 3c-2.5 3-2.5 15 0 18',
     'eco-pc': 'M4 4h16L12 20z',
     filemap: 'M3 7h6l2 2h10v10H3z',
+    freetier: 'M4 12h4l2-5 4 10 2-5h4',
     sim: 'M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
   };
   var GROUP = [['overview', 'Menu'], ['ecopolicy', 'Ecosystem'], ['pf-project-control', 'Platforms'], ['sitemap', 'Tools'], ['tenants', 'Clients & users'], ['users', 'Users & permissions'], ['system', 'System & account'], ['activity', 'System & account'], ['profile', 'My account']];
-  var SUB = { aiset: 'Ecosystem', github: 'Ecosystem', ecopolicy: 'Ecosystem', ecosite: 'Ecosystem', 'eco-pc': 'پلتفرم I', sitemap: 'Tools', filemap: 'Tools', sim: 'Tools · AI' };
+  var SUB = { freetier: 'Ecosystem', aiset: 'Ecosystem', github: 'Ecosystem', ecopolicy: 'Ecosystem', ecosite: 'Ecosystem', 'eco-pc': 'پلتفرم I', sitemap: 'Tools', filemap: 'Tools', sim: 'Tools · AI' };
   function decorate() {
     var nav = $('#nav'); if (!nav) return;
     $$('#nav button[data-go]').forEach(function (b) {

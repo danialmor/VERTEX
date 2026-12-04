@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.36.0",
+    "version": "6.37.0",
     "changelog": [
+      {
+        "v": "6.37.0",
+        "date": "1405/09/14",
+        "title": "Control panel: Free tier (freellmapi) status tab",
+        "items": [
+          "New Danial-only tab lists every free-tier AI service and checks each live: Working, Quota used up, Wrong key, Unreachable, Not added yet",
+          "Each key of a service is checked separately; today's use, daily cap and rest time shown; Get free key links"
+        ]
+      },
       {
         "v": "6.36.0",
         "date": "1405/09/14",
