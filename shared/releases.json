@@ -1,8 +1,18 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.41.0",
+    "version": "6.42.0",
     "changelog": [
+      {
+        "v": "6.42.0",
+        "date": "1405/09/14",
+        "title": "English is the base language; both calendars in Latin (stage 1)",
+        "items": [
+          "Platform pages start in English (lang en, left-to-right); Persian and other languages come only from the translator",
+          "Solar Hijri dates use Latin month names too (14 Azar 1405); Gregorian and Solar Hijri are the two calendars",
+          "Project Control: 367 more phrases rewritten in English (stage 1 of the full English rewrite)"
+        ]
+      },
       {
         "v": "6.41.0",
         "date": "1405/09/14",

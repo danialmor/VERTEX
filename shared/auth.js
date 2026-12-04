@@ -7,7 +7,7 @@
   var OWN = 'danialmor', REP = 'VERTEX', SK = 'vxSess', DAYS = 30;
   var SH = new URL('./', document.currentScript.src).href;          // …/shared/
   var ROOT = new URL('../', SH).href;                                 // …/VERTEX/
-  try { if (!window.VXCAL) { var vxcl = document.createElement('script'); vxcl.src = ROOT + 'shared/cal.js?v=2'; (document.head || document.documentElement).appendChild(vxcl) } } catch (e) { }   // VX-056 one calendar
+  try { if (!window.VXCAL) { var vxcl = document.createElement('script'); vxcl.src = ROOT + 'shared/cal.js?v=3'; (document.head || document.documentElement).appendChild(vxcl) } } catch (e) { }   // VX-056 one calendar
   try { if (!window.VXD) { var vxdl = document.createElement('script'); vxdl.src = ROOT + 'shared/dialog.js?v=2'; (document.head || document.documentElement).appendChild(vxdl) } } catch (e) { }   // VX-050 themed alert/confirm/prompt
   var STATIC = /github\.io$/i.test(location.hostname);
   function u8b(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }

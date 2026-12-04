@@ -102,3 +102,9 @@
 
 ## English source rewrite — Project Control (1405/09/14)
 - msp-bi/index.html: Persian display text replaced with English from cloud doc tr-en (key = djb2 of trimmed text, same as translator/engine.js). Markup text and title/aria-label/placeholder, plus JS string literals whose every use in the file is display-only. Phrases also used in comparisons, object keys, regex or double-quoted strings were held back (still Persian; translator covers them). Next: review the held-back phrases one by one, then other platforms.
+
+## English base — rewrite plan (1405/09/14, owner decision)
+- English is the base and source language of the whole platform; pages start lang="en" dir="ltr"; Persian comes only from translator/engine.js.
+- Two calendars only: Gregorian and Solar Hijri, both written in Latin (cal.js turns Persian month names into Latin ones).
+- Project Control rewrite: stage 1 done (translation memory + dictionary /tmp batches; rule: a phrase is replaced only where every use is display-only).
+  Left: ~1,350 display phrases (mostly demo data and release notes), ~1,080 phrases also used in logic/data matching (need code changes: keep Persian aliases for Excel matching, English for display).

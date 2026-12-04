@@ -51,6 +51,10 @@
         .replace(R.jdmy, function (m, a, d, mn, y) { var mo = jMonth(mn); return mo && ok(mo, +d) ? a + out(j2g(yJ(y), mo, +d), 'dmy') : m })
         .replace(R.jmy, function (m, a, mn, y) { var mo = jMonth(mn); return mo ? a + out(j2g(yJ(y), mo, 15), 'my', y.length === 4) : m });
     }
+    if (cal === 'persian') {   // Shamsi written in Latin too: Persian month names become their Latin names (آذر → Azar)
+      s = s.replace(R.jdmy, function (m, a, d, mn, y) { var mo = jMonth(mn); return mo && JFA.indexOf(mn) >= 0 ? a + d + ' ' + JEN[mo - 1] + ' ' + y : m })
+        .replace(R.jmy, function (m, a, mn, y) { var mo = jMonth(mn); return mo && JFA.indexOf(mn) >= 0 ? a + JEN[mo - 1] + ' ' + y : m });
+    }
     if (cal !== 'gregory') {
       s = s.replace(R.gnum, function (m, a, y, sep, mo, d) { return ok(+mo, +d) ? a + out([+y, +mo, +d], 'num') : m })
         .replace(R.gdmy, function (m, a, d, mn, y) { var mo = gMonth(mn); return mo && ok(mo, +d) ? a + out([+y, mo, +d], 'dmy') : m })
