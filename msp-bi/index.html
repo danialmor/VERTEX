@@ -3743,7 +3743,7 @@ function swOpen(tr,dir){swClose();tr.classList.add('swp');tr.style.setProperty('
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{fitPanes()}catch(e){}});window.addEventListener('load',function(){setTimeout(function(){try{fitPanes()}catch(e){}},250)})}catch(e){}
 
 /* ═══ 3.38.0: چرخ‌دنده‌ی درخت فعالیت‌ها: سطح‌ها، چیدمان ستون‌ها، فیلدهای جدید، فیلد از اکسل (فقط تبلت و دسکتاپ) ═══ */
-var WCB={tp:['📌','34px'],cd:['Code',70],nm:['Activity','minmax(0,1fr)'],dt:['Range','150px'],du:['Duration','92px'],dlb:['Delay vs baseline','118px'],dlf:['Delay vs first plan','118px'],pg:['Progress','134px'],as:['Assignee','76px'],st:['Status','96px']},WCD=['tp','cd','nm','dt','du','dlb','dlf','pg','as','st'];
+var WCB={tp:['📌','34px'],cd:['Code',70],nm:['Activity','minmax(0,1fr)'],dt:['Current plan','150px'],du:['Duration','92px'],dlb:['Delay vs baseline','118px'],dlf:['Delay vs first plan','118px'],pg:['Progress','134px'],as:['Assignee','76px'],st:['Status','96px']},WCD=['tp','cd','nm','dt','du','dlb','dlf','pg','as','st'];
 var WC=(function(){var d={layouts:[],cur:'',fields:[],vals:{},show:WCD.slice()};try{setTimeout(function(){if(WC&&WC.show&&!localStorage.getItem('vxDlAdded')){['du','dlb','dlf'].forEach(function(c,k){if(WC.show.indexOf(c)<0){var i=WC.show.indexOf(k?['du','dlb'][k-1]:'dt');WC.show.splice(i>=0?i+1:WC.show.length,0,c)}});localStorage.setItem('vxDlAdded','1')}},0)}catch(e){}try{var x=JSON.parse(localStorage.getItem('wbsCols')||'null');if(x&&x.fields)for(var k in d)if(x[k]!=null)d[k]=x[k]}catch(e){}return d})();
 if(!WC.tpSeen){if(WC.show.indexOf('tp')<0)WC.show.unshift('tp');WC.layouts.forEach(function(l){if(l.show.indexOf('tp')<0)l.show.unshift('tp')});WC.tpSeen=1}
 function wcSave(){try{localStorage.setItem('wbsCols',JSON.stringify(WC))}catch(e){}}
@@ -5113,8 +5113,9 @@ var o0=false;try{o0=localStorage.getItem(K)==='1'}catch(e){}set(o0);t.onclick=fu
 <script src="../shared/latin-digits.js?v=1"></script>
 <script src="cpm.js?v=3"></script>
 <script src="cal.js?v=2"></script>
-<script src="ai-plan.js?v=25"></script>
+<script src="ai-plan.js?v=26"></script>
 <script src="pdata.js?v=2"></script>
+<script src="datekind.js?v=1"></script>
 <script>/* VX-051 sortable tables: click any column header of a table.vxsort (number-aware, Persian digits, %, signs) */
 (function(){var css=document.createElement('style');css.textContent='table.vxsort th{cursor:pointer;user-select:none;white-space:nowrap}table.vxsort th:hover{color:var(--brand,#2f78c4)}table.vxsort th[aria-sort]::after{content:" ↓";font-size:11px}table.vxsort th[aria-sort=ascending]::after{content:" ↑"}';document.head.appendChild(css);
 var num=function(t){t=String(t).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[−–]/g,'-').replace(/,/g,'');var m=t.match(/[-+]?\d+(\.\d+)?/);return m?parseFloat(m[0]):null};
