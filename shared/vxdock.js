@@ -37,7 +37,7 @@
     '@media (prefers-reduced-motion:reduce){.vxT,#vxDockB{transition:none}}';
   function openAI() {
     if (window.VXAI && window.VXAI.open) return window.VXAI.open();
-    var sc = document.createElement('script'); sc.src = ROOT + 'shared/ai/ai.js?v=430'; sc.onload = function () { setTimeout(function () { window.VXAI && window.VXAI.open() }, 50) }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'shared/ai/ai.js?v=431'; sc.onload = function () { setTimeout(function () { window.VXAI && window.VXAI.open() }, 50) }; document.head.appendChild(sc);
   }
   function mount() {
     if (document.getElementById('vxDock')) return;

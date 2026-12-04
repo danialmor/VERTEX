@@ -82,7 +82,7 @@
   }
   function needAI() {
     if (window.VXAI && window.VXAI.ask) return Promise.resolve(window.VXAI);
-    return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=430'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
+    return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=431'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
   }
   function parse(a, n) { var m = String(a || '').match(/\{[\s\S]*\}/); if (!m) return null; try { var j = JSON.parse(m[0]); if (!Array.isArray(j.t) || j.t.length !== n) return null; return j } catch (e) { return null } }
   async function run(AI, batch, depth) {

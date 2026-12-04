@@ -275,6 +275,8 @@
     const hasCo = P.some(p => /coarena\.ai/.test(p.base));
     if (SRV.k && !hasCo) { L.push({ id: 'coarena', name: 'Coarena', base: API, k: SRV.k, model: model || cfg.model, pri: -1 }); if ((model || cfg.model) !== 'gpt-6-luna') L.push({ id: 'coarena-free', name: 'Coarena (free model)', base: API, k: SRV.k, model: 'gpt-6-luna', pri: 99 }) }
     P.forEach(p => L.push(Object.assign({}, p, { model: p.model || (/coarena\.ai/.test(p.base) ? (model || cfg.model) : '') })));
+    L.forEach(p => { if (/\/ai\/v1$/.test(p.base) && /deepseek-r1-distill/.test(p.model)) p.model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast' });
+    if (!L.some(p => /workers\.dev\/ai\/v1$/.test(p.base))) L.push({ id: 'cfai', name: 'Cloudflare Workers AI (free)', base: 'https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev/ai/v1', k: 'free', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', pri: 999 });
     return L.filter(p => p.model).sort((a, b) => a.pri - b.pri);
   }
 
@@ -293,7 +295,7 @@
   const rtSave = () => { try { localStorage.setItem(RT_K, JSON.stringify(RT)) } catch (e) { } };
   const rtGet = id => (RT[id] = RT[id] || { ms: 0, n: 0, fail: 0, until: 0 });
   function rtOk(id, ms) { const r = rtGet(id); r.ms = r.n ? Math.round(r.ms * 0.7 + ms * 0.3) : Math.round(ms); r.n = Math.min(50, r.n + 1); r.fail = 0; r.until = 0; rtSave() }
-  function rtBad(id) { const r = rtGet(id); r.fail = Math.min(5, r.fail + 1); r.until = Date.now() + Math.min(15, Math.pow(2, r.fail - 1)) * 60000; rtSave() }
+  function rtBad(id, why) { const r = rtGet(id); if (/balance|insufficient|quota|daily free limit|402/i.test(why || '')) { r.fail = 5; r.until = Date.now() + 6 * 3600000; rtSave(); return } r.fail = Math.min(5, r.fail + 1); r.until = Date.now() + Math.min(15, Math.pow(2, r.fail - 1)) * 60000; rtSave() }
   (async () => { try { const CL = await needCloud(); if (!CL || !CL.on) return; const j = await CL.getDoc('ai-usage'); const D = (j && j.d) || {}; const days = Object.keys(D).sort().slice(-7), agg = {};
     days.forEach(d => Object.keys(D[d]).forEach(pid => { const a = D[d][pid], b = agg[pid] = agg[pid] || { ok: 0, ms: 0 }; b.ok += a.ok || 0; b.ms += a.ms || 0 }));
     Object.keys(agg).forEach(pid => { const a = agg[pid]; if (a.ok >= 3) { const r = rtGet(pid); if (!r.n) { r.ms = Math.round(a.ms / a.ok); r.n = 1 } } }); rtSave() } catch (e) { } })();
@@ -306,9 +308,11 @@
   async function callOne(p, msgs, max, signal) {
     const t0 = performance.now(), lim = new AbortController(), tm = setTimeout(() => lim.abort(), T_ASK), onAb = () => lim.abort(); if (signal) signal.addEventListener('abort', onAb);
     try { const r = await fetch(p.base + '/chat/completions', { method: 'POST', signal: lim.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, max_tokens: max }) });
-      const j = await r.json(); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || r.status); const a = String(((j.choices || [{}])[0].message || {}).content || ''); if (!a) throw new Error('empty');
+      const j = await r.json(); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || r.status); let a = String(((j.choices || [{}])[0].message || {}).content || '');
+      if (!a && max < 2500) { const r2 = await fetch(p.base + '/chat/completions', { method: 'POST', signal: lim.signal, headers: { 'Authorization': 'Bearer ' + p.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: p.model, messages: msgs, max_tokens: 3000 }) }); const j2 = await r2.json(); if (r2.ok) a = String(((j2.choices || [{}])[0].message || {}).content || '') }
+      if (!a) throw new Error('empty answer');
       const ms = performance.now() - t0; meter(p.id, true, ms); rtOk(p.id, ms); return a.replace(/^\s*\[\?\]\s*/, '') }
-    catch (e) { if (!(signal && signal.aborted)) { meter(p.id, false, performance.now() - t0); rtBad(p.id) } else { const r = rtGet(p.id), el = performance.now() - t0 + HEDGE; if (!r.n || r.ms < el) { r.ms = Math.round(Math.max(r.ms, el)); r.n = Math.max(1, r.n); rtSave() } } throw new Error(p.name + ': ' + (lim.signal.aborted && !(signal && signal.aborted) ? 'timeout' : (e.message || e))) }
+    catch (e) { if (!(signal && signal.aborted)) { meter(p.id, false, performance.now() - t0); rtBad(p.id, String(e.message || e)) } else { const r = rtGet(p.id), el = performance.now() - t0 + HEDGE; if (!r.n || r.ms < el) { r.ms = Math.round(Math.max(r.ms, el)); r.n = Math.max(1, r.n); rtSave() } } throw new Error(p.name + ': ' + (lim.signal.aborted && !(signal && signal.aborted) ? 'timeout' : (e.message || e))) }
     finally { clearTimeout(tm); if (signal) signal.removeEventListener('abort', onAb) }
   }
   function askRouted(C, msgs, max) {
@@ -374,7 +378,7 @@
             try { const j = JSON.parse(d); id = id || j.id || ''; const x = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content; if (x && cur) { if (!got) { clearTimeout(ft); rtOk(p.id, performance.now() - t0) } got = true; cur.textContent += x; log.scrollTop = log.scrollHeight; } } catch (e) {} } }
         if (!got) throw new Error('پاسخ خالی');
         meter(p.id, true, performance.now() - t0); const el = cur; finish(); if (id && el && /coarena\.ai/.test(p.base)) rateBar(el, id); return;
-      } catch (e) { clearTimeout(ft); if (e.name === 'AbortError' && !slow) { const el = cur; finish(); return } meter(p.id, false, performance.now() - t0); rtBad(p.id); lastErr = p.name + ': ' + (slow ? 'no answer in ' + (T_FIRST / 1000) + ' s' : (e.message || e)); if (cur) cur.textContent = ''; }
+      } catch (e) { clearTimeout(ft); if (e.name === 'AbortError' && !slow) { const el = cur; finish(); return } meter(p.id, false, performance.now() - t0); rtBad(p.id, String(e.message || e)); lastErr = p.name + ': ' + (slow ? 'no answer in ' + (T_FIRST / 1000) + ' s' : (e.message || e)); if (cur) cur.textContent = ''; }
     }
     const el = cur; finish(); if (el && !el.textContent) el.remove(); sys('خطا: هیچ‌کدام از سرویس‌های هوش مصنوعی پاسخ ندادند — ' + String(lastErr).replace(/</g, '&lt;'));
   }
