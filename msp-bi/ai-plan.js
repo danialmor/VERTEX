@@ -111,7 +111,8 @@
   function formA() { return form().replace(/<input /g, '<input autocomplete="off" data-1p-ignore data-lpignore="true" ') }
   function form() {
     var L = projects(); if (!L.length) return '<p class="em">No schedules yet. Upload MS Project files first.</p>';
-    if (!S.pc) { var g = window.gsX && gsX(); S.pc = g ? String(g.uid) : String(L[0].p.code) }
+    var g = window.gsX && gsX(); if (g && String(g.uid) !== String(S.pc) && L.some(function (y) { return String(y.p.code) === String(g.uid) })) { S.pc = String(g.uid); S.ms = ''; S.act = ''; S.ph = null; S.mdays = 0; S.ran = false }
+    if (!S.pc) S.pc = String(L[0].p.code);
     var x = proj(), P = x.P; if (!S.ms || !P.tasks.some(function (t) { return t.w === S.ms })) { S.ms = guessMs(P); var m0 = P.tasks.filter(function (t) { return t.w === S.ms })[0]; S.days = baseDelay(m0) || S.days || 10 }
     var M = milestones(P), m = P.tasks.filter(function (t) { return t.w === S.ms })[0];
     var h = '<div class="tpl" role="group" aria-label="Templates">' + TPL.map(function (t) { return '<button type="button" data-tpl="' + t[0] + '" aria-pressed="' + (S.tpl === t[0]) + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>' }).join('') + '</div>'
@@ -262,7 +263,7 @@
     if (t.closest && t.closest('#v-aip') && t.hasAttribute && t.hasAttribute('data-phq')) { S.phq = t.value; refreshPh(); return }
     if (t.closest && t.closest('#v-aip') && t.hasAttribute && t.hasAttribute('data-chg')) { S.chg = t.value; var o = $('#apOut'); if (o) o.innerHTML = top(result()); return }
     if (!t.closest || !t.closest('#v-aip') || !t.dataset.ap) return; var k = t.dataset.ap;
-    S[k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value; if (k === 'pc') { S.ms = ''; S.act = ''; S.ph = null; S.mdays = 0 } if (k === 'ms') { S.act = ''; var x = proj(), m = x && x.P.tasks.filter(function (q) { return q.w === S.ms })[0]; S.days = baseDelay(m) || S.days }
+    S[k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value; if (k === 'pc') { S.ms = ''; S.act = ''; S.ph = null; S.mdays = 0; S.ran = false; if (window.gsSet) { gsSet(String(S.pc)); return } } if (k === 'ms') { S.act = ''; var x = proj(), m = x && x.P.tasks.filter(function (q) { return q.w === S.ms })[0]; S.days = baseDelay(m) || S.days }
     render();
   });
   var v0 = document.getElementById('v-aip'); if (v0) new MutationObserver(function () { if (v0.classList.contains('active') && !v0._r) { v0._r = 1; render() } if (!v0.classList.contains('active')) v0._r = 0 }).observe(v0, { attributes: true, attributeFilter: ['class'] });
