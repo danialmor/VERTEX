@@ -13,8 +13,8 @@ for(const [a,b] of blocks){for(let i=a;i<b;i++)inJS[i]=1;const code=s.slice(a,b)
  const T=i=>toks[i]?code.slice(toks[i].start,toks[i].end):'';
  // header-alias arrays: array literal mixing Persian strings with English column words
  let stack=[];
- toks.forEach((k,i)=>{const raw=T(i);if(raw==='['){stack.push({i,ss:[]});return}if(raw===']'){const fr=stack.pop();if(fr){const vals=fr.ss.map(x=>x[1]);if(vals.some(v=>FA.test(v))&&vals.some(v=>/^'(Start|Finish|Duration|Progress|Name|WBS|% ?Complete|Start Date|End|Task Name|Baseline)/i.test(v)))vals.forEach(v=>keep.add(v.slice(1,-1)))}return}
-  if(k.type.label!=='string'||!FA.test(raw))return;if(stack.length)stack[stack.length-1].ss.push([i,raw]);
+ toks.forEach((k,i)=>{const raw=T(i);if(raw==='['){stack.push({i,ss:[]});return}if(raw===']'){const fr=stack.pop();if(fr){const vals=fr.ss.map(x=>x[1]);if(vals.some(v=>FA.test(v))&&vals.some(v=>/^['"](start|finish|end|duration|progress|name|wbs|% ?complete|percent complete|task name|baseline|summary|weight|critical|predecessors|resource names|outline level|status|code|title|unit|cause|date|days)/i.test(v)))vals.forEach(v=>keep.add(v.slice(1,-1)))}return}
+  if(k.type.label==='string'&&stack.length)stack[stack.length-1].ss.push([i,raw]);if(k.type.label!=='string'||!FA.test(raw))return;
   const prev=[T(i-3),T(i-2),T(i-1)].join(' '),next=T(i+1),val=raw.slice(1,-1);
   if(CMP.test(prev)||/^(===|!==|==)$/.test(next)||(next===':'&&/^[{,]$/.test(T(i-1)))||(T(i-1)==='('&&/^(has|indexOf|includes|replace|split|test)$/.test(T(i-2)))||(T(i-1)===','&&T(i-3)==='replace'))keep.add(val);
 
