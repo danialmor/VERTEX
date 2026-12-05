@@ -1,0 +1,13 @@
+/* VX-096 phone layout for /msp-bi/m/ — scoped to html.vx-m so the desktop page is untouched. */
+html.vx-m,html.vx-m body{overflow-x:hidden;max-width:100vw}
+html.vx-m #v-dash>.wkbar{flex-wrap:wrap!important;row-gap:8px}
+html.vx-m #v-dash #dashPg{order:9!important;flex:1 0 100%!important;max-width:100%;overflow-x:auto;white-space:nowrap;display:flex;flex-wrap:nowrap}
+html.vx-m #dashPg button,html.vx-m .seg button,html.vx-m .seg2 button,html.vx-m #fiTabs button{white-space:nowrap;flex:none;border-radius:999px!important;min-height:34px;padding:6px 12px}
+html.vx-m .wkbar>h1{font-size:22px!important}
+html.vx-m .vtools{flex-wrap:wrap}
+html.vx-m .card,html.vx-m section,html.vx-m main>div{min-width:0;max-width:100%}
+html.vx-m table{display:block;max-width:100%;overflow-x:auto}
+html.vx-m .tw,html.vx-m .dscroll{overflow-x:auto;max-width:100%}
+html.vx-m [class*=grid],html.vx-m .pdg,html.vx-m .tg{grid-template-columns:minmax(0,1fr)!important}
+html.vx-m img,html.vx-m svg{max-width:100%}
+html.vx-m #vxTpl .tg{grid-template-columns:1fr!important}

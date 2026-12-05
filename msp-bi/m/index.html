@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VERTEX · Projects (mobile)</title>
+<meta name="theme-color" content="#14161c"><style>body{margin:0;background:#14161c;color:#e9ecf3;font:14px system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}</style></head>
+<body><div id="ld">Loading…</div>
+<script>
+/* VX-096 mobile address: /msp-bi/m/ runs the SAME dashboard app (one codebase, same data and permissions),
+   with <base href="../"> so every relative file still resolves, and html.vx-m which switches on the phone layout (m/mobile.css). */
+(function(){try{localStorage.removeItem('vxDesk')}catch(e){}
+ fetch('../index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+  var inj='<base href="../"><script>window.VX_MOBILE=1;document.documentElement.classList.add("vx-m")<\/script><link rel="stylesheet" href="m/mobile.css?v=1">';
+  h=h.replace(/<head([^>]*)>/i,function(m){return m+inj});
+  document.open();document.write(h);document.close()}).catch(function(){location.replace('../?desktop=1')})})();
+</script></body></html>

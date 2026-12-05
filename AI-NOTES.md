@@ -129,3 +129,8 @@
 - Schedule details: the red delay status chip opens the same breakdown.
 - Finding 2026-12-05 (Sajad 1009, Sarzamin): 116 d comes from the schedule file, not the dashboard — start +21 d, excavation waits until 1405/10/03,
   and excavation 15→32 d, debris hauling 3→36 d, foundation and shoring longer than first plan; most of it is forecast, not yet happened.
+
+## Mobile address (VX-096, msp-bi)
+- Phones (iPhone/Android Mobile UA, or touch screen narrower than 600px) are sent from /msp-bi/ to /msp-bi/m/ (query and #hash kept). iPad stays on desktop.
+- /msp-bi/m/ is a shell that loads ../index.html with `<base href="../">`, `window.VX_MOBILE=1` and `html.vx-m`; phone CSS lives in msp-bi/m/mobile.css (scoped to html.vx-m). One codebase, same data and permissions.
+- `?desktop=1` keeps a phone on the desktop page (remembered in localStorage vxDesk; opening /m/ clears it).
