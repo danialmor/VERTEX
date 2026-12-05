@@ -42,3 +42,15 @@ html.vx-m #vxai.open .log :is(.u,.user,[data-role=user]){background:var(--primar
 html.vx-m #vxai.open .log :is(.a,.bot,.assistant,[data-role=assistant]){background:var(--glass2)!important;color:var(--ink)!important}
 html.vx-m #vxai.open,html.vx-m #vxai.open *{unicode-bidi:plaintext}
 html.vx-m .mrec .mreca{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--glass2);color:var(--ink);margin:6px 0}
+/* VX-100 supervisor: fixed own project · PM: 6-project board */
+html.vx-m .mpfix{display:inline-block;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+html.vx-m .mpmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:6px 0 10px}
+html.vx-m .mpmk>div{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+html.vx-m .mpmk small{font-size:11px;opacity:.7}html.vx-m .mpmk b{font-size:18px}
+html.vx-m .mpmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+html.vx-m .mpmc{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--card,var(--glass));border:1px solid var(--line);border-top:3px solid var(--st);cursor:pointer;min-width:0}
+html.vx-m .mpmh{display:flex;align-items:center;justify-content:space-between;gap:6px}html.vx-m .mpmh b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.vx-m .mpmh i{width:9px;height:9px;border-radius:50%;background:var(--st);flex:none}
+html.vx-m .mpmr{display:grid;grid-template-columns:42px 1fr 34px;align-items:center;gap:4px;font-size:11px}html.vx-m .mpmr .mbr{margin:0;height:6px}html.vx-m .mpmr em{font-style:normal;text-align:end;font-weight:600}
+html.vx-m .mpmf{display:flex;justify-content:space-between;font-size:11px;opacity:.9;gap:4px}
+html.vx-m .mpmc{gap:3px;padding:8px 9px}html.vx-m .mpmh b{font-size:13.5px}html.vx-m .mpmr{font-size:10.5px;grid-template-columns:36px 1fr 30px}html.vx-m .mpmf{font-size:10.5px}
+html.vx-m .mpmk>div{padding:6px 9px}html.vx-m .mpmk b{font-size:16px}
