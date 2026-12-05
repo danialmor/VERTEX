@@ -121,3 +121,11 @@
 - WBS levels: level 1 = first real WBS level (a single project-summary row is not a level). Each level is classified group / activity / location / phase / other from the names (trade words, place words, repetition) + AI second opinion. Confident → saved automatically; unsure → «How is this schedule organised?» dialog. Saved per project in cloud doc msp-struct {p:{code:{levels,main,by}}}.
 - Main level is used by: dashboard groups (A.groups), stage detection, progress-by-group tiles, AI Planner phase list, Project data «Schedule structure» card (Review button). API VXSTRUCT.main(code) / mainD(P) (parser depth).
 - Free sign-up: Start free → Free plan (1 project) → msp-bi/?start=1#files.
+
+## Delay explainer (VX-095, msp-bi)
+- `VX_SLIP(code)` / `VX_SLIPTXT(code)`: split a project's finish slip (current finish − first-plan finish) into driving activities
+  (late start/waiting vs longer duration, already-happened vs forecast). Walks leaves in start order, crediting each rise of the running slip.
+- Fed into `vxAiPack(q)` for the selected project or any project named/coded in the question, so the AI assistant can answer "why is X delayed?".
+- Schedule details: the red delay status chip opens the same breakdown.
+- Finding 2026-12-05 (Sajad 1009, Sarzamin): 116 d comes from the schedule file, not the dashboard — start +21 d, excavation waits until 1405/10/03,
+  and excavation 15→32 d, debris hauling 3→36 d, foundation and shoring longer than first plan; most of it is forecast, not yet happened.
