@@ -24,3 +24,19 @@ html[data-theme="light"] .app .send{color:white}
 .app .integration[data-tone] svg{width:19px;height:19px}
 .app .avatar{background:#365fb3}.app .avatar[data-person="S"]{background:#137e66}.app .avatar[data-person="M"]{background:#a55b19}.app .avatar[data-person="Y"]{background:#7650b8}
 .app .tools button:disabled,.app .composer button:disabled{opacity:.55}
+
+/* Vivid accents, preserving neutral navy surfaces and readable light mode. */
+html[data-theme="dark"] .app{--tone-blue:#629cff;--tone-cyan:#21e9ff;--tone-green:#29efa0;--tone-amber:#ffac38;--tone-violet:#be91ff;--tone-rose:#ff75aa;--tone-yellow:#ffe04b}
+.app .workspace[data-tone]{background:color-mix(in srgb,var(--item-tone) 32%,var(--glass2));border-color:color-mix(in srgb,var(--item-tone) 78%,transparent)}
+.app .workspace.selected{background:color-mix(in srgb,var(--item-tone) 43%,var(--glass2))}
+.app .workspace:hover{background:color-mix(in srgb,var(--item-tone) 43%,var(--glass2))}
+.app .workspace svg{width:25px;height:25px;stroke-width:2.2}
+.app .channel[data-tone] svg{width:19px;height:19px;stroke-width:2.1}
+.app .channel.selected{background:color-mix(in srgb,var(--item-tone,var(--accent)) 31%,var(--glass2));box-shadow:inset 4px 0 var(--item-tone,var(--accent))}
+.app .integration[data-tone] svg{width:21px;height:21px;stroke-width:2.2;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--item-tone) 22%,transparent))}
+.app .dm-dot{background:color-mix(in srgb,var(--item-tone) 39%,var(--glass2))}
+.app .bigicon[data-tone]{background:color-mix(in srgb,var(--item-tone) 34%,var(--glass2))}
+.app .samplefile svg{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tone-amber) 35%,transparent))}
+html[data-theme="dark"] .app .send{background:#629cff;color:#101e32}
+html[data-theme="light"] .app .workspace[data-tone]{background:color-mix(in srgb,var(--item-tone) 13%,var(--glass2))}
+html[data-theme="light"] .app .channel.selected{background:color-mix(in srgb,var(--item-tone,var(--accent)) 15%,var(--glass2))}
