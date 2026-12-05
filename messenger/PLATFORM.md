@@ -8,3 +8,6 @@ Deployment instructions: https://github.com/danialmor/fluxer/blob/main/vertex/RE
 
 ## Workspace preview UI
 Compact workspace rail, searchable channel list, member panel, sample conversation and attachment, shared light/dark theme, and in-memory composer. Call and attachment controls remain disabled. This is not the original Fluxer client.
+
+## Color system
+Messenger uses soft navy surfaces in dark mode (including when the ecosystem selects a pure-black theme). Workspace and channel accents are centralized in `messenger-colors.css`; inline SVG icons use single-color outlines. Light mode remains available. No external icon assets are required.

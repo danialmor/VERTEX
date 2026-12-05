@@ -189,3 +189,6 @@ Every dashboard tab uses the Project Control header: `.head` row = title (`<h1>W
 
 ## 17. Promotional landing (owner-approved V3, 2026-12-02)
 The root `index.html` is the approved English-first long-scroll dark marketing page, not an application workspace. Its approved editorial typography, spacing, illustrative dashboards, scroll behavior, and visual design are an explicit exception to the application-frame layout and two-theme rules above. Keep the existing session redirect, official brand root, translation engine and sign-in route. Clearly distinguish illustrative data and future capabilities; free plan availability depends on subscription activation. Do not apply this exception to any application or control panel.
+
+## Messenger color exception (owner approved 2026-12-05)
+Messenger dark mode retains soft navy and blue-gray surfaces rather than pure black, including when the shared Theme project selects Obsidian or Onyx. Individual single-color outline icons may use coordinated semantic accent colors. This exception is limited to Messenger; other platforms retain the shared theme behavior.

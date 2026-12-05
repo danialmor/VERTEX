@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.44.0",
+    "version": "6.44.1",
     "changelog": [
+      {
+        "v": "6.44.1",
+        "date": "1405/09/14",
+        "title": "Messenger navy palette and colored icons",
+        "items": [
+          "Use soft navy and blue-gray surfaces in Messenger dark mode, including when the shared theme selects pure black.",
+          "Add coordinated single-color SVG accents for workspaces, channels, contacts, controls and integration icons; preserve the light theme."
+        ]
+      },
       {
         "v": "6.44.0",
         "date": "1405/09/14",
@@ -1200,9 +1209,18 @@
       ]
     },
     "messenger": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "path": "messenger/",
       "changelog": [
+        {
+          "v": "1.2.1",
+          "date": "1405/09/14",
+          "title": "Messenger navy palette and colored icons",
+          "items": [
+            "Use soft navy and blue-gray surfaces in Messenger dark mode, including when the shared theme selects pure black.",
+            "Add coordinated single-color SVG accents for workspaces, channels, contacts, controls and integration icons; preserve the light theme."
+          ]
+        },
         {
           "v": "1.2.0",
           "date": "1405/09/14",
@@ -2861,6 +2879,24 @@
       "desc": "Refine the preview into a compact messenger workspace with channel search, member panel, conversation header and sample attachment. Add accessible workspace icons, theme switching and preview-only composer; calls and uploads remain disabled until backend deployment.",
       "files": [
         "messenger/index.html"
+      ],
+      "links": [
+        "ecosystem"
+      ],
+      "check": [
+        "messenger/"
+      ]
+    },
+    {
+      "code": "MS-005",
+      "name": "Messenger navy palette and colored icons",
+      "platform": "messenger",
+      "since": "1.2.1",
+      "status": "live",
+      "desc": "Use soft navy and blue-gray surfaces in Messenger dark mode, including when the shared theme selects pure black. Add coordinated single-color SVG accents for workspaces, channels, contacts, controls and integration icons; preserve the light theme.",
+      "files": [
+        "messenger/index.html",
+        "messenger/messenger-colors.css"
       ],
       "links": [
         "ecosystem"
