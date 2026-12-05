@@ -41,3 +41,6 @@ A line built from two sources (Persian text + English words) used to be skipped 
 
 ## FreeLLMAPI
 Router rule: for `task:'translate'` a provider whose name or URL contains «freellm» (or tagged task=translate) is tried first. FreeLLMAPI is a self-hosted Node server (pools free tiers of Groq, Gemini, Mistral, OpenRouter…); it cannot run on GitHub Pages or the Cloudflare worker. Once hosted, add it in Control panel › AI with the «FreeLLMAPI» preset (base URL `https://<host>/v1`, model `auto`, its unified key).
+
+## Ready-made translation first (2026-12-05) — translator/mt.js
+Order for every missing line: glossary exact match → the device's own translator (Chrome Translator API, offline) → Google Translate public endpoint (no key, batched) → MyMemory (no key) → only what is still missing goes to the AI channel. Keep-terms (WBS, SPI, product names) are protected with markers so services never translate them. Stats per session are shown on the Translator page.

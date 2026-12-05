@@ -91,6 +91,15 @@
     return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=432'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
   }
   function parse(a, n) { var m = String(a || '').match(/\{[\s\S]*\}/); if (!m) return null; try { var j = JSON.parse(m[0]); if (!Array.isArray(j.t) || j.t.length !== n) return null; return j } catch (e) { return null } }
+  function needMT() { if (window.VXMT) return Promise.resolve(window.VXMT); return new Promise(function (res) { var s = document.createElement('script'); s.src = ROOT + 'translator/mt.js?v=1'; s.onload = function () { res(window.VXMT || null) }; s.onerror = function () { res(null) }; document.head.appendChild(s) }) }
+  /* step 1: ready-made translation services (device translator, Google, MyMemory) — step 2: the AI only for what they could not do */
+  async function runMT(batch) {
+    var MT = await needMT(); if (!MT) return batch; var left = [], by = {};
+    batch.forEach(function (b) { var sl = srcLang(b[1].s) || 'en'; (by[sl] = by[sl] || []).push(b) });
+    for (var sl in by) { var B = by[sl], out = []; try { out = await MT.translate(B.map(function (b) { return b[1].s }), sl, lang === 'en' ? 'en' : lang, GLO.terms || []) } catch (e) { out = [] }
+      B.forEach(function (b, i) { var t = out[i]; if (t && !((lang === 'fa' || lang === 'ar') && mixed(t))) learn(b[0], t, b[1]); else left.push(b) }) }
+    return left;
+  }
   async function run(AI, batch, depth) {
     var lines = batch.map(function (b, i) { return (i + 1) + '. ' + b[1].s.replace(/\s+/g, ' ') }).join('\n'), j = null;
     try { j = parse(await AI.ask(lines, sys(), { raw: true, task: 'translate', max: Math.min(4000, 400 + lines.length * 3) }), batch.length) } catch (er) { j = null }
@@ -101,11 +110,11 @@
   async function pump() {
     if (busy || !PEND.size) return; busy = true;
     try {
-      var AI = await needAI(); if (!AI) return;
+      var depth0 = 0, AI = await needAI();
       for (var guard = 0; PEND.size && guard < 40; guard++) {
         var batch = [], chars = 0; for (var e of PEND) { if (e[1].fail >= 3 || e[1].wait > Date.now()) continue; if (batch.length >= 24 || chars > 2000) break; batch.push(e); chars += e[1].s.length }
         if (!batch.length) break;
-        await run(AI, batch, 0); batch.forEach(function (b) { if (MEM[b[0]] != null || b[1].fail >= 3) PEND.delete(b[0]) }); save();
+        var rest = depth0 ? batch : await runMT(batch); if (rest.length && AI) await run(AI, rest, 0); if (rest.length && !AI) rest.forEach(function (b) { b[1].fail = 3 }); batch.forEach(function (b) { if (MEM[b[0]] != null || b[1].fail >= 3) PEND.delete(b[0]) }); save();
       }
     } finally { busy = false; var nx = [...PEND.values()].filter(function (p) { return (p.fail || 0) < 3 }); if (nx.length) setTimeout(pump, nx.some(function (p) { return !(p.wait > Date.now()) }) ? 500 : 15000) }
   }

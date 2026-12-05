@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark light">
 <title>Translator · VERTEX</title>
 <link rel="icon" data-brand="favicon" href="data:,">
-<script src="../shared/brand.js"></script><script src="../shared/auth.js?v=1796460000"></script>
+<script src="../shared/brand.js"></script><script src="mt.js?v=1"></script><script src="../shared/auth.js?v=1796460000"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Vazirmatn:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f3f5fa;--card:#fff;--card2:#eef1f7;--ink:#141a2b;--mut:#5d6884;--line:rgba(30,45,80,.12);--acc:#5b8cff;--ok:#2fb67c;--warn:#e0a400;--bad:#ef5b5b;--f:Outfit,Vazirmatn,system-ui,sans-serif}
@@ -65,7 +65,7 @@ td.tr div{min-height:24px;padding:2px 6px;border-radius:8px;outline:none;word-br
       <div class="tw"><table><thead><tr><th>Source (as written in the app)</th><th id="thL">Translation</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
     <div class="side">
-      <div class="card"><h2>AI channel for translation</h2><div class="pv" id="pv"></div>
+      <div class="card"><h2>Translation channel <small>ready services first, AI last</small></h2><div class="pv" id="pv"></div>
         <p class="mu" id="fl"></p></div>
       <div class="card" data-notr translate="no"><h2>Glossary <small id="gcnt"></small></h2><div class="tw"><div class="gl" id="gl"></div></div>
         <div class="add"><input id="gEn" placeholder="Term in English" autocomplete="off"><input id="gTr" placeholder="Fixed translation (empty = keep)" autocomplete="off"><button type="button" class="btn" id="gAdd">Add</button></div></div>
@@ -114,18 +114,23 @@ function render(){stats();langs();var R=rowsFor(),rtl=LANGS[S.lang][1]==='rtl';$
 function glossary(){var T=S.glo.terms||[];$('#gcnt').textContent=T.length+' terms';$('#gl').innerHTML=T.slice().sort(function(a,b){return a.en.localeCompare(b.en)}).map(function(g,i){var tr=g.keep?'keep as is':(g[S.lang]||(g.auto?'auto':''));return '<div><span><b>'+esc(g.en)+'</b> → '+esc(tr)+'</span><button type="button" data-gdel="'+esc(g.en)+'" aria-label="Remove '+esc(g.en)+'">×</button></div>'}).join('')}
 function route(){var R=[];try{R=window.VXAI_ROUTE?VXAI_ROUTE():[]}catch(e){}var fl=R.some(function(p){return /freellm/i.test(p.name+' '+p.id)});
   $('#pv').innerHTML=R.length?R.map(function(p,i){return '<div><span class="dot'+(p.coolDownUntil?' cool':p.ms==null?' unk':'')+'"></span><b>'+(i+1)+'. '+esc(p.name)+'</b><small>'+(p.coolDownUntil?'resting until '+new Date(p.coolDownUntil).toLocaleTimeString():p.ms!=null?(p.ms/1000).toFixed(1)+' s':'not measured')+'</small></div>'}).join(''):'<div><span class="dot unk"></span><b>Loading AI channel…</b></div>';
-  $('#fl').innerHTML=fl?'FreeLLMAPI is connected and is used first for translation.':'FreeLLMAPI is not connected. It pools free AI tiers behind one key; it must run on a server you host. When it is running, add it in Control panel › AI (preset «FreeLLMAPI») and the translator uses it first automatically.'}
+  var ms=window.VXMT?VXMT.stats():null;$('#fl').innerHTML=(ms?'<b>Translation services this session:</b> glossary '+ms.glossary+' · device '+ms.device+' · Google '+ms.google+' · MyMemory '+ms.mymemory+' · left for AI '+ms.failed+'<br>':'')+(fl?'FreeLLMAPI is connected and is used first for translation.':'FreeLLMAPI is not connected. It pools free AI tiers behind one key; it must run on a server you host. When it is running, add it in Control panel › AI (preset «FreeLLMAPI») and the translator uses it first automatically.')}
 /* actions */
 function lines(b){return b.map(function(x,i){return (i+1)+'. '+x[1].replace(/\s+/g,' ')}).join('\n')}
 function sys(L){var g=(S.glo.terms||[]).slice(0,200).map(function(t){var tr=t.keep?'(keep as is)':(t[L]||'');return t.en+(tr?' => '+tr:'')}).join('\n');
   return 'You are the VERTEX translation engine for a construction project-management and BIM software ecosystem. Translate user-interface strings (each line is in English or Persian, sometimes mixed) into '+NAMES[L]+'. The whole line must end up in that language: translate every English or Persian word except product names and codes. Natural short UI wording; keep placeholders, numbers, dates, URLs, file names and product names (VERTEX, Microsoft Project, Revit, Excel, Cloudflare) unchanged; '+(L==='fa'?'use correct Persian half-space (ZWNJ); ':'')+'follow the glossary exactly:\n'+(g||'(empty)')+'\nAnswer JSON only: {"t":["translation 1",…]} with exactly one item per input line, same order.'}
 async function ai(b,L){var a=await VXAI.ask(lines(b),sys(L),{raw:true,task:'translate',max:Math.min(4000,400+lines(b).length*3)});var m=String(a||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');var j=JSON.parse(m[0]);if(!Array.isArray(j.t)||j.t.length!==b.length)throw new Error('count');return j.t}
+async function both(b,L){var out=new Array(b.length).fill(null),groups={};b.forEach(function(x,i){var sl=srcLang(x[1])||'en';(groups[sl]=groups[sl]||[]).push(i)});
+  for(var sl in groups){var ix=groups[sl];try{var r=await VXMT.translate(ix.map(function(i){return b[i][1]}),sl,L,S.glo.terms||[]);ix.forEach(function(i,n){var t=r[n];if(t&&!((L==='fa'||L==='ar')&&mixed(t)))out[i]=t})}catch(e){}}
+  var left=b.map(function(x,i){return i}).filter(function(i){return !out[i]});
+  if(left.length&&window.VXAI&&VXAI.ask){try{var t=await ai(left.map(function(i){return b[i]}),L);left.forEach(function(i,n){out[i]=t[n]})}catch(e){}}
+  return out}
 async function save(L,add){var cur=await get('tr-'+L)||{t:0,m:{}},m=Object.assign({},cur.m||{},add),t=Math.max(Date.now(),(cur.t||0)+1);
   var r=await fetch(CLOUD+'/doc/tr-'+L,{method:'PUT',headers:{'Content-Type':'application/json','X-If-T':String(cur.t||0)},body:JSON.stringify({t:t,lang:L,m:m})});var j={};try{j=await r.json()}catch(e){}if(j&&j.ok===false)return save(L,add);
   if(L===S.lang)S.mem=m;try{var lk='vxTr:'+L,loc=JSON.parse(localStorage.getItem(lk)||'{}');localStorage.setItem(lk,JSON.stringify(Object.assign(loc,add)))}catch(e){}return r.ok}
 async function goMissing(){if(S.busy)return;if(!window.VXAI||!VXAI.ask){toast('AI channel is still loading');return}var L=S.lang,todo=Object.keys(S.src).filter(function(k){return needs(S.src[k],L)&&(S.mem[k]==null||((L==='fa'||L==='ar')&&mixed(S.mem[k])&&!S.ed[L+'|'+k]))}).map(function(k){return [k,S.src[k]]});
   if(!todo.length){toast('Nothing missing in '+LANGS[L][0]);return}S.busy=true;$('#go').disabled=true;var pg=$('#prog');pg.hidden=false;var done=0,fail=0;
-  for(var i=0;i<todo.length;i+=20){var b=todo.slice(i,i+20),add={};try{var t=await ai(b,L);b.forEach(function(x,j){var v=String(t[j]||'').replace(/^\d+\.\s*/,'').trim();if(v)add[x[0]]=v})}catch(e){fail+=b.length;if(/no provider|resting|balance|limit/i.test(String(e.message||e))&&!done){toast('AI channel unavailable: '+String(e.message||e).slice(0,90));break}}
+  for(var i=0;i<todo.length;i+=20){var b=todo.slice(i,i+20),add={};try{var t=await both(b,L);b.forEach(function(x,j){var v=String(t[j]||'').replace(/^\d+\.\s*/,'').trim();if(v)add[x[0]]=v})}catch(e){fail+=b.length;if(/no provider|resting|balance|limit/i.test(String(e.message||e))&&!done){toast('AI channel unavailable: '+String(e.message||e).slice(0,90));break}}
     if(Object.keys(add).length){await save(L,add);done+=Object.keys(add).length}pg.firstChild.style.width=Math.round((i+b.length)/todo.length*100)+'%';$('#go').textContent='Translating… '+done+'/'+todo.length;stats()}
   S.busy=false;$('#go').disabled=false;$('#go').textContent='Translate missing';pg.hidden=true;S.cov[L]=null;render();coverage();toast(done+' translated'+(fail?' · '+fail+' failed, try again later':''))}
 async function edit(k,v){var L=S.lang;v=v.trim();if(!v||v===S.mem[k])return;var add={};add[k]=v;await save(L,add);var e=await get('tr-edits')||{t:0,e:{}},ee=Object.assign({},e.e||{});ee[L+'|'+k]=Date.now();await fetch(CLOUD+'/doc/tr-edits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:Date.now(),e:ee})});S.ed=ee;toast('Saved for everyone');render()}
