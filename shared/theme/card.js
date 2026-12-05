@@ -11,16 +11,17 @@
   function build() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     box = document.createElement('div'); box.id = 'vxtc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Themes');
-    box.innerHTML = '<div class="hd"><b>Themes</b><span class="ms" data-ms></span><span class="sp"></span><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button><a href="' + LAB + '" target="_blank" rel="noopener">Open full page ↗</a><button type="button" class="x" data-x aria-label="Close">×</button></div><iframe title="Theme project" loading="lazy"></iframe>';
+    box.innerHTML = '<div class="hd"><b>Themes</b><span class="ms" data-ms></span><span class="sp"></span><button type="button" data-orig title="The original VERTEX design (warm gradient, no Theme project)">VERTEX original</button><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button><a href="' + LAB + '" target="_blank" rel="noopener">Open full page ↗</a><button type="button" class="x" data-x aria-label="Close">×</button></div><iframe title="Theme project" loading="lazy"></iframe>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-x')) return close();
+      if (b.hasAttribute('data-orig')) { var sd = el.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; if (window.VXTHEME) VXTHEME.set(sd, 'vertex'); var ms0 = box.querySelector('[data-ms]'); if (ms0) ms0.textContent = 'VERTEX original applied (' + sd + ') ✓'; b.classList.add('on'); return }
       if (b.dataset.m) { el.setAttribute('data-theme', b.dataset.m); try { localStorage.setItem('vx.theme', b.dataset.m) } catch (x) { } mark() }
     });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('on')) close() });
   }
-  function mark() { if (!box) return; var d = el.getAttribute('data-theme') === 'dark';[].forEach.call(box.querySelectorAll('[data-m]'), function (b) { b.classList.toggle('on', (b.dataset.m === 'dark') === d) }) }
+  function mark() { if (!box) return; var d = el.getAttribute('data-theme') === 'dark'; try { var c = window.VXTHEME && VXTHEME.get(), ob = box.querySelector('[data-orig]'); if (ob) ob.classList.toggle('on', !!c && (d ? c.dark : c.light) === 'vertex') } catch (x) { }[].forEach.call(box.querySelectorAll('[data-m]'), function (b) { b.classList.toggle('on', (b.dataset.m === 'dark') === d) }) }
   function open() { if (!box) build(); var f = box.querySelector('iframe'); if (!f.src) { f.src = LAB + '?embed=vertex'; t0 = Date.now() } box.classList.add('on'); mark() }
   function close() { if (box) box.classList.remove('on') }
   addEventListener('message', function (e) {

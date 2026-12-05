@@ -9,7 +9,7 @@
   var get = function () { var d = { light: 'ice', dark: 'obsidian' }; try { var x = JSON.parse(localStorage.getItem('vxThemeRepo') || 'null'); if (x && typeof x === 'object') { if (!x.light) x.light = d.light; if (!x.dark) x.dark = d.dark; return x } } catch (e) { } return d };
   var cfg = get(), el = document.documentElement, ready = null;
   var isDark = function () { return el.getAttribute('data-theme') === 'dark' };
-  var on = function () { return !!(isDark() ? cfg.dark : cfg.light) };
+  var on = function () { var id = isDark() ? cfg.dark : cfg.light; return !!id && id !== 'vertex' };   /* 'vertex' = VERTEX's own original look, chosen on purpose */
   function load() {
     if (ready) return ready;
     ready = new Promise(function (res) {
