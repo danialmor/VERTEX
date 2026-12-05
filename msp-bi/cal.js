@@ -68,5 +68,5 @@
     if (t.hasAttribute('data-wa') || t.hasAttribute('data-wb')) { var a = $('#v-cal [data-wa]').valueAsNumber, b = $('#v-cal [data-wb]').valueAsNumber, r = $('#v-cal [data-wr]'); if (a && b && r) r.textContent = workDays(Math.min(a, b), Math.max(a, b)) + ' working days (' + (Math.round(Math.abs(b - a) / DAY) + 1) + ' calendar days)' }
   });
   var v0 = document.getElementById('v-cal'); if (v0) new MutationObserver(function () { if (v0.classList.contains('active') && !v0._r) { v0._r = 1; render() } if (!v0.classList.contains('active')) v0._r = 0 }).observe(v0, { attributes: true, attributeFilter: ['class'] });
-  window.VXCAL = { holiday: holiday, hoursOn: hoursOn, workDays: workDays, render: render };
+  window.VXWORKCAL = { holiday: holiday, hoursOn: hoursOn, workDays: workDays, render: render };   // not VXCAL: that name is the shared calendar converter (shared/cal.js)
 })();

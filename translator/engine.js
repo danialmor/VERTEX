@@ -53,7 +53,13 @@
     return w.some(function (x) { return !keep[x.toLowerCase()] && !/^[A-Z0-9]{2,6}$/.test(x) && !/^(VERTEX|MSP|MPP|BIM|WBS|SPI|CPI|EVM|PDF|Excel|Revit|AutoCAD|Cloudflare|GitHub|AI)$/i.test(x) }) }
   function skipEl(el) { for (var e = el; e && e !== de; e = e.parentElement) { if (SKIP.test(e.tagName) || e.getAttribute('translate') === 'no' || e.hasAttribute('data-notr') || (e.classList && e.classList.contains('notranslate')) || e.isContentEditable) return true } return false }
   var SRC = {}, srcDirty = 0;
-  function want(s, apply) { var t = s.trim(), k = key(t); if (!SRC[k]) { SRC[k] = t; srcDirty = 1 } if (MEM[k] != null) { apply(MEM[k]); return } var p = PEND.get(k); if (!p) PEND.set(k, p = { s: t, cb: [] }); p.cb.push(apply) }
+  /* one waiting callback per target (node or node+attribute), not one per re-render: big pages re-render the same
+     nodes many times; keeping every callback grew memory until the tab crashed. Targets that left the page are dropped. */
+  var PMAX = 4000;
+  function want(s, apply, tgt, slot) { var t = s.trim(), k = key(t); if (!SRC[k]) { SRC[k] = t; srcDirty = 1 } if (MEM[k] != null) { apply(MEM[k]); return }
+    var p = PEND.get(k); if (!p) { if (PEND.size >= PMAX) return; PEND.set(k, p = { s: t, cb: new Map() }) }
+    p.cb.set(tgt ? (slot ? tgt[slot] || (tgt[slot] = {}) : tgt) : apply, apply);
+    if (p.cb.size > 50) { for (var e of p.cb) { var n = e[0]; if (n && n.nodeType && !n.isConnected) p.cb.delete(n) } } }
 
   function scan(root) {
     if (!root || (root.nodeType === 1 && skipEl(root))) return;
@@ -69,11 +75,11 @@
     if (lang !== 'fa' && lang !== 'ar' && DIG.test(n.nodeValue) && !/[\u0600-\u06EF\u06FA-\u06FF]/.test(n.nodeValue.replace(/[٪٫٬]/g, ''))) { n.__vx = 1; n.nodeValue = latin(n.nodeValue); return }   // Persian digits only → Latin digits, no AI needed
     var orig = src.has(n) ? src.get(n) : n.nodeValue; if (!english(orig)) { if (DATE_RE.test(n.nodeValue)) { DATE_RE.lastIndex = 0; var cv = calStr(n.nodeValue); if (cv !== n.nodeValue) { n.__vx = 1; n.nodeValue = cv } } DATE_RE.lastIndex = 0; return } src.set(n, orig);
     var lead = orig.match(/^\s*/)[0], tail = orig.match(/\s*$/)[0];
-    want(orig, function (tr) { var v = calStr(lead + tr + tail); if (n.nodeValue !== v) { n.__vx = 1; n.nodeValue = v; done++ } });
+    want(orig, function (tr) { if (!n.isConnected) return; var v = calStr(lead + tr + tail); if (n.nodeValue !== v) { n.__vx = 1; n.nodeValue = v; done++ } }, n);
   }
   function attrs(el) {
     if (skipEl(el)) return;
-    ATTRS.forEach(function (a) { var v = el.getAttribute(a), sk = '__vxa_' + a; if (!v) return; if (el[sk] && el[sk].tr === v) return; var orig = (el[sk] && el[sk].tr !== v) ? v : (el[sk] ? el[sk].o : v); if (!english(orig)) return; want(orig, function (tr) { el[sk] = { o: orig, tr: tr }; el.setAttribute(a, tr) }) });
+    ATTRS.forEach(function (a) { var v = el.getAttribute(a), sk = '__vxa_' + a; if (!v) return; if (el[sk] && el[sk].tr === v) return; var orig = (el[sk] && el[sk].tr !== v) ? v : (el[sk] ? el[sk].o : v); if (!english(orig)) return; want(orig, function (tr) { el[sk] = { o: orig, tr: tr }; el.setAttribute(a, tr) }, el, '__vxk_' + a) });
     if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && english(el.value || '')) { var ov = el.value; want(ov, function (tr) { el.value = tr }) }
   }
 
@@ -118,7 +124,7 @@
       }
     } finally { busy = false; var nx = [...PEND.values()].filter(function (p) { return (p.fail || 0) < 3 }); if (nx.length) setTimeout(pump, nx.some(function (p) { return !(p.wait > Date.now()) }) ? 500 : 15000) }
   }
-  function learn(k, tr, p) { if (lang !== 'fa' && lang !== 'ar') tr = latin(tr); MEM[k] = tr; dirty[k] = tr; (p.cb || []).forEach(function (f) { try { f(tr) } catch (e) { } }) }
+  function learn(k, tr, p) { if (lang !== 'fa' && lang !== 'ar') tr = latin(tr); MEM[k] = tr; dirty[k] = tr; (p.cb || new Map()).forEach(function (f) { try { f(tr) } catch (e) { } }) }
   function addTerms(L) { var have = {}; (GLO.terms || []).forEach(function (g) { have[g.en.toLowerCase()] = 1 }); var add = L.filter(function (x) { return typeof x === 'string' && x.length < 60 && !have[x.toLowerCase()] }).slice(0, 20); if (!add.length) return; GLO.terms = (GLO.terms || []).concat(add.map(function (x) { return { en: x, auto: 1 } })); GLO.dirty = 1 }
 
   /* cloud memory: merge with what others saved meanwhile (compare-and-set on t) */

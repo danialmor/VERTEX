@@ -108,3 +108,10 @@
 - Two calendars only: Gregorian and Solar Hijri, both written in Latin (cal.js turns Persian month names into Latin ones).
 - Project Control rewrite: stage 1 done (translation memory + dictionary /tmp batches; rule: a phrase is replaced only where every use is display-only).
   Left: ~1,350 display phrases (mostly demo data and release notes), ~1,080 phrases also used in logic/data matching (need code changes: keep Persian aliases for Excel matching, English for display).
+
+## Rule: global names
+- One global per job. `window.VXCAL` = shared calendar converter (shared/cal.js). The msp-bi working calendar is `window.VXWORKCAL`. Before adding a window.X global, grep the whole repo for it.
+
+## msp-bi source is English (2026-12-05)
+- 4,317 Persian UI texts in msp-bi/index.html were rewritten in English by tools/fa2en-convert.js (acorn tokenizer: only string literals, comments and HTML text; never regex, object keys, compared/looked-up values, header-alias lists). The original Persian wording was written into the Persian translation memory (tr-fa), so the Persian UI reads exactly as before.
+- Persian that remains in the source is data logic on purpose: values stored in data (e.g. due==="امروز", priority "فوری"), Persian activity-name classifiers (regex for concrete/slab/wall…), Excel header aliases. Do not translate those.
