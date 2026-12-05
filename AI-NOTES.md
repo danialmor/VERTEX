@@ -115,3 +115,9 @@
 ## msp-bi source is English (2026-12-05)
 - 4,317 Persian UI texts in msp-bi/index.html were rewritten in English by tools/fa2en-convert.js (acorn tokenizer: only string literals, comments and HTML text; never regex, object keys, compared/looked-up values, header-alias lists). The original Persian wording was written into the Persian translation memory (tr-fa), so the Persian UI reads exactly as before.
 - Persian that remains in the source is data logic on purpose: values stored in data (e.g. due==="امروز", priority "فوری"), Persian activity-name classifiers (regex for concrete/slab/wall…), Excel header aliases. Do not translate those.
+
+## Schedule understanding (msp-bi/understand.js, 2026-12-05)
+- Columns: loose header matching (synonyms EN/FA, letter forms, extra words) inside normRows; if Name/Start/Finish are still missing the parser throws code 'cols' and ingest opens «Which column is which?» (AI pre-fills); the mapping is remembered per header layout (localStorage vxColMap).
+- WBS levels: level 1 = first real WBS level (a single project-summary row is not a level). Each level is classified group / activity / location / phase / other from the names (trade words, place words, repetition) + AI second opinion. Confident → saved automatically; unsure → «How is this schedule organised?» dialog. Saved per project in cloud doc msp-struct {p:{code:{levels,main,by}}}.
+- Main level is used by: dashboard groups (A.groups), stage detection, progress-by-group tiles, AI Planner phase list, Project data «Schedule structure» card (Review button). API VXSTRUCT.main(code) / mainD(P) (parser depth).
+- Free sign-up: Start free → Free plan (1 project) → msp-bi/?start=1#files.

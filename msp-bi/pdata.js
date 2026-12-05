@@ -15,7 +15,7 @@
 
   var css = '#v-pdata .pdx{height:calc(100svh - 200px);min-height:420px;display:flex;flex-direction:column;gap:10px}'
     + '#v-pdata .pdb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#v-pdata .pdb button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}#v-pdata .pdb button[aria-pressed=true]{background:var(--ink);color:var(--bg1);border-color:transparent}#v-pdata .pdb select{height:30px;border-radius:999px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);padding:0 10px;font:inherit;font-size:12px}'
-    + '#v-pdata .pdg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}#v-pdata .pdg.one{grid-template-columns:1fr}'
+    + '#v-pdata .pdg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}#v-pdata .pdg.one{grid-template-columns:1fr}'
     + '#v-pdata .pc{border-radius:16px;background:var(--glass2);border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;min-height:0}#v-pdata .pc h3{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}#v-pdata .pc h3 .n{margin-inline-start:auto;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}#v-pdata .pc h3 .n.z{opacity:.5}#v-pdata .pc .bd{flex:1;min-height:0;overflow:auto;font-size:12px}'
     + '#v-pdata .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}#v-pdata .kv dt{opacity:.6}#v-pdata .kv dd{margin:0;font-weight:600}'
     + '#v-pdata .li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}#v-pdata .li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v-pdata .li small{opacity:.6;white-space:nowrap}#v-pdata .li span.tg{flex:0 0 auto}#v-pdata .tg{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--brand,#2f78c4) 14%,transparent);white-space:nowrap}#v-pdata .tg.r{background:#fee4e2;color:#b42318}#v-pdata .tg.g{background:#dcfae6;color:#067647}'
@@ -50,11 +50,13 @@
     var f = k.f, files = f === null ? '<p class="em">Reading the server list…</p>' : f.length ? f.slice().sort(function (a, b) { return a.name < b.name ? 1 : -1 }).map(function (x) { return '<div class="li"><span class="tg">' + KIND(x.name) + '</span><span dir="ltr">' + esc(x.name) + '</span><small>' + esc(x.by) + (x.ts ? ' · ' + esc(d.jdt(x.ts * 1000)) : '') + '</small></div>' }).join('') : '<p class="em">No files on the server start with ' + esc(c) + '_.</p>';
     var DL = d.delays(c), dl = DL.length ? '<table><thead><tr><th>Activity</th><th>Days</th><th>Cause</th><th>Date</th><th>Status</th></tr></thead><tbody>' + DL.map(function (x) { return '<tr><td style="white-space:normal">' + esc(x.act) + '</td><td>' + esc(x.days) + '</td><td>' + esc(x.cause) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.st) + '</td></tr>' }).join('') + '</tbody></table>' : '<p class="em">No Excel rows (delay requests) for this project.</p>';
     var A = AIP(c), ai = A.length ? A.map(function (x) { return '<div class="li"><span>' + esc(x.title) + '</span><small>' + (x.at ? esc(d.jdt(x.at)) : '') + '</small></div>' }).join('') : '<p class="em">No saved AI plans.</p>';
+    var SR = window.VXSTRUCT ? VXSTRUCT.get(c) : null, AN = window.VXSTRUCT && window.__vxP && __vxP(c) ? VXSTRUCT.analyse(__vxP(c)) : null;
+    var struct = AN && AN.levels.length ? AN.levels.slice(0, 5).map(function (x) { var r = (SR && SR.levels && SR.levels[x.L]) || x.role, m = (SR ? SR.main : AN.main) === x.L; return '<div class="li"><span class="tg' + (m ? ' g' : '') + '">L' + x.L + '</span><span>' + esc((VXSTRUCT.ROLES[r] || r).split(' (')[0]) + (m ? ' · <b>main</b>' : '') + ' — <small>' + esc(x.sample.slice(0, 3).join(' · ')) + '</small></span></div>' }).join('') + '<p class="em">' + (SR ? (SR.by === 'user' ? 'Confirmed by you.' : 'Worked out automatically from the activity names.') : 'Not checked yet.') + '</p><button type="button" class="lk" data-pdst="' + esc(c) + '">Review the structure</button>' : '<p class="em">Upload a schedule to see its structure.</p>';
     var gaps = [];
     if (!I) gaps.push('project information'); if (!k.ver) gaps.push('schedule'); if (f && !k.mpp) gaps.push('MPP file');
     var miss = gaps.length ? '<div class="li"><span class="tg r">Missing</span><span>' + gaps.join(', ') + '</span></div>' : '<div class="li"><span class="tg g">Complete</span><span>Information, schedule and MPP file are all present.</span></div>';
     return '<div class="pdg">' + card('Project information', I ? 1 : 0, info) + card('Schedule versions (MPP / Excel)', k.ver, sched) + card('Files on the server', f ? f.length : null, files)
-      + card('Excel rows for this code', DL.length, dl) + card('Saved AI plans', A.length, ai) + card('Status', gaps.length ? gaps.length : 0, miss + '<p class="em">Upload files named <b>' + esc(c) + '_YYYY-MM-DD.xlsx</b> or <b>' + esc(c) + '_name.mpp</b> in the Upload tab and they are filed here automatically.</p>') + '</div>';
+      + card('Excel rows for this code', DL.length, dl) + card('Schedule structure', AN ? AN.levels.length : 0, struct) + card('Saved AI plans', A.length, ai) + card('Status', gaps.length ? gaps.length : 0, miss + '<p class="em">Upload files named <b>' + esc(c) + '_YYYY-MM-DD.xlsx</b> or <b>' + esc(c) + '_name.mpp</b> in the Upload tab and they are filed here automatically.</p>') + '</div>';
   }
 
   function render() {
@@ -72,6 +74,7 @@
     var r = e.target.closest('[data-pdo]'); if (r) { D().set(r.dataset.pdo); render(); return }
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-pdall')) { D().set('all'); render(); return }
+    if (b.dataset.pdst != null) { if (window.VXSTRUCT) VXSTRUCT.review(b.dataset.pdst).then(function () { render() }); return }
     if (b.dataset.pded != null) { D().edit(b.dataset.pded || 'new'); return }
   });
   document.addEventListener('change', function (e) { var t = e.target; if (t.closest && t.closest('#v-pdata') && t.hasAttribute('data-pdsel')) { D().set(t.value || 'all'); render() } });
