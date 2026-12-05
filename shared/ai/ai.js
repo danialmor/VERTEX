@@ -306,7 +306,11 @@
   (async () => { try { const CL = await needCloud(); if (!CL || !CL.on) return; const j = await CL.getDoc('ai-usage'); const D = (j && j.d) || {}; const days = Object.keys(D).sort().slice(-7), agg = {};
     days.forEach(d => Object.keys(D[d]).forEach(pid => { const a = D[d][pid], b = agg[pid] = agg[pid] || { ok: 0, ms: 0 }; b.ok += a.ok || 0; b.ms += a.ms || 0 }));
     Object.keys(agg).forEach(pid => { const a = agg[pid]; if (a.ok >= 3) { const r = rtGet(pid); if (!r.n) { r.ms = Math.round(a.ms / a.ok); r.n = 1 } } }); rtSave() } catch (e) { } })();
-  function route(C) {
+  /* task routing: a provider whose name/URL says FreeLLMAPI (or that the admin tags «translate») goes first for translation, so the
+     translator's bulk work uses the free pool and leaves the paid/limited providers for people's questions */
+  const forTask = (p, task) => task === 'translate' && (p.task === 'translate' || /freellm/i.test((p.name || '') + ' ' + (p.base || '')));
+  function route(C, task) { const L = route0(C); if (!task) return L; return L.filter(p => forTask(p, task)).concat(L.filter(p => !forTask(p, task))) }
+  function route0(C) {
     const now = Date.now(), cool = p => (RT[p.id] && RT[p.id].until > now) || (p.rpd && RT[p.id] && RT[p.id].day === utcDay() && RT[p.id].cnt >= p.rpd), up = C.filter(p => !cool(p)), down = C.filter(cool).sort((a, b) => ((RT[a.id] || {}).until || 0) - ((RT[b.id] || {}).until || 0));
     if (cfg.route !== 'priority') { const known = up.filter(p => RT[p.id] && RT[p.id].n).map(p => RT[p.id].ms), mid = Math.max(4000, known.length ? known.sort((a, b) => a - b)[Math.floor(known.length / 2)] : 0);
       up.sort((a, b) => { const x = RT[a.id] && RT[a.id].n ? RT[a.id].ms : mid, y = RT[b.id] && RT[b.id].n ? RT[b.id].ms : mid; return (x - y) || (a.pri - b.pri) }) }
@@ -322,8 +326,8 @@
     catch (e) { if (!(signal && signal.aborted)) { meter(p.id, false, performance.now() - t0); rtBad(p.id, String(e.message || e)) } else { const r = rtGet(p.id), el = performance.now() - t0 + HEDGE; if (!r.n || r.ms < el) { r.ms = Math.round(Math.max(r.ms, el)); r.n = Math.max(1, r.n); rtSave() } } throw new Error(p.name + ': ' + (lim.signal.aborted && !(signal && signal.aborted) ? 'timeout' : (e.message || e))) }
     finally { clearTimeout(tm); if (signal) signal.removeEventListener('abort', onAb) }
   }
-  function askRouted(C, msgs, max) {
-    const L = route(C); return new Promise((res, rej) => { let i = 0, live = 0, done = false, errs = [], hedge = 0; const stop = new AbortController();
+  function askRouted(C, msgs, max, task) {
+    const L = route(C, task); return new Promise((res, rej) => { let i = 0, live = 0, done = false, errs = [], hedge = 0; const stop = new AbortController();
       const next = () => { if (done || i >= L.length) { if (!live && !done) rej(new Error(errs.join(' · ') || 'no provider')); return } const p = L[i++]; live++;
         clearTimeout(hedge); if (i < L.length) hedge = setTimeout(next, HEDGE);
         callOne(p, msgs, max, stop.signal).then(a => { if (done) return; done = true; clearTimeout(hedge); stop.abort(); res(a) }).catch(e => { live--; if (done) return; errs.push(e.message); clearTimeout(hedge); next() }) };
@@ -553,7 +557,7 @@
     if (VIAHUB && cfg.mode !== 'local') { const r = await fetch('/api/v1/ai', { method: 'POST', headers: { 'Authorization': 'Bearer ' + htok(), 'Content-Type': 'application/json' }, body: JSON.stringify({ system: msgs[0].content, prompt: q, model: cfg.model }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j.text || ''; }
     const C = chain();
     if (cfg.mode !== 'local' && C.length) { let le = '';
-      return askRouted(C, msgs, opt.max || 700); }
+      return askRouted(C, msgs, opt.max || 700, opt.task); }
     if (cfg.mode === 'local' || !SRV.k) throw new Error('no-online-ai');
     const call = async (model) => fetch(API + '/chat/completions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + SRV.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: msgs, max_tokens: opt.max || 700 }) });
     let r = await call(cfg.model); if (r.status === 402 && cfg.model !== 'gpt-6-luna') r = await call('gpt-6-luna');

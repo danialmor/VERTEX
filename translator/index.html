@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark light">
+<title>Translator · VERTEX</title>
+<link rel="icon" data-brand="favicon" href="data:,">
+<script src="../shared/brand.js"></script><script src="../shared/auth.js?v=1796460000"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--card2:#eef1f7;--ink:#141a2b;--mut:#5d6884;--line:rgba(30,45,80,.12);--acc:#5b8cff;--ok:#2fb67c;--warn:#e0a400;--bad:#ef5b5b;--f:Outfit,Vazirmatn,system-ui,sans-serif}
+html[data-theme=dark]{--bg:#07101f;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--ink:#eef3ff;--mut:#93a3c0;--line:rgba(148,170,210,.18)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{height:100%;display:flex;flex-direction:column;gap:12px;padding:16px clamp(12px,2.4vw,28px)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+.head h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em}.head h1 b{font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;flex:1}
+.stat{display:flex;gap:10px;align-items:center}.stat b{display:block;font-size:20px;line-height:1.1}.stat small{color:var(--mut);font-size:11px}
+.stat i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-style:normal;font-size:15px}
+.acts{display:flex;gap:8px}
+.btn{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);color:#fff;border-color:transparent;font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.langs{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:2px}
+.lp{display:flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.lp[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}.lp em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--card2)}.lp[aria-pressed=true] em{background:rgba(127,127,127,.25)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--card)}.seg button{height:28px;padding:0 11px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);font-weight:600}
+.q{flex:1;min-width:180px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;min-height:0}
+.card h2{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}.card h2 small{color:var(--mut);font-weight:400}.card h2 .sp{flex:1}
+.tw{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse}th{position:sticky;top:0;background:var(--card2);backdrop-filter:blur(12px);text-align:start;font-size:11px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.src{width:44%;word-break:break-word}td.st{width:84px;white-space:nowrap}
+td.tr div{min-height:24px;padding:2px 6px;border-radius:8px;outline:none;word-break:break-word}td.tr div:focus{background:var(--card2);box-shadow:0 0 0 2px var(--acc)}
+.rtl{direction:rtl;text-align:right;font-family:Vazirmatn,var(--f)}
+.tag{font-size:10.5px;padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mut)}.tag.ok{color:var(--ok)}.tag.miss{color:var(--bad);background:rgba(239,91,91,.12)}.tag.mix{color:var(--warn);background:rgba(224,164,0,.14)}.tag.ed{color:var(--acc)}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}.side .card:last-child{flex:1}
+.pv{display:flex;flex-direction:column;gap:6px;font-size:12.5px}.pv div{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--card2)}.pv b{flex:1}.pv small{color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.cool{background:var(--bad)}.dot.unk{background:var(--mut)}
+.gl{display:flex;flex-direction:column;gap:4px}.gl div{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line)}.gl div span{flex:1}.gl button{border:0;background:none;cursor:pointer;color:var(--mut)}
+.add{display:flex;gap:6px;margin-top:8px}.add input{flex:1;min-width:0;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 8px}
+.mu{color:var(--mut);font-size:12px}.prog{height:4px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.toast{position:fixed;inset-inline-end:20px;bottom:20px;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:980px){body{overflow:auto}.wrap{height:auto}.grid{grid-template-columns:1fr}.card.main{height:70vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Translator</h1>
+    <div class="stats" id="stats"></div>
+    <div class="acts"><button type="button" class="btn" id="reload">Reload</button><button type="button" class="btn pri" id="go">Translate missing</button></div>
+  </div>
+  <div class="bar"><div class="langs" id="langs"></div></div>
+  <div class="bar">
+    <div class="seg" id="flt"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="miss" aria-pressed="false">Missing</button><button type="button" data-f="mix">Mixed language</button><button type="button" data-f="ed" aria-pressed="false">Edited by hand</button></div>
+    <input class="q" id="q" type="search" placeholder="Search source or translation" autocomplete="off">
+  </div>
+  <div class="grid">
+    <div class="card main" data-notr translate="no">
+      <h2>Translation memory <small id="cnt"></small><span class="sp"></span><small>Click a translation to correct it · saved for everyone</small></h2>
+      <div class="prog" id="prog" hidden><i></i></div>
+      <div class="tw"><table><thead><tr><th>Source (as written in the app)</th><th id="thL">Translation</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div class="side">
+      <div class="card"><h2>AI channel for translation</h2><div class="pv" id="pv"></div>
+        <p class="mu" id="fl"></p></div>
+      <div class="card" data-notr translate="no"><h2>Glossary <small id="gcnt"></small></h2><div class="tw"><div class="gl" id="gl"></div></div>
+        <div class="add"><input id="gEn" placeholder="Term in English" autocomplete="off"><input id="gTr" placeholder="Fixed translation (empty = keep)" autocomplete="off"><button type="button" class="btn" id="gAdd">Add</button></div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var CLOUD='https://vertex-cloud.0tddq47ko7zqg6gdmwllyzi.workers.dev';try{CLOUD=(localStorage.getItem('vxCloud')||CLOUD).replace(/\/+$/,'')}catch(e){}
+var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var LANGS={en:['English','ltr'],fa:['فارسی','rtl'],ar:['العربية','rtl'],tr:['Türkçe','ltr'],ru:['Русский','ltr'],fr:['Français','ltr'],de:['Deutsch','ltr'],zh:['中文','ltr'],ja:['日本語','ltr'],es:['Español','ltr'],it:['Italiano','ltr'],hi:['हिन्दी','ltr'],ur:['اردو','rtl'],az:['Azərbaycan','ltr'],ka:['ქართული','ltr'],hy:['Հայերեն','ltr'],ku:['کوردی','rtl']};
+try{if(window.VXLANG&&VXLANG.LANGS)LANGS=VXLANG.LANGS}catch(e){}
+var NAMES={fa:'Persian (Farsi, Iran)',ar:'Arabic',tr:'Turkish',ru:'Russian',fr:'French',de:'German',zh:'Simplified Chinese',ja:'Japanese',es:'Spanish',it:'Italian',hi:'Hindi',ur:'Urdu',az:'Azerbaijani (Latin script)',ka:'Georgian',hy:'Armenian',ku:'Central Kurdish (Sorani, Arabic script)',en:'English (clear, short UI English)'};
+var S={lang:(function(){try{var l=localStorage.getItem('vx.lang');return l&&l!=='en'?l:'fa'}catch(e){return 'fa'}})(),f:'all',q:'',src:{},mem:{},memT:0,glo:{t:0,terms:[]},cov:{},ed:{},busy:false};
+function key(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+':'+s.length}
+function srcLang(t){if(/[؀-ۿ]/.test(t))return 'fa';if(/[A-Za-z]{2}/.test(t))return 'en';return null}
+function mixed(t){var w=t.match(/[A-Za-z][A-Za-z'-]{2,}/g);if(!w)return false;var keep={};(S.glo.terms||[]).forEach(function(g){if(g.keep)keep[g.en.toLowerCase()]=1});return w.some(function(x){return !keep[x.toLowerCase()]&&!/^[A-Z0-9]{2,6}$/.test(x)&&!/^(VERTEX|MSP|MPP|BIM|WBS|SPI|CPI|EVM|PDF|Excel|Revit|AutoCAD|Cloudflare|GitHub|AI)$/i.test(x)})}
+function needs(t,L){var sl=srcLang(t);if(!sl)return false;if(sl===L)return false;return true}
+function get(n){return fetch(CLOUD+'/doc/'+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(function(){e.classList.remove('on')},2200)}
+/* data */
+async function load(){
+  var r=await Promise.all([get('tr-src'),get('tr-'+S.lang),get('tr-glossary'),get('tr-edits')]);
+  S.src=(r[0]&&r[0].s)||{};S.mem=(r[1]&&r[1].m)||{};S.memT=(r[1]&&r[1].t)||0;S.glo=r[2]&&r[2].terms?r[2]:{t:0,terms:[]};S.ed=(r[3]&&r[3].e)||{};
+  /* sources not recorded yet: take them from the other languages' memories where the translation is the source text */
+  render();coverage();
+}
+async function coverage(){var keys=Object.keys(S.src);var L=Object.keys(LANGS).filter(function(l){return l!=='en'||true});
+  for(var i=0;i<L.length;i++){var l=L[i];if(S.cov[l]&&l!==S.lang)continue;var m=l===S.lang?S.mem:((await get('tr-'+l))||{}).m||{};var need=0,have=0;keys.forEach(function(k){if(needs(S.src[k],l)){need++;if(m[k]!=null)have++}});S.cov[l]=need?Math.round(have/need*100):100;langs()}}
+function rowsFor(){var L=S.lang,q=S.q.toLowerCase(),out=[];
+  Object.keys(S.src).forEach(function(k){var s=S.src[k];if(!needs(s,L))return;var tr=S.mem[k],st=tr==null?'miss':(S.ed[L+'|'+k]?'ed':(L==='fa'||L==='ar')&&mixed(tr)?'mix':'ok');
+    if(S.f==='miss'&&st!=='miss')return;if(S.f==='mix'&&st!=='mix')return;if(S.f==='ed'&&st!=='ed')return;if(q&&(s+' '+(tr||'')).toLowerCase().indexOf(q)<0)return;out.push([k,s,tr,st])});
+  out.sort(function(a,b){var o={miss:0,mix:1,ed:2,ok:3};return o[a[3]]-o[b[3]]||a[1].length-b[1].length});return out}
+/* view */
+function langs(){$('#langs').innerHTML=Object.keys(LANGS).filter(function(l){return l!=='en'||true}).map(function(l){return '<button type="button" class="lp" data-l="'+l+'" aria-pressed="'+(l===S.lang)+'">'+esc(LANGS[l][0])+'<em>'+(S.cov[l]!=null?S.cov[l]+'%':'…')+'</em></button>'}).join('')}
+function stats(){var R=Object.keys(S.src).filter(function(k){return needs(S.src[k],S.lang)}),miss=R.filter(function(k){return S.mem[k]==null}).length;
+  var C=[['🌐',Object.keys(LANGS).length,'Languages'],['≡',Object.keys(S.src).length,'Strings found in the apps'],['✓',R.length-miss,'Translated · '+LANGS[S.lang][0]],['!',miss,'Missing · '+LANGS[S.lang][0]]];
+  $('#stats').innerHTML=C.map(function(c){return '<div class="stat"><i>'+c[0]+'</i><div><b>'+c[1]+'</b><small>'+esc(c[2])+'</small></div></div>'}).join('')}
+var LIM=400;
+function render(){stats();langs();var R=rowsFor(),rtl=LANGS[S.lang][1]==='rtl';$('#thL').textContent='Translation · '+LANGS[S.lang][0];
+  $('#cnt').textContent=R.length+' strings'+(R.length>LIM?' · showing '+LIM+', search to narrow':'');
+  $('#rows').innerHTML=R.slice(0,LIM).map(function(r){var sr=srcLang(r[1])==='fa';return '<tr data-k="'+esc(r[0])+'"><td class="src'+(sr?' rtl':'')+'">'+esc(r[1])+'</td><td class="tr"><div contenteditable="plaintext-only" spellcheck="false" class="'+(rtl?'rtl':'')+'">'+esc(r[2]==null?'':r[2])+'</div></td><td class="st"><span class="tag '+r[3]+'">'+({miss:'Missing',mix:'Mixed',ed:'Edited',ok:'Done'})[r[3]]+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="mu">Nothing here. Strings appear as soon as any page of the ecosystem shows them.</td></tr>';
+  glossary();route()}
+function glossary(){var T=S.glo.terms||[];$('#gcnt').textContent=T.length+' terms';$('#gl').innerHTML=T.slice().sort(function(a,b){return a.en.localeCompare(b.en)}).map(function(g,i){var tr=g.keep?'keep as is':(g[S.lang]||(g.auto?'auto':''));return '<div><span><b>'+esc(g.en)+'</b> → '+esc(tr)+'</span><button type="button" data-gdel="'+esc(g.en)+'" aria-label="Remove '+esc(g.en)+'">×</button></div>'}).join('')}
+function route(){var R=[];try{R=window.VXAI_ROUTE?VXAI_ROUTE():[]}catch(e){}var fl=R.some(function(p){return /freellm/i.test(p.name+' '+p.id)});
+  $('#pv').innerHTML=R.length?R.map(function(p,i){return '<div><span class="dot'+(p.coolDownUntil?' cool':p.ms==null?' unk':'')+'"></span><b>'+(i+1)+'. '+esc(p.name)+'</b><small>'+(p.coolDownUntil?'resting until '+new Date(p.coolDownUntil).toLocaleTimeString():p.ms!=null?(p.ms/1000).toFixed(1)+' s':'not measured')+'</small></div>'}).join(''):'<div><span class="dot unk"></span><b>Loading AI channel…</b></div>';
+  $('#fl').innerHTML=fl?'FreeLLMAPI is connected and is used first for translation.':'FreeLLMAPI is not connected. It pools free AI tiers behind one key; it must run on a server you host. When it is running, add it in Control panel › AI (preset «FreeLLMAPI») and the translator uses it first automatically.'}
+/* actions */
+function lines(b){return b.map(function(x,i){return (i+1)+'. '+x[1].replace(/\s+/g,' ')}).join('\n')}
+function sys(L){var g=(S.glo.terms||[]).slice(0,200).map(function(t){var tr=t.keep?'(keep as is)':(t[L]||'');return t.en+(tr?' => '+tr:'')}).join('\n');
+  return 'You are the VERTEX translation engine for a construction project-management and BIM software ecosystem. Translate user-interface strings (each line is in English or Persian, sometimes mixed) into '+NAMES[L]+'. The whole line must end up in that language: translate every English or Persian word except product names and codes. Natural short UI wording; keep placeholders, numbers, dates, URLs, file names and product names (VERTEX, Microsoft Project, Revit, Excel, Cloudflare) unchanged; '+(L==='fa'?'use correct Persian half-space (ZWNJ); ':'')+'follow the glossary exactly:\n'+(g||'(empty)')+'\nAnswer JSON only: {"t":["translation 1",…]} with exactly one item per input line, same order.'}
+async function ai(b,L){var a=await VXAI.ask(lines(b),sys(L),{raw:true,task:'translate',max:Math.min(4000,400+lines(b).length*3)});var m=String(a||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');var j=JSON.parse(m[0]);if(!Array.isArray(j.t)||j.t.length!==b.length)throw new Error('count');return j.t}
+async function save(L,add){var cur=await get('tr-'+L)||{t:0,m:{}},m=Object.assign({},cur.m||{},add),t=Math.max(Date.now(),(cur.t||0)+1);
+  var r=await fetch(CLOUD+'/doc/tr-'+L,{method:'PUT',headers:{'Content-Type':'application/json','X-If-T':String(cur.t||0)},body:JSON.stringify({t:t,lang:L,m:m})});var j={};try{j=await r.json()}catch(e){}if(j&&j.ok===false)return save(L,add);
+  if(L===S.lang)S.mem=m;try{var lk='vxTr:'+L,loc=JSON.parse(localStorage.getItem(lk)||'{}');localStorage.setItem(lk,JSON.stringify(Object.assign(loc,add)))}catch(e){}return r.ok}
+async function goMissing(){if(S.busy)return;if(!window.VXAI||!VXAI.ask){toast('AI channel is still loading');return}var L=S.lang,todo=Object.keys(S.src).filter(function(k){return needs(S.src[k],L)&&(S.mem[k]==null||((L==='fa'||L==='ar')&&mixed(S.mem[k])&&!S.ed[L+'|'+k]))}).map(function(k){return [k,S.src[k]]});
+  if(!todo.length){toast('Nothing missing in '+LANGS[L][0]);return}S.busy=true;$('#go').disabled=true;var pg=$('#prog');pg.hidden=false;var done=0,fail=0;
+  for(var i=0;i<todo.length;i+=20){var b=todo.slice(i,i+20),add={};try{var t=await ai(b,L);b.forEach(function(x,j){var v=String(t[j]||'').replace(/^\d+\.\s*/,'').trim();if(v)add[x[0]]=v})}catch(e){fail+=b.length;if(/no provider|resting|balance|limit/i.test(String(e.message||e))&&!done){toast('AI channel unavailable: '+String(e.message||e).slice(0,90));break}}
+    if(Object.keys(add).length){await save(L,add);done+=Object.keys(add).length}pg.firstChild.style.width=Math.round((i+b.length)/todo.length*100)+'%';$('#go').textContent='Translating… '+done+'/'+todo.length;stats()}
+  S.busy=false;$('#go').disabled=false;$('#go').textContent='Translate missing';pg.hidden=true;S.cov[L]=null;render();coverage();toast(done+' translated'+(fail?' · '+fail+' failed, try again later':''))}
+async function edit(k,v){var L=S.lang;v=v.trim();if(!v||v===S.mem[k])return;var add={};add[k]=v;await save(L,add);var e=await get('tr-edits')||{t:0,e:{}},ee=Object.assign({},e.e||{});ee[L+'|'+k]=Date.now();await fetch(CLOUD+'/doc/tr-edits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:Date.now(),e:ee})});S.ed=ee;toast('Saved for everyone');render()}
+async function gloSave(T){await fetch(CLOUD+'/doc/tr-glossary',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:Date.now(),terms:T})});S.glo={t:Date.now(),terms:T};glossary()}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){S.lang=b.dataset.l;$('#rows').innerHTML='';load();return}
+  if(b.dataset.f){S.f=b.dataset.f;[].forEach.call(document.querySelectorAll('#flt button'),function(x){x.setAttribute('aria-pressed',String(x===b))});render();return}
+  if(b.id==='go'){goMissing();return}if(b.id==='reload'){S.cov={};load();return}
+  if(b.dataset.gdel){gloSave((S.glo.terms||[]).filter(function(g){return g.en!==b.dataset.gdel}));return}
+  if(b.id==='gAdd'){var en=$('#gEn').value.trim(),tr=$('#gTr').value.trim();if(!en)return;var T=(S.glo.terms||[]).filter(function(g){return g.en.toLowerCase()!==en.toLowerCase()}),o={en:en};if(tr)o[S.lang]=tr;else o.keep=true;T.push(o);gloSave(T);$('#gEn').value='';$('#gTr').value=''}});
+document.addEventListener('focusout',function(e){var d=e.target;if(d.isContentEditable&&d.closest('td.tr')){edit(d.closest('tr').dataset.k,d.textContent)}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.isContentEditable){e.preventDefault();e.target.blur()}});
+$('#q').addEventListener('input',function(){S.q=this.value;clearTimeout(this.t);this.t=setTimeout(render,180)});
+setInterval(route,5000);
+/* AI channel is loaded on demand (one channel for the whole ecosystem) */
+if(!window.VXAI){var s=document.createElement('script');s.src='../shared/ai/ai.js?v=432';document.head.appendChild(s)}
+load();
+})();
+</script>
+</body>
+</html>

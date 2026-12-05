@@ -28,6 +28,8 @@
     LANGS: LANGS, lang: function () { return lang },
     set: function (l) { if (!LANGS[l]) return; try { localStorage.setItem('vx.lang', l); localStorage.setItem('vxLang', l === 'en' ? 'en' : 'fa') } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },  // waits for the profile save (shared/prefs.js)
     CALS: CALS, READY: ['persian', 'gregory'], ready: function (c) { return c === 'persian' || c === 'gregory' }, cal: function () { return cal }, setCal: function (c) { if (!CALS[c] || (c !== 'persian' && c !== 'gregory')) return; try { localStorage.setItem('vx.cal', c) } catch (e) { } setTimeout(function () { location.reload() }, window.VXPREFS ? 1900 : 0) },
+    sources: function () { return SRC },
+    retry: function () { PEND.forEach(function (p) { p.fail = 0; p.wait = 0 }); pump() }, sys: function () { return sys() }, key: function (t) { return key(String(t).trim()) },
     stats: function () { return { lang: lang, memory: Object.keys(MEM).length, pending: PEND.size, translated: done } }
   };
   window.VXLANG = API;
@@ -45,9 +47,13 @@
   function srcLang(t) { if (/[\u0600-\u06FF]/.test(t)) return 'fa'; if (/[\u0400-\u04FF]/.test(t)) return 'ru'; if (/[A-Za-z]{2}/.test(t)) return 'en'; return null }
   function english(s) { var t = s.trim(); if (t.length < 2 || t.length > 2000) return false; if (/^(https?:|www\.|[\w.+-]+@[\w-]+\.|[A-Z0-9_-]{2,}$|v?\d+([.\/]\d+)+)/.test(t)) return false; var sl = srcLang(t); if (!sl || sl === 'ru') return false;
     if (sl === lang || (lang === 'ar' && sl === 'fa' && !/[پچژگ]/.test(t))) return false;   // already in the target language (or its script)
-    if (lang === 'fa' && sl === 'fa') return false; return true }
+    if ((lang === 'fa' || lang === 'ar') && sl === 'fa') return mixed(t); return true }
+  /* mixed line: target-language text that still carries English words (built from two sources) → translate the whole line */
+  function mixed(t) { var w = t.match(/[A-Za-z][A-Za-z'-]{2,}/g); if (!w) return false; var keep = {}; (GLO.terms || []).forEach(function (g) { if (g.keep) keep[g.en.toLowerCase()] = 1 });
+    return w.some(function (x) { return !keep[x.toLowerCase()] && !/^[A-Z0-9]{2,6}$/.test(x) && !/^(VERTEX|MSP|MPP|BIM|WBS|SPI|CPI|EVM|PDF|Excel|Revit|AutoCAD|Cloudflare|GitHub|AI)$/i.test(x) }) }
   function skipEl(el) { for (var e = el; e && e !== de; e = e.parentElement) { if (SKIP.test(e.tagName) || e.getAttribute('translate') === 'no' || e.hasAttribute('data-notr') || (e.classList && e.classList.contains('notranslate')) || e.isContentEditable) return true } return false }
-  function want(s, apply) { var t = s.trim(), k = key(t); if (MEM[k] != null) { apply(MEM[k]); return } var p = PEND.get(k); if (!p) PEND.set(k, p = { s: t, cb: [] }); p.cb.push(apply) }
+  var SRC = {}, srcDirty = 0;
+  function want(s, apply) { var t = s.trim(), k = key(t); if (!SRC[k]) { SRC[k] = t; srcDirty = 1 } if (MEM[k] != null) { apply(MEM[k]); return } var p = PEND.get(k); if (!p) PEND.set(k, p = { s: t, cb: [] }); p.cb.push(apply) }
 
   function scan(root) {
     if (!root || (root.nodeType === 1 && skipEl(root))) return;
@@ -82,12 +88,12 @@
   }
   function needAI() {
     if (window.VXAI && window.VXAI.ask) return Promise.resolve(window.VXAI);
-    return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=431'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
+    return new Promise(function (res) { var s = document.querySelector('script[src*="shared/ai/ai.js"]'); if (!s) { s = document.createElement('script'); s.src = ROOT + 'shared/ai/ai.js?v=432'; document.head.appendChild(s) } var n = 0, iv = setInterval(function () { if (window.VXAI && window.VXAI.ask) { clearInterval(iv); res(window.VXAI) } else if (++n > 60) { clearInterval(iv); res(null) } }, 500) });
   }
   function parse(a, n) { var m = String(a || '').match(/\{[\s\S]*\}/); if (!m) return null; try { var j = JSON.parse(m[0]); if (!Array.isArray(j.t) || j.t.length !== n) return null; return j } catch (e) { return null } }
   async function run(AI, batch, depth) {
     var lines = batch.map(function (b, i) { return (i + 1) + '. ' + b[1].s.replace(/\s+/g, ' ') }).join('\n'), j = null;
-    try { j = parse(await AI.ask(lines, sys(), { raw: true, max: Math.min(4000, 400 + lines.length * 3) }), batch.length) } catch (er) { j = null }
+    try { j = parse(await AI.ask(lines, sys(), { raw: true, task: 'translate', max: Math.min(4000, 400 + lines.length * 3) }), batch.length) } catch (er) { j = null }
     if (j) { batch.forEach(function (b, i) { learn(b[0], String(j.t[i] || '').replace(/^\d+\.\s*/, '').trim() || b[1].s, b[1]) }); if (Array.isArray(j.terms) && j.terms.length) addTerms(j.terms); return }
     if (batch.length > 1 && depth < 5) { var h = Math.ceil(batch.length / 2); await run(AI, batch.slice(0, h), depth + 1); await run(AI, batch.slice(h), depth + 1); return }
     batch.forEach(function (b) { b[1].fail = (b[1].fail || 0) + 1; b[1].wait = Date.now() + 15000 * b[1].fail });   // failed: retry later (up to 3 times this visit)
@@ -110,13 +116,14 @@
   var saveT = 0;
   function save() { try { localStorage.setItem(LK, JSON.stringify(MEM)) } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 2500) }
   async function push(retry) {
-    if (!Object.keys(dirty).length && !GLO.dirty) return;
+    if (!Object.keys(dirty).length && !GLO.dirty && !srcDirty) return;
     try {
       var cur = await get(DOC) || { t: 0, m: {} }, m = Object.assign({}, cur.m || {}, dirty), t = Math.max(Date.now(), (cur.t || 0) + 1);
       var r = await fetch(CLOUD + '/doc/' + DOC, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-If-T': String(cur.t || 0) }, body: JSON.stringify({ t: t, lang: lang, m: m }) });
       var ack = {}; try { ack = await r.json() } catch (e) { }
       if (ack && ack.ok === false && !retry) return push(1);
       if (r.ok) { dirty = {}; Object.assign(MEM, m); try { localStorage.setItem(LK, JSON.stringify(MEM)) } catch (e) { } }
+      if (srcDirty) { srcDirty = 0; var sd = await get('tr-src') || { t: 0, s: {} }, ss = Object.assign({}, sd.s || {}, SRC); if (Object.keys(ss).length > Object.keys(sd.s || {}).length) await fetch(CLOUD + '/doc/tr-src', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-If-T': String(sd.t || 0) }, body: JSON.stringify({ t: Math.max(Date.now(), (sd.t || 0) + 1), s: ss }) }) }
       if (GLO.dirty) { var g = await get('tr-glossary') || { t: 0, terms: [] }, have = {}; (g.terms || []).forEach(function (x) { have[x.en.toLowerCase()] = 1 }); var terms = (g.terms || []).concat((GLO.terms || []).filter(function (x) { return !have[x.en.toLowerCase()] })); await fetch(CLOUD + '/doc/tr-glossary', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: Date.now(), terms: terms }) }); GLO = { t: Date.now(), terms: terms } }
     } catch (e) { }
   }
@@ -133,7 +140,7 @@
       scan(document.body); de.classList.remove('vx-tr-wait');
       obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
       var t0 = document.title; if (english(t0)) want(t0, function (tr) { document.title = tr });
-      pump();
+      pump(); setTimeout(function () { if (srcDirty) push() }, 6000);
     });
     setTimeout(function () { de.classList.remove('vx-tr-wait') }, 1800);
   }

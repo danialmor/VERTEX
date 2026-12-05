@@ -1,6 +1,6 @@
 # Translator (ترجمه‌گر) — translator/ (VX-042)
 
-Independent engine that makes every VERTEX page multilingual. No UI of its own.
+Independent engine that makes every VERTEX page multilingual, plus its own page `translator/index.html` (opened from Profile › Language › Open Translator).
 
 ## Rule
 Design every page **in English only**. The engine shows it in the person's language: English (source), Persian, Arabic, Turkish, Russian, French, German. Persian and Arabic switch the page to RTL (`html[dir=rtl]`), so layouts must use logical CSS (inset-inline, margin-inline…).
@@ -28,3 +28,16 @@ Design every page **in English only**. The engine shows it in the person's langu
 ## Limits
 - First visit of a big Persian page in a new language sends hundreds of strings to the AI (a minute or two); after that the shared memory makes it instant for everyone.
 - Quality depends on the active AI service in the control panel → AI.
+
+## Translator page (2026-12-05)
+- Per-language coverage, every string the apps show (cloud doc `tr-src`, filled by the engine as pages are opened), filters Missing / Mixed language / Edited by hand, search.
+- Click a translation to correct it: saved to `tr-<lang>` for everyone and marked in `tr-edits` (hand edits are never overwritten by «Translate missing»).
+- «Translate missing» sends the missing and mixed lines of the selected language through the one AI channel with task `translate`.
+- Glossary editor (`tr-glossary`): add a term with a fixed translation, or leave it empty to keep the term as is.
+- AI channel card shows the live provider order (`VXAI_ROUTE()`).
+
+## Mixed-language lines (root fix)
+A line built from two sources (Persian text + English words) used to be skipped in Persian because it «already looked Persian». The engine now translates such lines as a whole whenever they carry English words that are not codes or glossary keep-terms.
+
+## FreeLLMAPI
+Router rule: for `task:'translate'` a provider whose name or URL contains «freellm» (or tagged task=translate) is tried first. FreeLLMAPI is a self-hosted Node server (pools free tiers of Groq, Gemini, Mistral, OpenRouter…); it cannot run on GitHub Pages or the Cloudflare worker. Once hosted, add it in Control panel › AI with the «FreeLLMAPI» preset (base URL `https://<host>/v1`, model `auto`, its unified key).
