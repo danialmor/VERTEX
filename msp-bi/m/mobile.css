@@ -21,7 +21,7 @@ html.vx-m #mbar button.mai[aria-pressed=true],html.vx-m #mbar button.mai.on{back
 html.vx-m #vxai.open{position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom)) 0!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:0!important;z-index:59!important;transform:none!important}
 html.vx-m #vxai:not(.open){display:none!important}
 /* Floating corner buttons are replaced on the phone by the top bar (bell) and bottom tabs (Messages, AI). */
-html.vx-m #vxHomeBtn,html.vx-m #vxMsg,html.vx-m #vxBell,html.vx-m #vxAbB,html.vx-m .vxai-fab,html.vx-m #vxaiFab{display:none!important}
+html.vx-m #vxAb,html.vx-m #vxHomeBtn,html.vx-m #vxMsg,html.vx-m #vxBell,html.vx-m #vxAbB,html.vx-m .vxai-fab,html.vx-m #vxaiFab{display:none!important}
 /* VX-098 phone pages */
 html.vx-m .mpsel{max-width:58%;margin-inline-start:auto;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--glass2);color:var(--ink);font:inherit;font-size:13px}
 html.vx-m .mhint{font-size:12.5px;opacity:.75;margin:4px 2px 10px;line-height:1.6}
@@ -30,3 +30,14 @@ html.vx-m .mpg .mpgh span{padding:2px 8px;border-radius:999px;background:var(--g
 html.vx-m .mpg .mpgi{width:70px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:16px;background:var(--glass2);color:var(--ink)}
 html.vx-m a.mrow{text-decoration:none;color:inherit;display:block}
 html.vx-m .mseg{overflow-x:auto;white-space:nowrap}
+/* VX-099 AI tab matches the app: same colours as the page, sits between the top bar and the bottom tabs, no window chrome. */
+html.vx-m body #vxai.open{inset:72px 0 calc(76px + env(safe-area-inset-bottom)) 0!important;background:var(--bg2,var(--bg))!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;direction:ltr}
+html.vx-m #vxai.open>header,html.vx-m #vxai.open>.log,html.vx-m #vxai.open>.chips,html.vx-m #vxai.open>form,html.vx-m #vxai.open>.set{background:transparent!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.vx-m #vxai.open>header{padding:8px 14px!important}
+html.vx-m #vxai.open [data-x=close],html.vx-m #vxai.open [data-x=full],html.vx-m #vxai.open [data-x=page],html.vx-m #vxai.open [data-x=side],html.vx-m #vxai.open>.sidetab,html.vx-m #vxai.open>aside.side{display:none!important}
+html.vx-m #vxai.open header button,html.vx-m #vxai.open .chips button,html.vx-m #vxai.open form button:not([type=submit]){background:var(--glass2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.vx-m #vxai.open textarea,html.vx-m #vxai.open input{background:var(--glass2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.vx-m #vxai.open header *,html.vx-m #vxai.open .log{color:var(--ink)!important}
+html.vx-m #vxai.open .log :is(.u,.user,[data-role=user]){background:var(--primary)!important;color:var(--on-primary)!important}
+html.vx-m #vxai.open .log :is(.a,.bot,.assistant,[data-role=assistant]){background:var(--glass2)!important;color:var(--ink)!important}
+html.vx-m #vxai.open,html.vx-m #vxai.open *{unicode-bidi:plaintext}
