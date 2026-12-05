@@ -11,3 +11,14 @@ html.vx-m .tw,html.vx-m .dscroll{overflow-x:auto;max-width:100%}
 html.vx-m [class*=grid],html.vx-m .pdg,html.vx-m .tg{grid-template-columns:minmax(0,1fr)!important}
 html.vx-m img,html.vx-m svg{max-width:100%}
 html.vx-m #vxTpl .tg{grid-template-columns:1fr!important}
+/* Phone: no floating V dock; the AI assistant is a normal tab in the bottom bar. */
+html.vx-m #vxDock,html.vx-m #vxDockB,html.vx-m #vxDockQ,html.vx-m [id^=vxDock]{display:none!important}
+html.vx-m #mbar button.mai{position:static!important;transform:none!important;width:auto!important;height:auto!important;margin:0!important;box-shadow:none!important;background:transparent!important;color:var(--muted)!important;border-radius:14px!important}
+html.vx-m #mbar button.mai i{font-size:21px!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;transform:none!important;margin:0!important}
+html.vx-m #mbar button.mai span{display:block!important}
+html.vx-m #mbar button.mai[aria-pressed=true],html.vx-m #mbar button.mai.on{background:var(--primary)!important;color:var(--on-primary)!important}
+/* AI tab: the assistant fills the screen above the bottom bar, which stays visible. */
+html.vx-m #vxai.open{position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom)) 0!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:0!important;z-index:59!important;transform:none!important}
+html.vx-m #vxai:not(.open){display:none!important}
+/* Floating corner buttons are replaced on the phone by the top bar (bell) and bottom tabs (Messages, AI). */
+html.vx-m #vxHomeBtn,html.vx-m #vxMsg,html.vx-m #vxBell,html.vx-m .vxai-fab,html.vx-m #vxaiFab{display:none!important}

@@ -5,7 +5,7 @@
    Loaded by shared/auth.js for signed-in users. Esc, a tap outside or a second tap on the button closes the fan. */
 (function () {
   'use strict';
-  if (window.VX_DOCK || self !== top) return; window.VX_DOCK = 1;
+  if (window.VX_DOCK || self !== top || window.VX_MOBILE || /iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent || '') || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) return; /* phones: no floating V; the phone app has an AI tab */ window.VX_DOCK = 1; /* phone address /msp-bi/m/ has an AI tab instead */
   var AU = window.VX_AUTH, s = AU && AU.session ? AU.session() : null;
   var src = (document.currentScript && document.currentScript.src) || '', ROOT = src ? src.replace(/shared\/vxdock\.js.*$/, '') : (AU && AU.ROOT) || '/VERTEX/';
   var path = location.pathname, EN = (document.documentElement.lang || '').indexOf('en') === 0 || document.documentElement.dir === 'ltr';

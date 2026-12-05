@@ -548,7 +548,7 @@
   /* owner rule 1405/09/14: every AI button in the ecosystem opens the AI platform page (VERTEX/ai/) instead of a box on top of the page.
      Questions sent from other pages travel with ?q= and are asked there. VXAI.ask (answers inside a page's own feature) is unchanged. */
   function goAI(q) { try { chSave() } catch (e) { } location.href = AIROOT + 'ai/' + (q ? '?q=' + encodeURIComponent(q) : (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '')) }
-  function toggle() { if (!window.VXAI_PAGE && !box.classList.contains('open')) return goAI(); box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); ta.focus(); } }
+  function toggle() { if (!window.VXAI_PAGE && !window.VX_MOBILE && !box.classList.contains('open')) return goAI(); /* phone app: AI opens as a tab, in place */ box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); ta.focus(); } }
   fab.addEventListener('click', toggle);
   // Programmatic one-shot question (no chat UI): used by page widgets (e.g. the home spotlight). Resolves to the answer text.
   async function ask(q, sysTxt, opt) {
