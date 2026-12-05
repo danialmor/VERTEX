@@ -120,7 +120,7 @@
   function home(u) { return B.base + 'admin/' }   // 2026-12-02: one panel for everyone
   function sess(u, tok) {
     var t = u.tenant_id ? tn(u.tenant_id) : null, s = t ? sub(t.id) : null;
-    var r = { user: { id: u.id, code: u.code, name: u.name, role: u.role }, tenant: t ? { id: t.id, code: t.code, name: t.name } : null, msp: !t ? (u.role === 'admin' || !!(u.grants && u.grants['msp-bi'])) : t.msp !== false && (u.role === 'owner' ? (s ? s.modules : []) : (u.mods || [])).indexOf('project-control') >= 0, ucode: u.ucode || '', home: home(u), panel: true, must_change: !!u.must_change, profile: u.profile || {}, modules: t ? (u.role === 'owner' ? (s ? s.modules : []) : u.mods) : (u.role === 'admin' ? null : [].concat(u.grants && u.grants['msp-bi'] ? ['project-control', 'messenger'] : [], u.grants && u.grants.aide ? ['executive-desk'] : [])), grants: u.grants || (t ? { 'msp-bi': 'member' } : {}) };
+    var r = { user: { id: u.id, code: u.code, name: u.name, role: u.role, leader: !!u.leader }, tenant: t ? { id: t.id, code: t.code, name: t.name } : null, msp: !t ? (u.role === 'admin' || !!(u.grants && u.grants['msp-bi'])) : t.msp !== false && (u.role === 'owner' ? (s ? s.modules : []) : (u.mods || [])).indexOf('project-control') >= 0, ucode: u.ucode || '', home: home(u), panel: true, must_change: !!u.must_change, profile: u.profile || {}, modules: t ? (u.role === 'owner' ? (s ? s.modules : []) : u.mods) : (u.role === 'admin' ? null : [].concat(u.grants && u.grants['msp-bi'] ? ['project-control', 'messenger'] : [], u.grants && u.grants.aide ? ['executive-desk'] : [])), grants: u.grants || (t ? { 'msp-bi': 'member' } : {}) };
     r.sub_active = t ? active(t) : true; r.plan = s ? s.plan : ''; r.sub_ends = s ? s.ends : 0;
     if (tok) r.token = tok; return r;
   }
@@ -150,7 +150,18 @@
     if (!D.fx) D.fx = { rate: 0, t: 0, src: '' };
     if (D.planV !== 3) { D.planV = 3; var MOD = ['project-control', 'mail', 'file-manager', 'messenger', 'executive-desk', 'trading', 'scores']; var keep = D.plans.filter(function (z) { return z.id > 4 }); D.plans = [{ id: 1, name: 'پایه', price: 0, months: 1, modules: ['project-control'], seats: 4, max_levels: 2, desc: '۱ ادمین، ۳ کاربر و ۱ پروژه', on: true, base: 10, inc_u: 3, inc_m: 0, inc_p: 1 }, { id: 2, name: 'پرو', price: 0, months: 1, modules: ['project-control', 'mail', 'file-manager', 'messenger'], seats: 9, max_levels: 4, desc: '۱ ادمین، ۲ لیدر، ۶ کاربر و ۳ پروژه', on: true, best: true, base: 20, inc_u: 6, inc_m: 2, inc_p: 3 }, { id: 4, name: 'پرو مکس', price: 0, months: 1, modules: MOD, seats: 9999, max_levels: 10, desc: 'کاربر، لیدر و پروژه‌ی نامحدود با همه‌ی قابلیت‌ها', on: true, flat: 100 }].concat(keep) }
     if (D.seatP.proj == null) D.seatP.proj = 10;
-    if (!D.plans.some(function (z) { return z.free })) D.plans.unshift({ id: 9, name: 'Free', price: 0, months: 12, modules: ['project-control'], seats: 1, max_levels: 2, desc: '1 user · 1 project · upload any schedule · AI analysis', on: true, base: 0, inc_u: 0, inc_m: 0, inc_p: 1, free: true });
+    /* plans v5 (owner, 1405/09/14): Free (1 project · 2 admins · 5 users) · Pro $60 (6 projects · 8 admins · 10 users, custom add-ons: project $10, admin $2, user $1) · Max $200 unlimited */
+    /* plans v6 (owner, 1405/09/14): Free 2 projects · 3 admins · 6 users · Pro $60: 6 projects · 6 admins · 12 users, custom add-ons project $10, admin $2, user $1 · Max $200 unlimited */
+    if (D.planV !== 5 && D.planV !== 6) { D.planV = 5; var MODS = ['project-control', 'mail', 'file-manager', 'messenger', 'executive-desk', 'trading', 'scores'];
+      D.plans = [{ id: 9, name: 'Free', price: 0, months: 12, modules: ['project-control'], seats: 8, max_levels: 2, desc: '1 project · 2 admins · 5 users', on: true, base: 0, inc_u: 5, inc_m: 2, inc_p: 1, free: true, fixed: true },
+        { id: 2, name: 'Pro', price: 0, months: 1, modules: ['project-control', 'mail', 'file-manager', 'messenger'], seats: 19, max_levels: 4, desc: '6 projects · 8 admins · 10 users · add more as you need', on: true, best: true, base: 60, inc_u: 10, inc_m: 8, inc_p: 6, custom: true },
+        { id: 4, name: 'Max', price: 0, months: 1, modules: MODS, seats: 9999, max_levels: 10, desc: 'Unlimited projects, admins and users · every platform', on: true, flat: 200 }];
+      D.seatP = { user: 1, mgr: 2, proj: 10, off: D.seatP.off || 17 } }
+    if (D.planV !== 6) { D.planV = 6; D.plans.forEach(function (z) {
+      if (z.free) { z.seats = 10; z.inc_u = 6; z.inc_m = 3; z.inc_p = 2; z.desc = '2 projects · 3 admins · 6 users' }
+      if (z.custom) { z.seats = 19; z.inc_u = 12; z.inc_m = 6; z.inc_p = 6; z.base = 60; z.desc = '6 projects · 6 admins · 12 users · add projects ($10), admins ($2) and users ($1) as you need' }
+      if (z.flat) z.flat = 200 });
+      D.subs.forEach(function (sb) { if (/^free$/i.test(sb.plan || '')) { sb.max_projects = Math.max(2, +sb.max_projects || 0); sb.leaders = 3; sb.users = 6; sb.seats = Math.max(10, sb.seats || 0) } }) }
     var seatQ = function (b2, pl3) { pl3 = pl3 || {}; var cl = function (v, a, z) { return Math.max(a, Math.min(z, Math.round(+v || 0))) }; var us2 = cl(b2.users, +pl3.inc_u || 0, 5000), mg2 = cl(b2.managers, +pl3.inc_m || 0, 1000), pj2 = cl(b2.projects, +pl3.inc_p || 1, 500), yr = b2.cycle === 'year', mo = yr ? 12 : 1; var per = pl3.flat ? +pl3.flat : (+pl3.base || 0) + (us2 - (+pl3.inc_u || 0)) * D.seatP.user + (mg2 - (+pl3.inc_m || 0)) * D.seatP.mgr + (pj2 - (+pl3.inc_p || 1)) * D.seatP.proj; var usd = Math.round(per * mo * (yr ? (1 - (+D.seatP.off || 0) / 100) : 1) * 100) / 100; var rial = Math.round(usd * (+D.fx.rate || 0) / 1000) * 1000; return { custom: !pl3.flat && (us2 > (+pl3.inc_u || 0) || mg2 > (+pl3.inc_m || 0) || pj2 > (+pl3.inc_p || 1)), users: us2, managers: mg2, projects: pj2, cycle: yr ? 'year' : 'month', months: mo, usd: usd, rate: +D.fx.rate || 0, rial: rial, amount: Math.round(rial / 10) } };
     if (p === '/plans' && m === 'GET') return { plans: D.plans.filter(function (x) { return x.on !== false }), pay: D.pay, seat: D.seatP, fx: D.fx };
     if (p === '/register' && m === 'POST') {
@@ -160,7 +171,7 @@
       D.tenants.push(nt); var nu = { id: nextId(D.users), code: rc, name: String(b.name).slice(0, 80), role: 'owner', tenant_id: nt.id, ucode: nt.code + '-0001', level: 1, mods: [], home: '', pin: b.pin, must_change: false, active: true, profile: { phone: b.phone || '', email: b.email || '' } };
       D.users.push(nu); log(nu, 'auth.register', nt.code); nu.last_login = now();
       /* every self-registered company starts on the Free plan: Project Control with one project, no payment; upgrade later from Subscription */
-      newSub(nt.id, { plan: 'Free', modules: ['project-control'], seats: 1, max_levels: 2, max_projects: 1, months: 12, note: 'free start' }); log(nu, 'sub.free', nt.code);
+      newSub(nt.id, { plan: 'Free', modules: ['project-control'], seats: 10, users: 6, leaders: 3, max_levels: 2, max_projects: 2, months: 12, note: 'free start' }); log(nu, 'sub.free', nt.code);
       return sess(nu, 'demo-' + nu.id);
     }
     if (p === '/signup' && m === 'POST') { D.signups.unshift({ id: nextId(D.signups), ts: now(), name: b.name, company: b.company, phone: b.phone, email: b.email, note: b.note, status: 'new' }); return { ok: true } }
@@ -215,7 +226,7 @@
     if (p === '/admin/score-weights' && m === 'PUT') { if (!(U.role === 'admin' && !U.tenant_id)) E(403, 'forbidden'); ['login', 'create', 'update', 'file', 'approve', 'other'].forEach(function (c) { if (b[c] != null) D.scoreW[c] = Math.max(0, Math.min(100, +b[c] || 0)) }); log(U, 'scores.weights'); return { ok: true } }
     if (p === '/orders' && m === 'POST') {
       if (!U.tenant_id || U.role !== 'owner') E(403, 'forbidden'); var pl = D.plans.filter(function (x) { return x.id === +b.plan_id && x.on !== false })[0]; if (!pl) E(400, 'invalid'); if (!String(b.ref || '').trim()) E(400, 'invalid');
-      var q0 = seatQ(b, pl); if (!q0.rate) E(400, 'no-rate'); var od = Object.assign({ id: nextId(D.orders), tenant_id: U.tenant_id, user: U.code, plan_id: pl.id, plan: pl.name + (q0.custom ? ' کاستوم' : '') }, q0, { ref: String(b.ref).slice(0, 60), note: String(b.note || '').slice(0, 200), ts: now(), status: 'pending' });
+      if (pl.free) E(400, 'invalid'); var q0 = seatQ(pl.custom ? b : { cycle: b.cycle }, pl); if (!q0.rate) E(400, 'no-rate'); var od = Object.assign({ id: nextId(D.orders), tenant_id: U.tenant_id, user: U.code, plan_id: pl.id, plan: pl.name + (q0.custom ? ' کاستوم' : '') }, q0, { ref: String(b.ref).slice(0, 60), note: String(b.note || '').slice(0, 200), ts: now(), status: 'pending' });
       D.orders.unshift(od); log(U, 'order.new', pl.name); return { ok: true, order: od };
     }
     if (p === '/orders' && m === 'GET') return { items: D.orders.filter(function (o) { return o.tenant_id === U.tenant_id }) };

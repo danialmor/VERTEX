@@ -3353,7 +3353,7 @@ function dcState(p){if(!p.n)return ['none','✕','No data'];var d=dcDays(p.last)
 function dcExpected(p){if(META.snaps&&META.src==='local'){var L=META.snaps.filter(function(s){return String(s.uid)===p.code});if(L.length){var have={};p.H.forEach(function(h){have[Math.round(h.d/DD)]=1});return {n:L.length,miss:L.filter(function(s){return !have[Math.round(s.date/DD)]}).map(function(s){return s.file})}}}return {n:p.exp||0,miss:p.miss||[]}}
 function xlD(v){return typeof v==='number'?Math.round((v-25569)*864e5):(v?new Date(v).getTime():null)}
 function lowRow(r){return (r||[]).map(function(x){return String(x==null?'':x).trim().toLowerCase()})}
-async function ingest(list){var prog=$('#dcProg'),bar=$('#dcBar'),n=list.length,ok=0,bad=0;if(prog)prog.hidden=false;
+async function ingest(list){if(window.VX_RO){try{toast('Only your company admins can upload files.')}catch(e){}return}var prog=$('#dcProg'),bar=$('#dcBar'),n=list.length,ok=0,bad=0;if(prog)prog.hidden=false;
  for(var i=0;i<n;i++){var f=list[i];if(prog){$('#dcPt').textContent='Reading '+fa(i+1)+' from '+fa(n)+' · '+f.name;bar.style.width=(i/n*100)+'%'}await new Promise(function(r){setTimeout(r,0)});
   try{var ext=f.name.split('.').pop().toLowerCase(),T=null,sh=null;if(ext==='xlsx'){sh=await readXlsx(await f.arrayBuffer());if(dlIsForms(sh)){var dr=await dlImportXlsx(f,true);if(dr&&dr.err)throw new Error(dr.err);dlog('ok','Report delays: '+fa(dr?dr.add:0)+' New report'+(dr&&dr.skip?' · '+fa(dr.skip)+' repetitive':'')+' · '+f.name);ok++;continue}var pin=pinfoParse(sh);if(pin){PINFO={rows:pin,t:Date.now(),file:f.name};PXSIG='~';await kvSet('pinfo',PINFO);dlog('ok','Project information: '+fa(Object.keys(pin).length)+' projects · '+f.name);ok++;continue}var h0=lowRow((sh[0]&&sh[0].rows[0])||[]);
     if(h0.indexOf('projectuid')>=0&&h0.indexOf('projectname')>=0&&h0.indexOf('isactive')>=0){var ix=function(k){return h0.indexOf(k)},R=sh[0].rows.slice(1).filter(function(r){return r&&r[0]!=null&&r[0]!==''});META.projects=R.map(function(r){return {uid:String(Math.round(+r[ix('projectuid')])),name:String(r[ix('projectname')]||'').trim(),client:String(r[ix('client')]||'').trim(),sup:'',active:r[ix('isactive')]===true||String(r[ix('isactive')]).toLowerCase()==='true'||+r[ix('isactive')]===1}});META.src='local';dlog('ok','DimProject: '+fa(META.projects.length)+' پروژه');ok++;continue}
@@ -5144,6 +5144,29 @@ var o0=false;try{o0=localStorage.getItem(K)==='1'}catch(e){}set(o0);t.onclick=fu
 <script src="../shared/latin-digits.js?v=1"></script>
 <script src="cpm.js?v=3"></script>
 <script src="cal.js?v=3"></script>
+<script>
+/* VX-092 no flashing while a page builds: a tab is rendered in several passes (main render, tab split, translation, calendar,
+   date signs, three-column layout…). The view stays invisible until its content stops changing (160 ms of quiet, at most 900 ms),
+   then fades in once. Applies to every tab, now and in future. */
+(function(){var st=document.createElement('style');st.textContent='.view.vx-settle{opacity:0!important;transition:none!important}.view.vx-settled{animation:vxIn .18s ease-out}@keyframes vxIn{from{opacity:0}to{opacity:1}}';document.head.appendChild(st);
+ function settle(v){if(!v||v.__vxs)return;v.__vxs=1;v.classList.add('vx-settle');v.classList.remove('vx-settled');var t0=Date.now(),q=0,mo;
+  var done=function(){if(mo)mo.disconnect();clearTimeout(q);v.classList.remove('vx-settle');v.classList.add('vx-settled');v.__vxs=0};
+  var kick=function(){clearTimeout(q);if(Date.now()-t0>900)return done();q=setTimeout(done,160)};
+  mo=new MutationObserver(kick);mo.observe(v,{subtree:true,childList:true,characterData:true});kick();setTimeout(done,950)}
+ function boot(){var stg=document.getElementById('stage')||document.body;new MutationObserver(function(M){M.forEach(function(m){var v=m.target;if(m.attributeName==='class'&&v.classList&&v.classList.contains('view')&&v.classList.contains('active')&&m.oldValue&&m.oldValue.indexOf('active')<0)settle(v)})}).observe(stg,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});var a=document.querySelector('.view.active');if(a)settle(a)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()})();
+</script>
+<script>
+/* VX-091 read-only members: in a company subscription, data uploaded by the company is visible to every member, but only the
+   company's admins (owner, admin, leaders) may upload, edit, archive or delete. Plain members see the same dashboard read-only. */
+(function(){var S=null;try{S=JSON.parse(localStorage.getItem('vxSess')||sessionStorage.getItem('vxSess')||'null')}catch(e){}
+ var ro=!!(S&&S.tc&&S.role!=='admin'&&S.lead===false);window.VX_RO=ro;if(!ro)return;document.documentElement.classList.add('vx-ro');
+ var st=document.createElement('style');st.textContent='html.vx-ro #nav [data-v=files],html.vx-ro #nav [data-v=plugin],html.vx-ro .fdz,html.vx-ro [data-save],html.vx-ro [data-apx],html.vx-ro [data-arc],html.vx-ro [data-rmatt],html.vx-ro [data-pded],html.vx-ro [data-pdst],html.vx-ro #fiIn,html.vx-ro #dcIn,html.vx-ro .vxst [data-ok],html.vx-ro [data-pgnew],html.vx-ro #setBtn~* [data-arch]{display:none!important}';document.head.appendChild(st);
+ var BLOCK='[data-save],[data-apx],[data-arc],[data-rmatt],[data-pded],[data-pdst],.fdz,#nav [data-v=files],#nav [data-v=plugin]';
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest(BLOCK)){e.preventDefault();e.stopImmediatePropagation();try{toast('Only your company admins can upload or change data.')}catch(x){}}},true);
+ document.addEventListener('drop',function(e){e.preventDefault();e.stopImmediatePropagation()},true);
+ if(/#files|#plugin/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#home')})();
+</script>
 <script src="ai-plan.js?v=28"></script>
 <script src="understand.js?v=2"></script>
 <script src="pdata.js?v=4"></script>
