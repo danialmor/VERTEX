@@ -11,3 +11,6 @@ Compact workspace rail, searchable channel list, member panel, sample conversati
 
 ## Color system
 Messenger uses soft navy surfaces in dark mode (including when the ecosystem selects a pure-black theme). Workspace and channel accents are centralized in `messenger-colors.css`; inline SVG icons use single-color outlines. Light mode remains available. No external icon assets are required.
+
+## Feature simulator
+The Feature simulator button opens interactive local demonstrations of calls, file transfer, fixed AI and translation examples, MSP-BI metrics, approvals, scheduled messages, whiteboard, illustrative massing, stickers and security settings. These do not call external services, access cameras or microphones, upload files, persist records or enforce permissions. The deployment checklist distinguishes the prepared source from the unconnected server.
