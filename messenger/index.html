@@ -1,45 +1,38 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>III — مسنجر · VERTEX Messenger</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Messenger · {brand}</title>
+<link rel="icon" data-mark-favicon="messenger">
 <script src="../shared/auth.js?v=1796430000" data-require="messenger"></script>
-<script src="../shared/brand.js"></script>
+<script src="../shared/brand.js"></script><script src="../shared/track.js" data-site="messenger"></script>
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--ink:#1f2933;--muted:#6a737a;--line:#e3e8ef;--brand:#3b7ddd;--ok:#1cbb8c;--warn:#e5a54b}
-@media (prefers-color-scheme:dark){:root{--bg:#19222c;--card:#222e3c;--ink:#e9ecef;--muted:#9aa5b1;--line:#2f3d4f}}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.75 Vazirmatn,Inter,system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
-h1{font-size:26px;margin:0 0 4px;display:flex;gap:12px;align-items:center}h1 svg{width:34px;height:34px}
-.sub{color:var(--muted);margin:0 0 26px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
-.card h2{font-size:15px;margin:0 0 8px}
-ol{margin:0;padding-inline-start:20px}li{margin:4px 0}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 10px;border-radius:99px;background:rgba(229,165,75,.15);color:#9a6412}
-.st i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
-.row{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:13px}
-.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
-small{color:var(--muted)}
-</style>
-</head>
-<body>
-<main>
-<!-- Platform III — Messenger. This folder holds the Mattermost source (docs, e2e-tests and server/tests left out for size; full source on branch
-     messenger-source). Needs a server (Go + PostgreSQL); once it runs on the VERTEX server this address opens the messenger itself. MS-001. -->
-<h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>مسنجر</h1>
-<p class="sub">VERTEX Messenger · گفتگوی گروهی و خصوصی، کانال‌های پروژه و فایل</p>
-<div class="card"><h2>وضعیت</h2><p><span class="st"><i></i>در انتظار سرور</span></p>
-<p>سورس مسنجر (Mattermost) در همین نشانی بارگذاری شده است. این برنامه برای اجرا به سرور (Go و پایگاه‌داده‌ی PostgreSQL) نیاز دارد؛ روی GitHub Pages اجرا نمی‌شود.</p></div>
-<div class="card"><h2>بعد از راه‌اندازی سرور</h2><ol>
-<li>ساخت و اجرای Mattermost و PostgreSQL روی سرور VERTEX و باز شدن همین نشانی.</li>
-<li>ساخت تیم‌ها و کانال هر پروژه.</li>
-<li>لوگو و رنگ‌های VERTEX.</li>
-<li>زبان فارسی و ورود یکپارچه با حساب VERTEX.</li></ol></div>
-<div class="card"><h2>پیوندها</h2><div class="row"><a class="btn p" href="../vmail/">ایمیل</a><a class="btn" href="../desk/">میز کار من</a><a class="btn" href="../home/">خانه</a></div></div>
-<p><small>Source: this folder (Mattermost) · full copy on branch <code>messenger-source</code> · MS-001</small></p>
+:root{color-scheme:dark;--bg1:#141824;--bg2:#202838;--glass:#202735;--glass2:#252e3e;--ink:#edf1f9;--muted:#a4b0c3;--line:rgba(170,190,220,.16);--rad:16px;--bx-bg:var(--glass);--bx-line:var(--line);--bx-rad:var(--rad);--bx-shadow:0 12px 35px rgba(0,0,0,.12);--bx2-bg:var(--glass2);--bx2-rad:10px;--bx2-line:var(--line);--tf-line:var(--line);--accent:#7b99e9}
+html[data-theme=light]{color-scheme:light;--bg1:#e8edf6;--bg2:#f5f7fc;--glass:#f9fbff;--glass2:#eef2f9;--ink:#222d40;--muted:#59677d;--line:rgba(55,75,110,.16);--accent:#345bb2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:linear-gradient(145deg,var(--bg1),var(--bg2))}body{padding:12px 16px max(14px,env(safe-area-inset-bottom))}button,a,input{font:inherit}button,a{color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7fb6ff;outline-offset:2px}button{border:0;background:transparent;text-align:start}button:disabled{cursor:not-allowed;opacity:.5}a{text-decoration:none}.muted,small{color:var(--muted)}small{font-size:12px}header{display:flex;align-items:center;gap:12px;padding:0 4px 12px;min-height:62px}h1,h2,p{margin:0}h1{font-size:20px;font-weight:500}h2{font-size:15px;font-weight:600}.spacer{flex:1}.action{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--glass2)}.card{background:var(--bx-bg);border:1px solid var(--bx-line);border-radius:var(--bx-rad);box-shadow:var(--bx-shadow);min-width:0;min-height:0}.layout{display:grid;grid-template-columns:72px 235px minmax(0,1fr) 225px;gap:9px;min-height:0;flex:1}.rail,.channels,.chat,.people{overflow:auto;overscroll-behavior:contain}.rail{padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}.workspace{width:44px;height:44px;border-radius:12px;text-align:center;background:var(--glass2);font-weight:600}.selected{background:var(--glass2);box-shadow:inset 3px 0 var(--accent)}.channels,.people{padding:14px}.section{margin:20px 0 8px;font-size:12px;color:var(--muted);font-weight:600}.channel{display:block;width:100%;padding:9px 10px;border-radius:7px;min-height:38px;overflow-wrap:anywhere}.channel:hover{background:var(--glass2)}.chat{display:flex;flex-direction:column;overflow:hidden}.chathead{padding:15px;border-bottom:1px solid var(--tf-line);display:flex;align-items:center;gap:10px}.messages{padding:20px;flex:1;min-height:180px;overflow:auto;overscroll-behavior:contain}.message{display:flex;gap:12px;margin:18px 0;overflow-wrap:anywhere}.avatar{width:36px;height:36px;flex:none;border-radius:50%;background:var(--glass2);display:grid;place-items:center;color:var(--accent);font-weight:700}.message strong{font-weight:600}.message p{margin-top:4px}.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--tf-line)}.composer input{flex:1;min-width:0;color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:8px;padding:10px}.person{display:flex;gap:10px;align-items:center;margin:14px 0}.notice{padding:8px 12px;margin-bottom:10px;border-inline-start:3px solid var(--accent);color:var(--muted);font-size:13px}.app{display:flex;flex-direction:column;height:calc(var(--vh,100svh) - 26px);min-height:0}footer{padding:8px 4px;color:var(--muted);font-size:12px} [hidden]{display:none!important}
+@media(min-width:900px){html,body{height:var(--vh,100svh);overflow:hidden}}@media(max-width:1100px){.layout{grid-template-columns:64px 200px minmax(0,1fr)}.people{display:none}}@media(max-width:899px){.app{height:auto}.layout{grid-template-columns:58px minmax(0,1fr)}.channels{grid-column:2}.chat{grid-column:1/-1;min-height:440px}.rail{grid-row:1}.channels .channel{display:inline-block;width:auto;margin:2px}.section{margin-top:10px}header{flex-wrap:wrap}.messages{max-height:440px}}
+</style></head>
+<body><main class="app">
+<header><span data-mark="messenger" data-mark-size="42"></span><div><h1 id="name">Messenger</h1><small id="description">Company communication</small></div><div class="spacer"></div><a class="action" href="../home/">Home</a><a class="action" id="launch" hidden rel="noopener noreferrer">Open live messenger</a></header>
+<div class="notice" role="status" id="status">Interactive preview — server not configured. Sample messages are not real and are never sent or saved.</div>
+<div class="layout">
+<nav class="rail card" aria-label="Preview workspaces" id="workspaces"></nav>
+<aside class="channels card"><h2 id="workspaceName"></h2><div id="channels"></div><div class="section">Direct messages</div><button class="channel" data-dm="Alex">Alex · Demo</button><button class="channel" data-dm="Sam">Sam · Demo</button></aside>
+<section class="chat card" aria-label="Conversation"><div class="chathead"><div><h2 id="channelName"></h2><small id="channelDescription">Sample conversation</small></div></div><div class="messages" id="messages" role="log" aria-live="polite"></div><form class="composer" id="composer"><input id="message" aria-label="Preview message" placeholder="Write a preview message" maxlength="2000" autocomplete="off"><button class="action" type="submit">Preview send</button></form></section>
+<aside class="people card"><h2>Demo members</h2><div class="person"><span class="avatar">A</span><div>Alex<small style="display:block">Project controls</small></div></div><div class="person"><span class="avatar">S</span><div>Sam<small style="display:block">Site team</small></div></div><div class="section">Planned integrations</div><p>Project Control</p><p>AI assistant</p><p>File manager</p><p>Voice and video</p><small>Requires live backend and integration testing.</small></aside>
+</div><footer><span id="version"></span> · <a href="https://github.com/danialmor/fluxer" target="_blank" rel="noopener noreferrer">Fluxer source</a> · <a href="https://github.com/danialmor/fluxer/blob/main/vertex/README.md" target="_blank" rel="noopener noreferrer">Deployment guide</a></footer>
 </main>
-<script src="../shared/latin-digits.js?v=1"></script>
-</body>
-</html>
+<script>
+(function(){
+'use strict';const $=id=>document.getElementById(id);const fit=()=>document.documentElement.style.setProperty('--vh',Math.floor(window.innerHeight)+'px');fit();window.addEventListener('resize',fit);
+const B=window.BRAND;if(B){$('name').textContent=B.label('messenger','en');$('description').textContent=B.desc('messenger','en');document.title=B.name+' '+B.platform('messenger').en;}
+const spaces=[{name:'Company',icon:'C',channels:['general','announcements','technical-office','procurement']},{name:'Projects',icon:'P',channels:['project-planning','site-execution','progress-reports','delay-review']},{name:'Collaboration',icon:'X',channels:['design-review','documents','ai-workspace']}];
+let active=0,channel=spaces[0].channels[0],direct=false;const drafts=new Map();
+function key(){return direct?'dm:'+channel:active+':'+channel}
+function add(who,body){const row=document.createElement('article');row.className='message';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=who.slice(0,1);const content=document.createElement('div');const label=document.createElement('strong');label.textContent=who;const p=document.createElement('p');p.textContent=body;content.append(label,p);row.append(avatar,content);$('messages').append(row)}
+function render(){ $('workspaces').replaceChildren();spaces.forEach((s,i)=>{const b=document.createElement('button');b.className='workspace'+(i===active?' selected':'');b.textContent=s.icon;b.setAttribute('aria-label',s.name);b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>{active=i;direct=false;channel=spaces[i].channels[0];render()};$('workspaces').append(b)});$('workspaceName').textContent=spaces[active].name;$('channels').replaceChildren();const heading=document.createElement('div');heading.className='section';heading.textContent='Text channels';$('channels').append(heading);spaces[active].channels.forEach(c=>{const b=document.createElement('button');b.className='channel'+(!direct&&c===channel?' selected':'');b.textContent='# '+c;b.setAttribute('aria-pressed',String(!direct&&c===channel));b.onclick=()=>{direct=false;channel=c;render()};$('channels').append(b)});document.querySelectorAll('[data-dm]').forEach(b=>{b.classList.toggle('selected',direct&&b.dataset.dm===channel);b.setAttribute('aria-pressed',String(direct&&b.dataset.dm===channel))});$('channelName').textContent=(direct?'':'# ')+channel;$('channelDescription').textContent='Illustrative conversation · preview only';$('messages').replaceChildren();add('Alex · Demo',direct?'This is a sample direct conversation.':'Welcome to '+channel+'. This is an example of a team conversation.');add('Sam · Demo','Project conversations, updates and files will appear here once the messenger server is connected.');(drafts.get(key())||[]).forEach(m=>add('You · Preview',m));$('messages').scrollTop=$('messages').scrollHeight}
+document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{direct=true;channel=b.dataset.dm;render()});$('composer').addEventListener('submit',e=>{e.preventDefault();const v=$('message').value.trim();if(!v)return;const a=drafts.get(key())||[];a.push(v);drafts.set(key(),a);$('message').value='';render()});render();
+fetch('runtime.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>{if(!c.server_url)return;const u=new URL(c.server_url);if(u.protocol!=='https:'||u.username||u.password||u.origin===location.origin)return;$('launch').href=u.href;$('launch').hidden=false;$('status').textContent='Preview mode. A messenger server URL is configured; open the live messenger to sign in. Availability and unified sign-in are not verified.'}).catch(()=>{});
+fetch('../shared/releases.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{$('version').textContent='Version '+d.platforms.messenger.version}).catch(()=>{});
+})();
+</script><script src="../shared/latin-digits.js?v=1"></script></body></html>

@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.42.0",
+    "version": "6.43.0",
     "changelog": [
+      {
+        "v": "6.43.0",
+        "date": "1405/09/14",
+        "title": "Fluxer messenger workspace preview",
+        "items": [
+          "Replace the old Mattermost entry page with an interactive, clearly labelled Fluxer-style workspace preview.",
+          "Configure a separate HTTPS messenger server URL when deployed; no live messages or single sign-on yet."
+        ]
+      },
       {
         "v": "6.42.0",
         "date": "1405/09/14",
@@ -1182,9 +1191,18 @@
       ]
     },
     "messenger": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "path": "messenger/",
       "changelog": [
+        {
+          "v": "1.1.0",
+          "date": "1405/09/14",
+          "title": "Fluxer messenger workspace preview",
+          "items": [
+            "Replace the old Mattermost entry page with an interactive, clearly labelled Fluxer-style workspace preview.",
+            "Configure a separate HTTPS messenger server URL when deployed; no live messages or single sign-on yet."
+          ]
+        },
         {
           "v": "1.0.0",
           "date": "1405/09/02",
@@ -1943,20 +1961,19 @@
     },
     {
       "code": "MS-001",
-      "name": "پیام‌رسان (Mattermost)",
+      "name": "Fluxer messenger backend",
       "platform": "messenger",
       "since": "",
       "status": "partial",
-      "desc": "سورس Mattermost در /VERTEX/messenger/ (نسخه‌ی کامل در شاخه‌ی messenger-source)؛ به سرور نیاز دارد.",
+      "desc": "Independent Fluxer fork selected; server deployment and unified authentication pending. Legacy Mattermost source retained.",
       "files": [
-        "messenger/"
+        "messenger/PLATFORM.md"
       ],
       "links": [
         "users-panel"
       ],
       "check": [
-        "messenger/",
-        "messenger/README.md"
+        "messenger/"
       ]
     },
     {
@@ -2797,6 +2814,25 @@
       "files": [],
       "links": [],
       "check": []
+    },
+    {
+      "code": "MS-003",
+      "name": "Fluxer messenger workspace preview",
+      "platform": "messenger",
+      "since": "1.1.0",
+      "status": "live",
+      "desc": "Replace the old Mattermost entry page with an interactive, clearly labelled Fluxer-style workspace preview. Configure a separate HTTPS messenger server URL when deployed; no live messages or single sign-on yet.",
+      "files": [
+        "messenger/index.html",
+        "messenger/runtime.json",
+        "messenger/PLATFORM.md"
+      ],
+      "links": [
+        "ecosystem"
+      ],
+      "check": [
+        "messenger/"
+      ]
     }
   ],
   "ui": {

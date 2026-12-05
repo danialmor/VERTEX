@@ -1,8 +1,7 @@
-# VERTEX III — Messenger (source)
+# Messenger — platform III
 
-This branch (`messenger-source`) holds the full Mattermost source the owner chose as the base for the VERTEX messenger (feature MS-001).
-It is kept apart from `main` so GitHub Pages and the Aide sync stay light.
+The official entry point is `/VERTEX/messenger/`. The selected engine is the independent [Fluxer fork](https://github.com/danialmor/fluxer); legacy Mattermost source is retained and is not launched by this page.
 
-- Licence: see `LICENSE.txt` (source under AGPL v3 / Apache 2.0 parts; enterprise directories under `LICENSE.enterprise`). Keep these files.
-- It cannot run on GitHub Pages: it needs a server (Go server + PostgreSQL + the React webapp build). Run it on the VERTEX VPS next to `hub/server.py`.
-- Next steps: build (`server/` make, `webapp/` npm), deploy on the VPS behind Caddy at `/messenger/`, connect single sign-in to the VERTEX hub (OAuth/GitLab-style SSO or a small auth bridge), translate UI to Persian (i18n/), theme with the VERTEX tokens.
+The GitHub Pages page is an interactive, in-memory illustrative workspace, not a Fluxer client or messaging service. No messages are persisted or transmitted. It uses the shared brand, auth and translation hooks. Set `runtime.json` `server_url` to the verified HTTPS address of an independently deployed Fluxer instance to expose the live launch link. It never forwards VERTEX session credentials. Unified SSO and tenant authorization must be implemented and tested before production. No server is currently configured.
+
+Deployment instructions: https://github.com/danialmor/fluxer/blob/main/vertex/README.md
