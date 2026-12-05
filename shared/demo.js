@@ -150,13 +150,18 @@
     if (!D.fx) D.fx = { rate: 0, t: 0, src: '' };
     if (D.planV !== 3) { D.planV = 3; var MOD = ['project-control', 'mail', 'file-manager', 'messenger', 'executive-desk', 'trading', 'scores']; var keep = D.plans.filter(function (z) { return z.id > 4 }); D.plans = [{ id: 1, name: 'پایه', price: 0, months: 1, modules: ['project-control'], seats: 4, max_levels: 2, desc: '۱ ادمین، ۳ کاربر و ۱ پروژه', on: true, base: 10, inc_u: 3, inc_m: 0, inc_p: 1 }, { id: 2, name: 'پرو', price: 0, months: 1, modules: ['project-control', 'mail', 'file-manager', 'messenger'], seats: 9, max_levels: 4, desc: '۱ ادمین، ۲ لیدر، ۶ کاربر و ۳ پروژه', on: true, best: true, base: 20, inc_u: 6, inc_m: 2, inc_p: 3 }, { id: 4, name: 'پرو مکس', price: 0, months: 1, modules: MOD, seats: 9999, max_levels: 10, desc: 'کاربر، لیدر و پروژه‌ی نامحدود با همه‌ی قابلیت‌ها', on: true, flat: 100 }].concat(keep) }
     if (D.seatP.proj == null) D.seatP.proj = 10;
+    if (!D.plans.some(function (z) { return z.free })) D.plans.unshift({ id: 9, name: 'Free', price: 0, months: 12, modules: ['project-control'], seats: 1, max_levels: 2, desc: '1 user · 1 project · upload any schedule · AI analysis', on: true, base: 0, inc_u: 0, inc_m: 0, inc_p: 1, free: true });
     var seatQ = function (b2, pl3) { pl3 = pl3 || {}; var cl = function (v, a, z) { return Math.max(a, Math.min(z, Math.round(+v || 0))) }; var us2 = cl(b2.users, +pl3.inc_u || 0, 5000), mg2 = cl(b2.managers, +pl3.inc_m || 0, 1000), pj2 = cl(b2.projects, +pl3.inc_p || 1, 500), yr = b2.cycle === 'year', mo = yr ? 12 : 1; var per = pl3.flat ? +pl3.flat : (+pl3.base || 0) + (us2 - (+pl3.inc_u || 0)) * D.seatP.user + (mg2 - (+pl3.inc_m || 0)) * D.seatP.mgr + (pj2 - (+pl3.inc_p || 1)) * D.seatP.proj; var usd = Math.round(per * mo * (yr ? (1 - (+D.seatP.off || 0) / 100) : 1) * 100) / 100; var rial = Math.round(usd * (+D.fx.rate || 0) / 1000) * 1000; return { custom: !pl3.flat && (us2 > (+pl3.inc_u || 0) || mg2 > (+pl3.inc_m || 0) || pj2 > (+pl3.inc_p || 1)), users: us2, managers: mg2, projects: pj2, cycle: yr ? 'year' : 'month', months: mo, usd: usd, rate: +D.fx.rate || 0, rial: rial, amount: Math.round(rial / 10) } };
     if (p === '/plans' && m === 'GET') return { plans: D.plans.filter(function (x) { return x.on !== false }), pay: D.pay, seat: D.seatP, fx: D.fx };
     if (p === '/register' && m === 'POST') {
+      if (typeof REMOTE !== 'undefined' && !REMOTE.cloud && window.VX_CLOUD && VX_CLOUD.on) E(503, 'try-again');   /* never create a company on a stale local copy: codes could collide with an existing company */
       var rc = String(b.code || '').trim(); if (!b.name || !b.company || !rc || String(b.pin || '').length < 8) E(400, 'invalid'); if (!/^[A-Za-z0-9._-]{3,30}$/.test(rc)) E(400, 'bad-code'); if (codeTaken(rc)) E(409, 'code-exists');
-      var nt = { id: nextId(D.tenants), code: 'T' + ('00' + (D.tenants.length + 1)).slice(-3), name: String(b.company).slice(0, 80), status: 'active', levels: ['مدیرعامل', 'مدیر پروژه', 'سرپرست کارگاه'], contact: { phone: b.phone || '', email: b.email || '' }, self: true, created: now() };
+      var tmax = D.tenants.reduce(function (a, z) { var n = +(String(z.code || '').replace(/\D/g, '')) || 0; return Math.max(a, n) }, 0), nt = { id: nextId(D.tenants), code: 'T' + ('00' + (tmax + 1)).slice(-3), name: String(b.company).slice(0, 80), status: 'active', levels: ['مدیرعامل', 'مدیر پروژه', 'سرپرست کارگاه'], contact: { phone: b.phone || '', email: b.email || '' }, self: true, created: now() };
       D.tenants.push(nt); var nu = { id: nextId(D.users), code: rc, name: String(b.name).slice(0, 80), role: 'owner', tenant_id: nt.id, ucode: nt.code + '-0001', level: 1, mods: [], home: '', pin: b.pin, must_change: false, active: true, profile: { phone: b.phone || '', email: b.email || '' } };
-      D.users.push(nu); log(nu, 'auth.register', nt.code); nu.last_login = now(); return sess(nu, 'demo-' + nu.id);
+      D.users.push(nu); log(nu, 'auth.register', nt.code); nu.last_login = now();
+      /* every self-registered company starts on the Free plan: Project Control with one project, no payment; upgrade later from Subscription */
+      newSub(nt.id, { plan: 'Free', modules: ['project-control'], seats: 1, max_levels: 2, max_projects: 1, months: 12, note: 'free start' }); log(nu, 'sub.free', nt.code);
+      return sess(nu, 'demo-' + nu.id);
     }
     if (p === '/signup' && m === 'POST') { D.signups.unshift({ id: nextId(D.signups), ts: now(), name: b.name, company: b.company, phone: b.phone, email: b.email, note: b.note, status: 'new' }); return { ok: true } }
     if (p === '/auth/login') {
@@ -310,7 +315,7 @@
     if (m === 'GET') { var qs = s.split('?')[1]; if (qs) qs.split('&').forEach(function (kv) { var z = kv.split('='); if (z[0]) body[decodeURIComponent(z[0])] = decodeURIComponent((z[1] || '').replace(/\+/g, ' ')) }) }
     var st = 200, out;
     // log-in always reads the latest cloud copy first, so a PIN or account changed on another device works here at once
-    return ready.then(function () { return path === '/auth/login' || path === '/me' ? Promise.race([pull(), new Promise(function (r) { setTimeout(r, 4000) })]) : null }).then(function () {
+    return ready.then(function () { return path === '/auth/login' || path === '/me' || path === '/register' ? Promise.race([pull(), new Promise(function (r) { setTimeout(r, 4000) })]) : null }).then(function () {
       var wait = null;
       try { out = route(m, path, body, h); save();
         // a password or profile change is confirmed only after it is in the cloud, so it works on every device at once

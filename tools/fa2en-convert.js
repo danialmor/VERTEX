@@ -5,7 +5,7 @@ const acorn=require(process.env.ACORN||'acorn');const fs=require('fs');
 const F=process.argv[2],APPLY=process.argv.includes('--apply');const s=fs.readFileSync(F,'utf8');const FA=/[\u0600-\u06FF]/;
 const RUN=/[\u0600-\u06FF](?:[\u0600-\u06FF\u200c\u200f ،؛؟«»\-–—:\/()0-9۰-۹٪.!?,]*[\u0600-\u06FF»)؟!.])?/g;
 const blocks=[];if(F.endsWith('.js'))blocks.push([0,s.length]);else{const re=/<script(?![^>]*\bsrc=)(?![^>]*type="text\/template")[^>]*>([\s\S]*?)<\/script>/g;let m;while((m=re.exec(s))){const st=m.index+m[0].indexOf('>')+1;blocks.push([st,st+m[1].length])}}
-const lits=[],cms=[],keep=new Set(),inJS=new Uint8Array(s.length),styles=[];
+const lits=[],cms=[],keep=new Set(JSON.parse(fs.readFileSync((process.env.VOCAB||__dirname+'/fa2en-keep-vocab.json'),'utf8'))),inJS=new Uint8Array(s.length),styles=[];
 {const re=/<style[^>]*>[\s\S]*?<\/style>/g;let m;while((m=re.exec(s)))for(let i=m.index;i<m.index+m[0].length;i++)inJS[i]=2}
 const CMP=/(===|!==|==|indexOf \(|includes \(|test \(|startsWith \(|endsWith \(|case|has \(|replace \(|split \(|lastIndexOf \()\s*$/;
 for(const [a,b] of blocks){for(let i=a;i<b;i++)inJS[i]=1;const code=s.slice(a,b);const toks=[];
@@ -26,9 +26,9 @@ const html=[];{const re=/>([^<]*[\u0600-\u06FF][^<]*)</g;let m;while((m=re.exec(
 const segs=new Set();const spans=[...lits.map(x=>[...x,'lit']),...cms.map(x=>[...x,null,'cm']),...html.map(x=>[...x,'html'])];
 spans.forEach(sp=>{const t=s.slice(sp[0],sp[1]);if(sp[3]==='lit'&&keep.has(t.slice(1,-1)))return;(t.match(RUN)||[]).forEach(r=>{if(!keep.has(r.trim()))segs.add(r.trim())})});
 console.log(F,'literals',lits.length,'kept values',keep.size,'comments',cms.length,'html',html.length,'unique segments',segs.size);
-fs.writeFileSync('/home/claude/conv/segs-'+F.split('/').pop()+'.json',JSON.stringify({segs:[...segs],keep:[...keep]}));
+fs.writeFileSync(__dirname+'/segs-'+F.split('/').pop()+'.json',JSON.stringify({segs:[...segs],keep:[...keep]}));
 if(!APPLY)return;
-const MAP=JSON.parse(fs.readFileSync('/home/claude/conv/tr.json','utf8'));
+const MAP=JSON.parse(fs.readFileSync((process.env.MAP||__dirname+'/fa2en-map.json'),'utf8'));
 let out='',pos=0,n=0,miss=0;spans.sort((x,y)=>x[0]-y[0]);
 for(const sp of spans){if(sp[0]<pos)continue;let t=s.slice(sp[0],sp[1]);if(sp[3]==='lit'&&keep.has(t.slice(1,-1)))continue;
  const q=sp[3]==='lit'?sp[2]:sp[3]==='html'?sp[2]:null;
