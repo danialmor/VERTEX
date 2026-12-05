@@ -7,7 +7,7 @@
    with <base href="../"> so every relative file still resolves, and html.vx-m which switches on the phone layout (m/mobile.css). */
 (function(){try{localStorage.removeItem('vxDesk')}catch(e){}
  fetch('../index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
-  var inj='<base href="../"><script>window.VX_MOBILE=1;document.documentElement.classList.add("vx-m")<\/script><link rel="stylesheet" href="m/mobile.css?v=2">';
+  var inj='<base href="../"><script>window.VX_MOBILE=1;document.documentElement.classList.add("vx-m")<\/script><link rel="stylesheet" href="m/mobile.css?v=3">';
   h=h.replace(/<head([^>]*)>/i,function(m){return m+inj});
   document.open();document.write(h);document.close()}).catch(function(){location.replace('../?desktop=1')})})();
 </script></body></html>

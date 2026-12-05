@@ -134,3 +134,4 @@
 - Phones (iPhone/Android Mobile UA, or touch screen narrower than 600px) are sent from /msp-bi/ to /msp-bi/m/ (query and #hash kept). iPad stays on desktop.
 - /msp-bi/m/ is a shell that loads ../index.html with `<base href="../">`, `window.VX_MOBILE=1` and `html.vx-m`; phone CSS lives in msp-bi/m/mobile.css (scoped to html.vx-m). One codebase, same data and permissions.
 - `?desktop=1` keeps a phone on the desktop page (remembered in localStorage vxDesk; opening /m/ clears it).
+- VX-097 phone bottom tabs: Letters/Messages hidden until `window.VX_MAIL_ON` / `VX_CHAT_ON` are set (platforms launched). ☰ in the phone top bar lets each user pick up to 4 tabs per role (localStorage `vxMTabs:<role>`); AI always sits in the middle. Available tabs = role tabs + any view the role has (MV[role:id] or MV[id]).
