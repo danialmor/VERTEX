@@ -1,8 +1,17 @@
 {
   "updated": "2026-12-05",
   "ecosystem": {
-    "version": "6.43.0",
+    "version": "6.44.0",
     "changelog": [
+      {
+        "v": "6.44.0",
+        "date": "1405/09/14",
+        "title": "Messenger workspace interface refinement",
+        "items": [
+          "Refine the preview into a compact messenger workspace with channel search, member panel, conversation header and sample attachment.",
+          "Add accessible workspace icons, theme switching and preview-only composer; calls and uploads remain disabled until backend deployment."
+        ]
+      },
       {
         "v": "6.43.0",
         "date": "1405/09/14",
@@ -1191,9 +1200,18 @@
       ]
     },
     "messenger": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "path": "messenger/",
       "changelog": [
+        {
+          "v": "1.2.0",
+          "date": "1405/09/14",
+          "title": "Messenger workspace interface refinement",
+          "items": [
+            "Refine the preview into a compact messenger workspace with channel search, member panel, conversation header and sample attachment.",
+            "Add accessible workspace icons, theme switching and preview-only composer; calls and uploads remain disabled until backend deployment."
+          ]
+        },
         {
           "v": "1.1.0",
           "date": "1405/09/14",
@@ -2826,6 +2844,23 @@
         "messenger/index.html",
         "messenger/runtime.json",
         "messenger/PLATFORM.md"
+      ],
+      "links": [
+        "ecosystem"
+      ],
+      "check": [
+        "messenger/"
+      ]
+    },
+    {
+      "code": "MS-004",
+      "name": "Messenger workspace interface refinement",
+      "platform": "messenger",
+      "since": "1.2.0",
+      "status": "live",
+      "desc": "Refine the preview into a compact messenger workspace with channel search, member panel, conversation header and sample attachment. Add accessible workspace icons, theme switching and preview-only composer; calls and uploads remain disabled until backend deployment.",
+      "files": [
+        "messenger/index.html"
       ],
       "links": [
         "ecosystem"
