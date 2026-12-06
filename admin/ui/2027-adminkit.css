@@ -14,13 +14,13 @@
 html[data-theme=dark]{--bg:#19222c;--bg2:#141b23;--card:#222e3c;--card2:#293748;--line:#2f3d4f;--line2:#3d4d61;--ink:#e9ecef;--ink2:#ced4da;--muted:#9aa5b1;--side:#141b23;--brand:#5b95e8;--blue:#5b95e8}
 .card{border:0;box-shadow:var(--shadow)}
 nav.side{border-inline-end:0;color:var(--sideInk)}
-nav.side .brand,nav.side .brand b,nav.side .brand small{color:#f8f9fa!important}
-nav.side .grp{color:#ced4da;opacity:.5;letter-spacing:0;text-transform:none;font-size:11.5px}
+nav.side .brand,nav.side .brand b,nav.side .brand small{color:var(--sideInk)!important}nav.side .brand b{opacity:1}nav.side .brand small{opacity:.7}
+nav.side .grp{color:var(--sideInk);opacity:.55;letter-spacing:0;text-transform:none;font-size:11.5px}
 nav.side button[data-go]{color:var(--sideInk);border-radius:0;border-inline-start:3px solid transparent;margin-inline:-20px;padding-inline:29px 12px}
-nav.side button[data-go] svg{stroke:rgba(233,236,239,.5)}
-nav.side button[data-go]:hover,html[data-theme=dark] nav.side button[data-go]:hover{background:rgba(255,255,255,.04);color:#e9ecef}
-nav.side button[data-go][aria-current=page],html[data-theme=dark] nav.side button[data-go][aria-current=page]{background:linear-gradient(90deg,rgba(59,125,221,.18),rgba(59,125,221,.04));color:#e9ecef;border-inline-start-color:#3b7ddd}
-nav.side button[data-go][aria-current=page] svg{stroke:#e9ecef}
+nav.side button[data-go] svg{stroke:currentColor;opacity:.6}
+nav.side button[data-go]:hover,html[data-theme=dark] nav.side button[data-go]:hover{background:color-mix(in srgb,var(--sideInk) 7%,transparent);color:var(--sideInk)}
+nav.side button[data-go][aria-current=page],html[data-theme=dark] nav.side button[data-go][aria-current=page]{background:linear-gradient(90deg,rgba(59,125,221,.18),rgba(59,125,221,.04));color:var(--sideInk);font-weight:600;border-inline-start-color:#3b7ddd}
+nav.side button[data-go][aria-current=page] svg{stroke:#3b7ddd;opacity:1}
 .btn.p,button.p{border-radius:var(--r2)}
 .chip{border-radius:4px}
 
