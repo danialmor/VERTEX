@@ -139,8 +139,9 @@
   }
 
   function table(rows, cols) { return '<div class="tw"><table class="at"><thead><tr>' + cols.map(function (c) { return '<th' + (/<select/.test(c[0]) ? ' data-nosort class="nosort"' : '') + '>' + c[0] + '</th>' }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' }
-  var CHG = [['nc', 'New vs Current'], ['nb', 'New vs First plan'], ['bc', 'Current vs First plan']];
-  function chg(cur, nw, fp, extra) { var m = S.chg || 'nc', v = m === 'nc' ? (nw ? dd(cur, nw) : null) : m === 'nb' ? (nw && fp ? dd(fp, nw) : null) : (fp ? dd(fp, cur) : null);
+  var CHG = [['nc', 'New vs Current'], ['nb', 'New vs First plan'], ['bc', 'Current vs First plan'], ['rc', 'Days recovered (vs Current · vs First plan)']];
+  function chg(cur, nw, fp, extra) { if ((S.chg || 'nc') === 'rc') { if (!nw) return '<span style="opacity:.5">—</span>'; var pr = function (v, l) { if (v == null) return ''; return '<span class="pl ' + (v > 0 ? 'g' : v < 0 ? 'r' : '') + '" style="margin:1px 2px;display:inline-block">' + l + ': ' + (v > 0 ? v + ' d recovered' : v < 0 ? Math.abs(v) + ' d later' : '0 d') + '</span>' }; return pr(-dd(cur, nw), 'vs current') + pr(fp ? -dd(fp, nw) : null, 'vs first plan') + (extra || '') }
+    var m = S.chg || 'nc', v = m === 'nc' ? (nw ? dd(cur, nw) : null) : m === 'nb' ? (nw && fp ? dd(fp, nw) : null) : (fp ? dd(fp, cur) : null);
     if (v == null) return '<span style="opacity:.5">—</span>'; var late = v > 0, txt = v === 0 ? 'Same day' : Math.abs(v) + ' d ' + (late ? 'later' : 'earlier');
     return '<span class="pl ' + (v === 0 ? '' : late ? 'r' : 'g') + '">' + txt + '</span>' + (extra || '') }
   function chgHead() { return '<select data-chg aria-label="Change compares" style="height:26px;border-radius:8px;font-size:11.5px;padding:0 6px;width:auto">' + CHG.map(function (c) { return '<option value="' + c[0] + '"' + ((S.chg || 'nc') === c[0] ? ' selected' : '') + '>' + c[1] + '</option>' }).join('') + '</select>' }
