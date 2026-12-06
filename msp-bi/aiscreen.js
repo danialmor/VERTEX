@@ -20,14 +20,25 @@
   function push(code, h) { var C = window.VX_CLOUD; if (!C || !C.putDoc) return; C.getDoc('msp-ais').catch(function () { return null }).then(function (d) { d = d && d.p ? d : { t: 0, p: {} }; var mine = {}; (d.p[code] || []).concat(h).forEach(function (v) { mine[v.t] = v }); d.p[code] = Object.keys(mine).map(Number).sort().slice(-KEEP).map(function (t) { return mine[t] }); var b = d.t; d.t = Date.now(); return C.putDoc('msp-ais', d, b || undefined) }).catch(function () { }) }
   function pull(code) { var C = window.VX_CLOUD; if (!C || !C.getDoc || CL[code]) return; CL[code] = 1; C.getDoc('msp-ais').then(function (d) { var r = d && d.p && d.p[code]; if (!r || !r.length) return; var m = {}; hist(code).concat(r).forEach(function (v) { m[v.t] = v }); var h = Object.keys(m).map(Number).sort().slice(-KEEP).map(function (t) { return m[t] }); try { localStorage.setItem(key(code), JSON.stringify(h)) } catch (e) { } paint() }).catch(function () { }) }
   /* a design is redone when the project's data changes (new command, new record, new schedule) — not on a timer */
+  /* VX-143 a new design only when NEW INFORMATION arrives for the project — a new schedule file, new site records,
+     new delay requests, new conversations / AI questions and answers about it, newly confirmed answers or a new AI
+     understanding. Values that change by themselves with the clock (late / running counts, next 14 days, today) are
+     not part of it, so the screen is not rebuilt again and again. */
+  function dataSig(x, snap) { var code = String(x.uid), o = { f: [x.pl, x.pr, x.dl, x.end, x.endD] };
+    try { var P = window.VXB && VXB.getP ? VXB.getP(code) : null; if (P) o.v = [P.snap, (P.tasks || []).length] } catch (e) { }
+    o.pr = (snap.progress_reports || []).length + ':' + ((snap.progress_reports || [])[0] || {}).date;
+    ['cycles', 'pours', 'permits', 'invoices', 'tasks'].forEach(function (k) { o[k] = (snap[k] || []).length });
+    try { o.dl = (window.MD_DL ? MD_DL() : []).filter(function (d) { return d.p === code }).length } catch (e) { }
+    o.cv = (snap.team_conversations || []).length; o.cf = (snap.confirmed_by_people || []).length; try { o.mi = (KN.mind[code] || {}).t || 0 } catch (e) { }
+    return o }
   function sig(s) { var t = JSON.stringify(s).replace(/"today":"[^"]*"/, ''), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h) }
   function proj() { return window.gsX && gsX() }
   /* everything we know about the project, compact */
   /* VX-139 knowledge from outside the dashboard numbers: what the team asked the AI and what it answered (cloud ai-log),
      the AI's stored understanding of the project (msp-ai-mind) and the questions the AI put to people with their answers (msp-ask). */
   var KN = { log: [], mind: {}, ask: { t: 0, q: {} }, at: 0 };
-  function know(force) { var C = window.VX_CLOUD; if (!C || !C.getDoc || (!force && Date.now() - KN.at < 60000)) return Promise.resolve(); KN.at = Date.now();
-    return Promise.all([C.getDoc('ai-log').catch(function () { return null }), C.getDoc('msp-ai-mind').catch(function () { return null }), C.getDoc('msp-ask').catch(function () { return null })]).then(function (r) { KN.log = (r[0] && r[0].items) || []; KN.mind = (r[1] && r[1].p) || {}; KN.ask = r[2] && r[2].q ? r[2] : { t: 0, q: {} } }) }
+  function know(force) { var C = window.VX_CLOUD; if (!C || !C.getDoc) { KN.ready = 1; return Promise.resolve() } if (!force && Date.now() - KN.at < 60000) return Promise.resolve(); KN.at = Date.now();
+    return Promise.all([C.getDoc('ai-log').catch(function () { return null }), C.getDoc('msp-ai-mind').catch(function () { return null }), C.getDoc('msp-ask').catch(function () { return null })]).then(function (r) { KN.log = (r[0] && r[0].items) || []; KN.mind = (r[1] && r[1].p) || {}; KN.ask = r[2] && r[2].q ? r[2] : { t: 0, q: {} }; KN.ready = 1 }, function () { KN.ready = 1 }) }
   function me() { try { var S = JSON.parse(localStorage.getItem('vxSess') || '{}') || {}; return S.u || S.name || 'me' } catch (e) { return 'me' } }
   function aNo(t) { return String(t || '').toLowerCase().replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9').replace(/[\s\u200c]+/g, '') }
   function askOf(code) { var Q = KN.ask.q || {}; return Object.keys(Q).map(function (k) { return Q[k] }).filter(function (a) { return a.p === code }) }
@@ -120,14 +131,14 @@
     '@media(max-width:1000px){#aisr .aisg{grid-template-columns:repeat(2,minmax(0,1fr))}#aisr .aisp{grid-column:span 2!important}}</style>';
   function view(x, o, note) {
     var acc = /^#[0-9a-f]{6}$/i.test(o.accent || '') ? o.accent : '#5b5bd6';
-    return '<div class="aish"><div><small>' + E(x.n) + ' · ' + (o.local ? 'designed from the data (AI not available)' : 'designed by AI') + ' · ' + new Date(o.t || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (note ? ' · ' + E(note) : '') + '</small><h2><span class="mood"></span>' + E(o.headline) + '</h2></div><span class="sp"></span>'+vers(x)+'<button type="button" class="btn sm" data-aisdata="1">Recorded data</button><button type="button" class="btn dark sm" data-aisre="1">Redesign</button></div>' +
+    return '<div class="aish"><div><small>' + E(x.n) + ' · ' + (o.local ? 'designed from the data (AI not available)' : 'designed by AI') + ' · ' + 'version of ' + (function (d) { try { return window.VXB && VXB.jdn ? VXB.jdn(d) + ' ' + new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date(d).toLocaleString() } catch (e) { return new Date(d).toLocaleString() } })(o.t || Date.now()) + ' · rebuilt only when new information arrives' + (note ? ' · ' + E(note) : '') + '</small><h2><span class="mood"></span>' + E(o.headline) + '</h2></div><span class="sp"></span>'+vers(x)+'<button type="button" class="btn sm" data-aisdata="1">Recorded data</button><button type="button" class="btn dark sm" data-aisre="1">Redesign</button></div>' +
       '<form class="aisbar" data-aisask="1"><input name="q" placeholder="Tell the AI: record a pour, a permit step, a task… or ask about this project" autocomplete="off" aria-label="Tell the AI"><button class="btn dark sm" type="submit">Send</button></form><div class="aisans" id="aisAns"></div>' +
       '<div class="aisg" style="--ais-acc:' + acc + '">' + pack(o.panels.filter(function (p) { return ['bars', 'donut', 'gauge', 'line', 'kpis', 'timeline'].indexOf(p.type) < 0 }).slice(0, 10)).map(panel).join('') + '</div>';
   }
   function vers(x) { var code = String(x.uid), h = hist(code); if (h.length < 2) return ''; var i = VIEW[code] != null ? VIEW[code] : h.length - 1;
     return '<span class="aisv" role="group" aria-label="Versions"><button type="button" class="btn sm" data-aisv="-1"' + (i <= 0 ? ' disabled' : '') + ' aria-label="Older version">‹</button><span>Version ' + (i + 1) + ' of ' + h.length + (i === h.length - 1 ? ' · latest' : ' · ' + new Date(h[i].t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</span><button type="button" class="btn sm" data-aisv="1"' + (i >= h.length - 1 ? ' disabled' : '') + ' aria-label="Newer version">›</button></span>' }
   function gen(x, force) {
-    var code = String(x.uid); if (busy[code]) return; var snap = snapshot(x), s2 = Object.assign({}, snap, { open_questions: null, team_conversations: snap.team_conversations ? Math.floor(snap.team_conversations.length / 5) : 0 }), sg = sig(s2), h = hist(code), c = h[h.length - 1]; if (c && !force && c.sig === sg) return; var noAI = false; try { noAI = localStorage.getItem('vxAisNoAI') === '1' } catch (e) { } /* test switch: design locally, no AI call */
+    var code = String(x.uid); if (busy[code]) return; if (!KN.ready) return; var snap = snapshot(x), sg = sig(dataSig(x, snap)), h = hist(code), c = h[h.length - 1]; if (c && !force && c.sig === sg) return; var noAI = false; try { noAI = localStorage.getItem('vxAisNoAI') === '1' } catch (e) { } /* test switch: design locally, no AI call */
     if (noAI || !(window.VXAI && VXAI.ask && VXAI.ready && VXAI.ready())) { var L = local(snap); L.t = Date.now(); L.sig = sg; store(code, L); paint(); return }
     busy[code] = 1; paint();
     VXAI.ask('Design the screen for this project now. DATA:\n' + JSON.stringify(snap), SYS, { raw: true, max: 2200, task: 'design' }).then(function (t) { var o = parse(t); o.t = Date.now(); o.sig = sg; store(code, o) }).catch(function () { var L = local(snap); L.t = Date.now(); L.sig = sg; L.note = 'AI did not answer'; store(code, L) }).then(function () { busy[code] = 0; paint() });
