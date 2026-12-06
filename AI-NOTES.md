@@ -172,3 +172,6 @@
 - VX-115: phone delay form is inline in the tab (openDelayReport(pre,host) / dlOpenResp(id,host) render into a host instead of the sheet); answers open in place under each card. Deputy home lists delays awaiting response (answer in place). Full-access users get all projects as MD.pms (PM home).
 - VX-115: phone AI plan read saved rows as arrays [w,n,bs,bf,s,f,ns,nf,cut,mv,crit] (they were shown blank); milestones card added; plan lookup by code/uid or project name (mAiPlan); re-renders on vx:aiplans.
 - VX-116: CEO phone home shows the desktop spotlight tile (spotSlides data) as #mSpot with dots, arrows and swipe.
+- VX-117 (phone slow/stuck scroll): on a new device inboxPull2 downloaded and parsed every project xlsx (~6 s main-thread block each, ~90 s frozen). Files whose version is already loaded from the online store (FILES snap / HIST) are now marked done without parsing; done list also kept in memory (INB.done) in case localStorage is full.
+- VX-118: notices removed from the phone (bell hidden, mAnn shows only real "Coming up" work items).
+- VX-119: phone top bar language button (فا / EN) calls VXLANG.set — translator engine already runs on /m/.

@@ -269,3 +269,6 @@ html.vx-m .mspot .msn button{width:30px;height:30px;border-radius:50%;border:1px
 @keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 html.vx-m .mspot .pj *:not(i):not(.st){color:rgba(255,255,255,.6)!important;font-size:12px}
 html.vx-m .mrow:has(.mw){flex-direction:column;align-items:flex-start;gap:3px}html.vx-m .mrow:has(.mw) em{display:block}
+/* VX-118 no notices on the phone */
+html.vx-m [data-mpgs],html.vx-m .mbell[aria-label="Warnings"]{display:none!important}
+html.vx-m .mbell.mlang b{font-size:13px;font-weight:800;font-family:inherit}
