@@ -177,3 +177,4 @@
 - VX-119: phone top bar language button (فا / EN) calls VXLANG.set — translator engine already runs on /m/.
 - VX-120: phone Talk button follows the mic class (rec/busy): black idle, green + pulse "Listening… tap again to finish", red "Stopped" for 1.5 s, then "Converting…" while busy.
 - VX-121: smart tile (#mSpot, desktop spotlight data) on the home of every phone role; AI plan shown as a WBS tree (Level 1/2/3/All, collapsible groups, names from plan.gn). Top bar no longer duplicates its buttons.
+- VX-122 AI schedule lookup: "فارابی طبقه 5 کی بتن ریزی" found nothing — the question used a digit and Persian words while matching only used English ordinals. Now digits (Persian/Latin) after طبقه/سقف/دال/level become ordinals (پنجم/fifth) and elevations (+4/+5); Persian words match too; a concrete question puts the structure (column/slab) group first and lists its child activities under "BEST MATCHES" at the top of the schedule context.
