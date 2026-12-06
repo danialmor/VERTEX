@@ -51,7 +51,7 @@
   /* ── the queue ── */
   function build() {
     var M = me(), out = [], done = asked(), P = projs(), sc = scope(), mine = {}; P.forEach(function (p) { mine[p.code] = 1 });
-    if (isAdm()) TPL.forEach(function (t) { if (!DOC.tpl[t.id] && !done['a:' + t.id]) out.push({ k: 'adm', id: 'a:' + t.id, t: t }) });
+    if (isAdm()) TPL.forEach(function (t) { if (!DOC.tpl[t.id]) out.push({ k: 'adm', id: 'a:' + t.id, t: t }) });   /* only the saved online decision counts (a failed save must not hide the question) */
     Object.keys(DOC.q || {}).forEach(function (id) { var it = DOC.q[id]; if (!it || it.src !== 'bank' || it.closed || it.by === M.u || (it.ans && it.ans[M.u] != null) || done[id]) return;
       if (it.p && P.length && !mine[it.p]) return; out.push({ k: 'bank', id: id, it: it }) });
     var wk = week(), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.slice(0, 3);
@@ -84,9 +84,12 @@
       + (free ? '<form class="aqf"><input name="a" placeholder="Or write your answer…" autocomplete="off"><button type="submit" class="aqb pri">Send</button></form>' : '')
       + '<div class="aqx"><button type="button" class="aql" data-aqa="voice">🎙 Answer by voice</button><button type="button" class="aql" data-aqa="skip">Skip</button></div></div>';
   }
-  function slot() { var b = document.getElementById('vxai'); return b && b.querySelector('.welcome .aqone') }
+  function slot() { var b = document.getElementById('vxai'); if (!b) return null; var w = b.querySelector('.welcome .aqone'), lg = b.querySelector('.welcome'), lo = b.querySelector('.aqone.inlog');
+    /* the start page is hidden (small panel on the dashboard, or a chat is open): show the same one-by-one card at the end of the conversation */
+    if (w && lg && lg.offsetParent) { if (lo) lo.remove(); return w }
+    var U = window.VXAI_UI, log = U && U.log(); if (!log) return w; if (!lo) { lo = document.createElement('div'); lo.className = 'aqone inlog'; lo.innerHTML = ''; log.appendChild(lo) } else if (lo !== log.lastElementChild && !lo.firstChild) log.appendChild(lo); return lo }
   function paint() {
-    var s = slot(); if (!s) return; var def = s.parentNode.querySelector('.aqdef'), x = Q[I];
+    var s = slot(); if (!s) return; var def = s.classList.contains('inlog') ? null : s.parentNode.querySelector('.aqdef'), x = Q[I];
     if (FLASH) { s.innerHTML = '<div class="aqc aqok">' + esc(FLASH) + '</div>'; if (def) def.hidden = true; return }
     s.innerHTML = x ? card(x) : ''; if (def) def.hidden = !!x;
   }
@@ -103,7 +106,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-aqa]'); if (!b || !b.closest('.aqone')) return; var x = Q[I]; if (!x) return; e.preventDefault(); var k = b.dataset.aqa;
     if (k === 'skip') { mark(x.id); return next() }
-    if (k === 'ok' || k === 'no-tpl') { mark(x.id); return save(function (d) { d.tpl = d.tpl || {}; d.tpl[x.t.id] = k === 'ok' ? 'on' : 'off' }).then(function () { next(k === 'ok' ? '✓ Added — the team will be asked weekly' : 'Removed from the proposals') }) }
+    if (k === 'ok' || k === 'no-tpl') { return save(function (d) { d.tpl = d.tpl || {}; d.tpl[x.t.id] = k === 'ok' ? 'on' : 'off' }).then(function () { next(k === 'ok' ? '✓ Added — the team will be asked weekly' : 'Removed from the proposals') }) }
     if (k === 'o') return answer(x, b.dataset.r).then(function () { next('✓ Saved: ' + b.dataset.r) });
     if (k === 'dk') return answer(x, '?').then(function () { next('Noted — it stays open for the others') });
     if (k === 'voice') { mark(x.id); var U = window.VXAI_UI; if (!U) return;
