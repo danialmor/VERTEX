@@ -452,7 +452,7 @@
   box.querySelector('[data-x=close]').addEventListener('click', toggle);
   const fullB = box.querySelector('[data-x=full]');
   function needTabs() { if (window.__vxTabs) return; window.__vxTabs = 1; ['freetier-core.js?v=1', 'tabs.js?v=3'].forEach(f => { const sc = document.createElement('script'); sc.src = new URL(f, BASE).href; document.head.appendChild(sc) }) }
-  function setFull(on) { if (on) needTabs(); box.classList.toggle('full', on); fullB.textContent = on ? '⤡' : '⤢'; fullB.title = on ? 'کادر کوچک' : 'صفحه‌ی کامل دستیار'; try { localStorage.setItem('vxaiFull', on ? '1' : '0') } catch (e) {} }
+  function setFull(on) { if (window.VX_MOBILE) on = false; /* phone: one clean chat, no platform tabs */ if (on) needTabs(); box.classList.toggle('full', on); fullB.textContent = on ? '⤡' : '⤢'; fullB.title = on ? 'Small window' : 'Full-screen assistant'; try { localStorage.setItem('vxaiFull', on ? '1' : '0') } catch (e) {} }
   fullB.addEventListener('click', () => setFull(!box.classList.contains('full')));
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
   if (/^#ai$/.test(location.hash)) setTimeout(() => { setFull(true); if (!box.classList.contains('open')) toggle(); }, 800);
@@ -713,48 +713,48 @@
   if (!document.querySelector('link[href*="imagine.css"]')) { const IL = document.createElement('link'); IL.rel = 'stylesheet'; IL.href = new URL('../../ai/imagine.css?v=5', BASE).href; document.head.appendChild(IL) }
   // suggestion tiles: q = prompt sent; e = true → put in the box to edit first (needs the user's text)
   const TILES = [
-    ['پروژه', '#1b6f52', [
-      ['📊', 'وضعیت کل پروژه‌ها', 'خلاصه، پیشرفت و ریسک‌ها', 'خلاصه‌ی وضعیت همه‌ی پروژه‌ها را بده: پیشرفت برنامه‌ای و واقعی، انحراف و مهم‌ترین ریسک‌ها'],
-      ['⏱️', 'بیشترین تأخیر', 'کدام پروژه و چرا', 'کدام پروژه بیشترین تأخیر را دارد و دلایل اصلی آن چیست؟ پیشنهاد جبران هم بده'],
-      ['🧱', 'بتن‌ریزی‌های پیش‌رو', '۷ روز آینده', 'بتن‌ریزی‌های ۷ روز آینده کدام‌اند؟ با تاریخ و پروژه'],
-      ['🚨', 'مسیر بحرانی عقب‌افتاده', 'فعالیت‌های بحرانی', 'فعالیت‌های بحرانی عقب‌افتاده را فهرست کن و اثر آن روی تاریخ پایان را بگو'],
-      ['🗓️', 'برنامه‌ی هفته', 'کارهای شروع/پایان این هفته', 'فعالیت‌هایی که این هفته باید شروع یا تمام شوند را به تفکیک پروژه فهرست کن'],
-      ['🔮', 'پیش‌بینی پایان', 'با روند فعلی', 'با روند پیشرفت فعلی، تاریخ پایان هر پروژه را پیش‌بینی کن و با برنامه مقایسه کن', 1]]],
-    ['نوشتن', '#2f78c4', [
-      ['✉️', 'نامه‌ی اداری', 'به کارفرما/پیمانکار', 'یک نامه‌ی اداری رسمی بنویس به ', 0, 1],
-      ['📝', 'گزارش هفتگی', 'از داده‌های پروژه', 'یک گزارش پیشرفت هفتگی رسمی برای کارفرما از وضعیت پروژه‌ها بنویس'],
-      ['🤝', 'صورت‌جلسه', 'از یادداشت‌های شما', 'این یادداشت‌ها را به صورت‌جلسه‌ی رسمی با مصوبات و مسئول و مهلت تبدیل کن:\n', 0, 1],
-      ['🌐', 'ترجمه‌ی فنی', 'فارسی ⇄ انگلیسی', 'این متن را با اصطلاحات فنی ساختمانی ترجمه کن:\n', 0, 1],
-      ['✨', 'بازنویسی حرفه‌ای', 'رسمی‌تر و کوتاه‌تر', 'این متن را رسمی، دقیق و کوتاه‌تر بازنویسی کن:\n', 1, 1]]],
-    ['مهندسی', '#c46a2f', [
-      ['📐', 'برآورد متره', 'حجم بتن/آرماتور', 'برآورد تقریبی متره کن برای ', 0, 1],
-      ['💰', 'برآورد هزینه', 'تقریبی و به ریال', 'هزینه‌ی تقریبی این آیتم را با فرض‌های روشن برآورد کن: ', 1, 1],
-      ['🌡️', 'شرایط بتن‌ریزی', 'دما، باد، عمل‌آوری', 'برای بتن‌ریزی در هوای سرد/گرم چه نکات اجرایی و عمل‌آوری را باید رعایت کنم؟ چک‌لیست بده', 1],
-      ['🦺', 'چک‌لیست ایمنی', 'برای یک فعالیت', 'چک‌لیست ایمنی اجرایی برای این فعالیت بده: ', 1, 1],
-      ['📏', 'مبحث مقررات ملی', 'سؤال آیین‌نامه‌ای', 'طبق مقررات ملی ساختمان ایران: ', 0, 1]]],
-    ['مدیریت', '#7a5cd6', [
-      ['⚖️', 'تحلیل ریسک', 'احتمال × اثر', 'ریسک‌های اصلی پروژه‌ها را با احتمال، اثر و اقدام پیشگیرانه در یک جدول بده', 1],
-      ['👷', 'برنامه‌ی نیروی کار', 'بر اساس فعالیت‌ها', 'برای فعالیت‌های دو هفته‌ی آینده، نیروی انسانی و ماشین‌آلات لازم را پیشنهاد کن', 1],
-      ['📦', 'سفارش مصالح', 'چه چیزی و کی', 'بر اساس برنامه، چه مصالحی را باید تا دو هفته‌ی آینده سفارش بدهم؟'],
-      ['📈', 'جبران تأخیر', 'فشرده‌سازی برنامه', 'برای جبران تأخیر پروژه‌ی عقب‌افتاده، گزینه‌های فشرده‌سازی (Crashing/Fast-tracking) را پیشنهاد کن', 1]]]];
+    ['Project', '#1b6f52', [
+      ['📊', 'All projects status', 'Summary, progress and risks', 'Give a status summary of all projects: planned and actual progress, deviation and the main risks'],
+      ['⏱️', 'Most delayed', 'Which project and why', 'Which project has the largest delay and what are the main causes? Suggest how to recover'],
+      ['🧱', 'Upcoming concreting', 'Next 7 days', 'Which concrete pours are planned in the next 7 days? With date and project'],
+      ['🚨', 'Late critical path', 'Critical activities', 'List the late critical activities and their effect on the finish date'],
+      ['🗓️', 'This week', 'Starts and finishes', 'List the activities that must start or finish this week, by project'],
+      ['🔮', 'Finish forecast', 'At the current pace', 'At the current pace, forecast the finish date of each project and compare it with the plan', 1]]],
+    ['Writing', '#2f78c4', [
+      ['✉️', 'Formal letter', 'To client or contractor', 'Write a formal letter to ', 0, 1],
+      ['📝', 'Weekly report', 'From project data', 'Write a formal weekly progress report for the client from the project data'],
+      ['🤝', 'Meeting minutes', 'From your notes', 'Turn these notes into formal meeting minutes with decisions, owner and deadline:\n', 0, 1],
+      ['🌐', 'Technical translation', 'Persian ⇄ English', 'Translate this text with correct construction terminology:\n', 0, 1],
+      ['✨', 'Polish my text', 'More formal and shorter', 'Rewrite this text to be formal, precise and shorter:\n', 1, 1]]],
+    ['Engineering', '#c46a2f', [
+      ['📐', 'Quantity take-off', 'Concrete / rebar volume', 'Estimate the approximate quantities for ', 0, 1],
+      ['💰', 'Cost estimate', 'Approximate, in rials', 'Estimate the approximate cost of this item with clear assumptions: ', 1, 1],
+      ['🌡️', 'Concreting conditions', 'Temperature, wind, curing', 'What site and curing precautions do I need for concreting in cold or hot weather? Give a checklist', 1],
+      ['🦺', 'Safety checklist', 'For one activity', 'Give a site safety checklist for this activity: ', 1, 1],
+      ['📏', 'Building code', 'Iranian National Building Regulations', 'According to the Iranian National Building Regulations: ', 0, 1]]],
+    ['Management', '#7a5cd6', [
+      ['⚖️', 'Risk analysis', 'Probability × impact', 'Give the main project risks in a table with probability, impact and preventive action', 1],
+      ['👷', 'Labour plan', 'From the activities', 'Suggest the workforce and equipment needed for the activities of the next two weeks', 1],
+      ['📦', 'Material orders', 'What and when', 'Based on the schedule, which materials must I order within the next two weeks?'],
+      ['📈', 'Recover a delay', 'Schedule compression', 'Suggest compression options (crashing / fast-tracking) to recover the delayed project', 1]]]];
   let tCat = 0;
   const wel = document.createElement('div'); wel.className = 'welcome';
   function welSvc() {
     const L = chain().filter((p, i, a) => a.findIndex(q => (q.name || q.id) === (p.name || p.id)) === i); const n = L.length;
     return n ? L.slice(0, 4).map(p => '<span><i></i>' + esc(p.name || p.id) + '</span>').join('') + (n > 4 ? '<span>+' + (n - 4) + '</span>' : '')
-      : '<span class="off"><i></i>حالت آفلاین — پاسخ از داده‌های داشبورد</span>';
+      : '<span class="off"><i></i>Offline — answers from dashboard data</span>';
   }
   function welDraw() {
     const nm = (window.VX_USER && VX_USER.name) || ((JSON.parse(localStorage.getItem('vxSess') || '{}') || {}).name) || '';
     const nT = TILES.reduce((n, c) => n + c[2].length, 0);
-    wel.innerHTML = '<div class="vxh"><div class="trust"><span class="orb">' + ICON + '</span><span><b>★★★★★</b><small>' + nT + ' قابلیت آماده · ' + chain().length + ' سرویس هوش مصنوعی</small></span></div>'
-      + '<h2>' + (nm ? esc(nm) + '، ' : '') + 'پروژه‌ها را<br>سریع‌تر و دقیق‌تر پیش ببرید</h2>'
-      + '<div class="sub">دستیار VERTEX داده‌های برنامه و داشبورد را می‌خواند، گزارش و نامه می‌نویسد، برآورد می‌کند و تأخیرها را تحلیل می‌کند.</div>'
-      + '<div class="cta"><button type="button" data-go="ask">شروع گفتگو</button><button type="button" data-go="demo" class="ol">دموی داشبورد</button></div>'
-      + '<div class="chk"><span>✓ با داده‌های واقعی پروژه</span><span>✓ فارسی و انگلیسی</span><span>✓ ذخیره در همه‌ی دستگاه‌ها</span></div></div>'
+    wel.innerHTML = '<div class="vxh"><div class="trust"><span class="orb">' + ICON + '</span><span><b>★★★★★</b><small>' + nT + ' ready skills · ' + chain().length + ' AI services</small></span></div>'
+      + '<h2>' + (nm ? 'Hi ' + esc(nm) + ', ' : '') + 'run your projects<br>faster and with more control</h2>'
+      + '<div class="sub">The VERTEX assistant reads your schedules and dashboard, writes reports and letters, estimates, and explains delays.</div>'
+      + '<div class="cta"><button type="button" data-go="ask">Start a chat</button><button type="button" data-go="demo" class="ol">Dashboard demo</button></div>'
+      + '<div class="chk"><span>✓ Uses your real project data</span><span>✓ English and Persian</span><span>✓ Synced on all devices</span></div></div>'
       + '<div class="vxf"><div class="fbar"><span class="fl">' + ICON + ' VERTEX AI</span><div class="svc">' + welSvc() + '</div></div>'
       + '<div class="cats">' + TILES.map((c, i) => '<button type="button" data-c="' + i + '" class="' + (i === tCat ? 'on' : '') + '">' + c[0] + '</button>').join('') + '</div>'
-      + '<div class="cards">' + TILES[tCat][2].map((t, i) => '<button type="button" data-t="' + i + '" style="--c:' + TILES[tCat][1] + '"><span class="ic">' + t[0] + '</span><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[4] ? '<span class="nw">جدید</span>' : '') + (t[5] ? '<span class="ed">✎</span>' : '') + '</button>').join('') + '</div></div>';
+      + '<div class="cards">' + TILES[tCat][2].map((t, i) => '<button type="button" data-t="' + i + '" style="--c:' + TILES[tCat][1] + '"><span class="ic">' + t[0] + '</span><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[4] ? '<span class="nw">New</span>' : '') + (t[5] ? '<span class="ed">✎</span>' : '') + '</button>').join('') + '</div></div>';
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
   welDraw(); setTimeout(welDraw, 2500);

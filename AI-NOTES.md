@@ -141,3 +141,4 @@
 - Phone AI tab: panel sits between top bar and bottom tabs, uses page colours, hides close/full/page/side buttons; tapping another tab closes it.
 - RULE (repeated by Danial 2026-12-06): everything built for him is English — UI text, sample/demo data, labels, comments. Persian appears only through the translator. Exception: Persian column aliases that match his real Excel/Forms exports (parser lookups) stay as they are.
 - 2026-12-06: phone views cleaned — status labels (On track / need attention / Critical), workforce trades, delay causes, sample data now English.
+- VX-101 AI on phones: never full-screen (no platform tabs: Chat/Services/Usage/Compare/Prompts) — `setFull` is forced off when `window.VX_MOBILE`. Empty chat shows the welcome (greeting + category pills + 2-column suggestion cards); bubbles and pill composer styled in msp-bi/m/mobile.css. Welcome tiles and texts in shared/ai/ai.js rewritten in English.

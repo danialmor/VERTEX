@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-glass="strong">
 <head>
-<script>/* VX-096: phones go to the mobile address /msp-bi/m/ (keeps ?query and #hash). ?desktop=1 or "Desktop version" stays here. */(function(){if(window.VX_MOBILE)return;try{var q=location.search;if(/[?&]desktop=1/.test(q))localStorage.setItem("vxDesk","1");var ua=navigator.userAgent||"",ph=/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/i.test(ua)||(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600);if(ph){/* any phone, on any address (home-screen app, old link, ?desktop): phone layout + no floating buttons */window.VX_MOBILE=1;document.documentElement.classList.add("vx-m");document.write('<link rel="stylesheet" href="m/mobile.css?v=11">')}if(localStorage.getItem("vxDesk"))return;if(ph)location.replace("m/"+q+location.hash)}catch(e){}})()</script><meta charset="utf-8">
+<script>/* VX-096: phones go to the mobile address /msp-bi/m/ (keeps ?query and #hash). ?desktop=1 or "Desktop version" stays here. */(function(){if(window.VX_MOBILE)return;try{var q=location.search;if(/[?&]desktop=1/.test(q))localStorage.setItem("vxDesk","1");var ua=navigator.userAgent||"",ph=/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/i.test(ua)||(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600);if(ph){/* any phone, on any address (home-screen app, old link, ?desktop): phone layout + no floating buttons */window.VX_MOBILE=1;document.documentElement.classList.add("vx-m");document.write('<link rel="stylesheet" href="m/mobile.css?v=12">')}if(localStorage.getItem("vxDesk"))return;if(ph)location.replace("m/"+q+location.hash)}catch(e){}})()</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Design sample · Projects dashboard</title>
 <script src="../shared/track.js" data-site="project-control"></script>
@@ -5183,7 +5183,7 @@ if(VXDEMO)vxDemoLock();
 /* 2026-12-02: the upload page is split into tabs so nothing scrolls: data centre · mpp files · guide · file report */
 /* moved inside the main scope (renderFiles, FT_ live there) */
 </script>
-<script src="../shared/ai/ai.js?v=434" defer></script>
+<script src="../shared/ai/ai.js?v=435" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);

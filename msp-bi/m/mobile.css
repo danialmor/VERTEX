@@ -54,3 +54,37 @@ html.vx-m .mpmr{display:grid;grid-template-columns:42px 1fr 34px;align-items:cen
 html.vx-m .mpmf{display:flex;justify-content:space-between;font-size:11px;opacity:.9;gap:4px}
 html.vx-m .mpmc{gap:3px;padding:8px 9px}html.vx-m .mpmh b{font-size:13.5px}html.vx-m .mpmr{font-size:10.5px;grid-template-columns:36px 1fr 30px}html.vx-m .mpmf{font-size:10.5px}
 html.vx-m .mpmk>div{padding:6px 9px}html.vx-m .mpmk b{font-size:16px}
+/* VX-101 phone AI — a calm, friendly chat: greeting + suggestion cards when empty, soft bubbles, pill composer. */
+html.vx-m body #vxai.open{background:radial-gradient(120% 60% at 100% 0%,color-mix(in srgb,var(--primary,#6d4aff) 14%,transparent),transparent 60%),var(--bg2,var(--bg))!important}
+html.vx-m #vxai.open>header{border:0!important;padding:10px 16px 4px!important}
+html.vx-m #vxai.open #vxaiSt{display:none!important}
+html.vx-m #vxai.open>header b{font-size:17px}
+html.vx-m #vxai.open .hb button{width:32px!important;height:32px!important;border-radius:50%!important;border:0!important;opacity:.75}
+html.vx-m #vxai.open .log{padding:6px 14px 10px!important;display:flex;flex-direction:column;gap:10px}
+html.vx-m #vxai.open .log>.sys:first-child{display:none}
+html.vx-m #vxai.open .log:not(:has(.m)) .welcome{display:flex!important;flex-direction:column;gap:12px;margin:0;padding:4px 0 8px;text-align:start;width:100%}
+html.vx-m #vxai.open .log:not(:has(.m))~.chips{display:none!important}
+html.vx-m #vxai.open .welcome .trust,html.vx-m #vxai.open .welcome .cta,html.vx-m #vxai.open .welcome .chk,html.vx-m #vxai.open .welcome .fbar{display:none!important}
+html.vx-m #vxai.open .welcome .vxh,html.vx-m #vxai.open .welcome .vxf{all:unset;display:block}
+html.vx-m #vxai.open .welcome h2{font-size:24px;line-height:1.25;margin:6px 0 4px;font-weight:750;letter-spacing:-.01em;background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--primary,#6d4aff) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.vx-m #vxai.open .welcome .sub{font-size:13.5px;line-height:1.6;opacity:.72;max-width:34em}
+html.vx-m #vxai.open .welcome .cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:8px;scrollbar-width:none}
+html.vx-m #vxai.open .welcome .cats button{flex:none;border:1px solid var(--line)!important;background:var(--glass2)!important;color:var(--ink)!important;border-radius:999px!important;padding:7px 14px!important;font-size:13px;font-weight:600}
+html.vx-m #vxai.open .welcome .cats button.on{background:var(--ink)!important;color:var(--bg2,#fff)!important;border-color:var(--ink)!important}
+html.vx-m #vxai.open .welcome .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important}
+html.vx-m #vxai.open .welcome .cards button{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;text-align:start;padding:12px!important;min-height:0!important;border-radius:18px!important;border:1px solid var(--line)!important;background:var(--card,var(--glass))!important;color:var(--ink)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--c) 30%,transparent)}
+html.vx-m #vxai.open .welcome .cards .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 16%,transparent)!important;position:static!important}
+html.vx-m #vxai.open .welcome .cards b{font-size:13.5px;display:block}
+html.vx-m #vxai.open .welcome .cards small{font-size:11.5px;opacity:.65;display:block;margin-top:2px}
+html.vx-m #vxai.open .welcome .cards .nw,html.vx-m #vxai.open .welcome .cards .ed{position:absolute!important;top:10px;inset-inline-end:10px;bottom:auto!important;width:auto!important;height:auto!important;font-size:10px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);opacity:1}
+html.vx-m #vxai.open .m{max-width:84%;padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;box-shadow:none!important;border:0!important}
+html.vx-m #vxai.open .m.u{align-self:flex-end;background:linear-gradient(135deg,var(--primary,#6d4aff),color-mix(in srgb,var(--primary,#6d4aff) 70%,#2fb5a0))!important;color:#fff!important;border-end-end-radius:6px}
+html.vx-m #vxai.open .m.a{align-self:flex-start;background:var(--card,var(--glass2))!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-end-start-radius:6px}
+html.vx-m #vxai.open .chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 6px!important;scrollbar-width:none}
+html.vx-m #vxai.open .chips button{flex:none;border-radius:999px!important;padding:6px 12px!important;font-size:12.5px}
+html.vx-m #vxai.open>form{margin:0 12px 10px!important;padding:6px!important;border-radius:26px!important;border:1px solid var(--line)!important;background:var(--card,var(--glass2))!important;display:flex;align-items:flex-end;gap:6px;box-shadow:0 6px 24px -12px rgba(0,0,0,.35)!important}
+html.vx-m #vxai.open>form textarea{border:0!important;background:transparent!important;font-size:16px!important;padding:9px 10px!important;min-height:38px;resize:none}
+html.vx-m #vxai.open>form button{width:38px!important;height:38px!important;border-radius:50%!important;border:0!important;flex:none;display:grid;place-items:center}
+html.vx-m #vxai.open>form .lng{background:transparent!important;font-size:12px;opacity:.6}
+html.vx-m #vxai.open>form .mic{background:var(--glass2)!important}
+html.vx-m #vxai.open>form button:last-child{background:linear-gradient(135deg,var(--primary,#6d4aff),color-mix(in srgb,var(--primary,#6d4aff) 70%,#2fb5a0))!important;color:#fff!important;font-size:17px}
