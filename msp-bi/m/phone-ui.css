@@ -1,0 +1,107 @@
+/* VX-106 · VERTEX phone UI — "quiet instrument" look (reference: Danial's alarm-app video; HeroUI design language).
+   Soft grey canvas, white cards with generous radius and air, big tabular numbers, one red accent for what needs attention,
+   line icons, a floating pill dock. Scoped to html.vx-m (phone address and any phone), so desktop is untouched.
+   Tokens follow light/dark: html[data-theme=dark] or prefers-color-scheme. */
+html.vx-m{
+  --m-bg:#f2f2f4;--m-card:#ffffff;--m-ink:#111114;--m-mut:#8a8a93;--m-line:rgba(17,17,20,.07);--m-soft:#ebebee;
+  --m-acc:#ff3b30;--m-ok:#1f9d55;--m-warn:#e69a14;--m-dock:#ffffff;--m-on:#ffffff;--m-act:#111114;
+  --m-sh:0 1px 2px rgba(17,17,20,.04),0 10px 28px -14px rgba(17,17,20,.14);
+  --m-r:24px;--m-r2:16px;
+  --m-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Vazirmatn,system-ui,sans-serif;
+}
+html.vx-m[data-theme=dark],html.vx-m.dark{
+  --m-bg:#0d0d0f;--m-card:#18181b;--m-ink:#f5f5f7;--m-mut:#8e8e96;--m-line:rgba(255,255,255,.07);--m-soft:#232327;
+  --m-acc:#ff453a;--m-dock:#1d1d21;--m-on:#111114;--m-act:#f5f5f7;
+  --m-sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);
+}
+@media (prefers-color-scheme:dark){html.vx-m:not([data-theme=light]):not(.light){
+  --m-bg:#0d0d0f;--m-card:#18181b;--m-ink:#f5f5f7;--m-mut:#8e8e96;--m-line:rgba(255,255,255,.07);--m-soft:#232327;
+  --m-acc:#ff453a;--m-dock:#1d1d21;--m-on:#111114;--m-act:#f5f5f7;--m-sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7)}}
+
+/* canvas */
+html.vx-m body{background:var(--m-bg)!important;color:var(--m-ink);font-family:var(--m-font);-webkit-font-smoothing:antialiased}
+html.vx-m body::before,html.vx-m body::after,html.vx-m .bgfx,html.vx-m .orb{display:none!important}
+html.vx-m #mobBody{padding:6px 16px 120px!important}
+
+/* top bar: clean, no glass strip */
+html.vx-m #mtop{background:var(--m-bg)!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:calc(10px + env(safe-area-inset-top)) 16px 6px!important}
+html.vx-m #mtop .mrole{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important;color:var(--m-ink)}
+html.vx-m #mtop .mrole i{font-size:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--m-card);box-shadow:var(--m-sh);font-style:normal}
+html.vx-m #mtop .mrole b{font-size:15px;font-weight:650;letter-spacing:-.01em}
+html.vx-m #mtop .mrole small{color:var(--m-mut);font-size:12px}
+html.vx-m #mtop .mrole em{color:var(--m-mut)}
+html.vx-m #mtop .mbell{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;background:var(--m-card)!important;box-shadow:var(--m-sh)!important;display:grid;place-items:center;color:var(--m-ink)!important;position:relative;padding:0!important}
+html.vx-m #mtop .mbell svg,html.vx-m #mbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.vx-m #mtop .mbell>i{position:absolute;top:-2px;inset-inline-end:-2px;min-width:16px;height:16px;border-radius:8px;background:var(--m-acc);color:#fff;font:700 10px/16px var(--m-font);text-align:center;font-style:normal;padding:0 4px}
+
+/* floating pill dock */
+html.vx-m #mbar{inset:auto 16px calc(14px + env(safe-area-inset-bottom)) 16px!important;padding:6px!important;border:0!important;border-radius:999px!important;background:var(--m-dock)!important;box-shadow:0 12px 34px -10px rgba(17,17,20,.28),0 0 0 1px var(--m-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:2px!important;justify-content:space-between}
+html.vx-m #mbar button{flex:1;min-width:0;height:48px;border-radius:999px!important;padding:0 6px!important;flex-direction:row!important;justify-content:center;gap:6px!important;color:var(--m-mut)!important;background:transparent!important;transition:background .2s,color .2s,flex-grow .25s}
+html.vx-m #mbar button i{font-size:19px!important;display:grid;place-items:center}
+html.vx-m #mbar button span{display:none;font-size:13px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+html.vx-m #mbar button[aria-pressed=true]{flex-grow:1.9;background:var(--m-act)!important;color:var(--m-on)!important}
+html.vx-m #mbar button[aria-pressed=true] span{display:inline}
+html.vx-m #mbar button.mai{color:var(--m-ink)!important}
+html.vx-m #mbar button.mai i svg{stroke:var(--m-acc)}
+html.vx-m #mbar button.mai[aria-pressed=true] i svg{stroke:currentColor}
+@media (prefers-reduced-motion:reduce){html.vx-m #mbar button{transition:none}}
+html.vx-m body #vxai.open{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+
+/* page title row */
+html.vx-m .mproj{display:flex;align-items:center;gap:10px;margin:8px 2px 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html.vx-m .mproj>b{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.03em;color:var(--m-ink)}
+html.vx-m .mproj .mchip,html.vx-m .mproj .mpfix,html.vx-m .mproj .mpsel{margin-inline-start:auto;background:var(--m-card)!important;color:var(--m-ink)!important;border:0!important;box-shadow:var(--m-sh);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+
+/* cards */
+html.vx-m .mcard,html.vx-m .mt.s2,html.vx-m .mtile,html.vx-m .mpmc,html.vx-m .mpmk>div,html.vx-m .mrow:not(a),html.vx-m a.mrow{background:var(--m-card)!important;border:0!important;border-radius:var(--m-r)!important;box-shadow:var(--m-sh)!important;color:var(--m-ink)}
+html.vx-m .mcard{padding:16px!important;margin:0 0 12px!important}
+html.vx-m .mt.s2{padding:16px!important}
+html.vx-m .mcard b,html.vx-m .mrow b{font-weight:650;letter-spacing:-.01em}
+html.vx-m .mcard em,html.vx-m .mrow em,html.vx-m .mcard small{color:var(--m-mut)!important;font-style:normal;font-size:12.5px}
+html.vx-m .mrow,html.vx-m a.mrow{display:block;padding:14px 16px!important;margin:0 0 8px!important}
+html.vx-m .mh4{font-size:13px;font-weight:650;color:var(--m-mut);margin:18px 4px 8px!important;letter-spacing:0}
+html.vx-m .mhint{color:var(--m-mut)!important;background:none!important;padding:0 4px!important;font-size:13px}
+
+/* tiles: big tabular numbers */
+html.vx-m .mtiles{gap:10px!important}
+html.vx-m .mtile{padding:14px 16px!important}
+html.vx-m .mtile b,html.vx-m .mpmk b{font-size:30px!important;font-weight:700!important;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.05}
+html.vx-m .mtile small,html.vx-m .mtile span{color:var(--m-mut)}
+
+/* progress bars: thin, rounded */
+html.vx-m .mbr{height:6px!important;border-radius:6px!important;background:var(--m-soft)!important;overflow:hidden}
+html.vx-m .mbr>i{border-radius:6px}
+
+/* segmented control (iOS) */
+html.vx-m .mseg{background:var(--m-soft)!important;border:0!important;border-radius:14px!important;padding:3px!important;display:flex;gap:2px;margin:0 0 12px!important}
+html.vx-m .mseg button{flex:1;border:0!important;background:transparent!important;color:var(--m-mut)!important;border-radius:11px!important;padding:8px 10px!important;font:600 13px var(--m-font)!important;box-shadow:none!important;min-height:0}
+html.vx-m .mseg button[aria-pressed=true]{background:var(--m-card)!important;color:var(--m-ink)!important;box-shadow:0 1px 3px rgba(17,17,20,.12)!important}
+
+/* project tabs */
+html.vx-m .mptabs button{background:var(--m-card)!important;border:0!important;box-shadow:var(--m-sh);color:var(--m-ink)!important;font-weight:600}
+html.vx-m .mptabs button[aria-selected=true]{background:var(--m-act)!important;color:var(--m-on)!important;box-shadow:none}
+
+/* chips: neutral; red only for late/critical */
+html.vx-m .chip,html.vx-m .mchip{border-radius:999px!important;font-weight:650;font-size:11.5px}
+html.vx-m .chip.r{background:color-mix(in srgb,var(--m-acc) 12%,transparent)!important;color:var(--m-acc)!important}
+html.vx-m .chip.y{background:color-mix(in srgb,var(--m-warn) 14%,transparent)!important;color:#9a6200!important}
+html.vx-m .chip.g{background:color-mix(in srgb,var(--m-ok) 12%,transparent)!important;color:var(--m-ok)!important}
+
+/* forms */
+html.vx-m #mobBody input:not([type=checkbox]):not([type=radio]),html.vx-m #mobBody select,html.vx-m #mobBody textarea{background:var(--m-soft)!important;border:0!important;border-radius:var(--m-r2)!important;color:var(--m-ink)!important;font:16px var(--m-font)!important;padding:12px 14px!important;box-shadow:none!important}
+html.vx-m #mobBody input:focus-visible,html.vx-m #mobBody select:focus-visible,html.vx-m #mobBody textarea:focus-visible{outline:2px solid var(--m-act);outline-offset:1px}
+html.vx-m .ltf>span{color:var(--m-mut);font-size:12.5px;font-weight:600}
+html.vx-m #mobBody .btn{border-radius:999px!important;font-weight:650;min-height:44px;padding:0 18px!important;border:0!important}
+html.vx-m #mobBody .btn.dark,html.vx-m #mobBody .btn.p{background:var(--m-act)!important;color:var(--m-on)!important}
+html.vx-m #mobBody .btn:not(.dark):not(.p){background:var(--m-soft)!important;color:var(--m-ink)!important}
+
+/* PM board */
+html.vx-m .mpmc{border-top:0!important;padding:14px!important}
+html.vx-m .mpmh i{box-shadow:0 0 0 4px color-mix(in srgb,var(--st) 18%,transparent)}
+
+/* the footnote about samples: quieter */
+html.vx-m #mobBody .note,html.vx-m #mobBody>p:last-child{color:var(--m-mut);font-size:11.5px;text-align:center}
+html.vx-m #mbar button.mai:not([aria-pressed=true]) span{display:none!important}
+html.vx-m #mobBody [data-wf]{background:var(--m-card)!important;color:var(--m-ink)!important;box-shadow:var(--m-sh)!important;border:0!important}
+html.vx-m #mobBody a:not(.mrow):not(.btn),html.vx-m #mobBody .mli b{color:var(--m-ink)!important}
+html.vx-m .mt.s2 .mli{border-color:var(--m-line)!important}
