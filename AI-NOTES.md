@@ -175,3 +175,5 @@
 - VX-117 (phone slow/stuck scroll): on a new device inboxPull2 downloaded and parsed every project xlsx (~6 s main-thread block each, ~90 s frozen). Files whose version is already loaded from the online store (FILES snap / HIST) are now marked done without parsing; done list also kept in memory (INB.done) in case localStorage is full.
 - VX-118: notices removed from the phone (bell hidden, mAnn shows only real "Coming up" work items).
 - VX-119: phone top bar language button (فا / EN) calls VXLANG.set — translator engine already runs on /m/.
+- VX-120: phone Talk button follows the mic class (rec/busy): black idle, green + pulse "Listening… tap again to finish", red "Stopped" for 1.5 s, then "Converting…" while busy.
+- VX-121: smart tile (#mSpot, desktop spotlight data) on the home of every phone role; AI plan shown as a WBS tree (Level 1/2/3/All, collapsible groups, names from plan.gn). Top bar no longer duplicates its buttons.

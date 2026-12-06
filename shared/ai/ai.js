@@ -764,6 +764,15 @@
       + (window.VX_MOBILE ? '<div class="talk"><button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to the assistant</b><small>Tap and speak — it records and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button></div>' : '');
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
+  /* VX-120 Talk button reports the mic state: black idle, green + pulse while listening, red for ~1.5 s after it stops */
+  let talkSt = 'idle', talkT = 0;
+  function talkPaint() { const b = wel.querySelector('.talk .tk'); if (!b) return; b.dataset.st = talkSt;
+    const T = { idle: ['Talk to the assistant', 'Tap and speak — it records and answers'], on: ['Listening…', 'Speak now · tap again to finish'], off: ['Stopped', 'Got it — working on your words'], busy: ['Converting your voice…', 'One moment'] }[talkSt];
+    b.querySelector('b').textContent = T[0]; b.querySelector('small').textContent = T[1]; }
+  new MutationObserver(() => { const rec = mic.classList.contains('rec'), busy = mic.classList.contains('busy');
+    if (rec) { clearTimeout(talkT); talkSt = 'on' } else if (talkSt === 'on') { talkSt = 'off'; clearTimeout(talkT); talkT = setTimeout(() => { talkSt = mic.classList.contains('busy') ? 'busy' : 'idle'; talkPaint(); if (talkSt === 'busy') { const w = setInterval(() => { if (!mic.classList.contains('busy')) { clearInterval(w); talkSt = 'idle'; talkPaint() } }, 400) } }, 1500) } else if (talkSt !== 'off') talkSt = busy ? 'busy' : 'idle';
+    talkPaint() }).observe(mic, { attributes: true, attributeFilter: ['class'] });
+  const welDraw0 = welDraw; welDraw = function () { welDraw0(); talkPaint() };
   welDraw(); setTimeout(welDraw, 2500);
   /* mouse wheel scrolls the cards sideways (works for LTR and RTL); the page only scrolls when the row is at its end */
   wel.addEventListener('wheel', e => { const c = e.target.closest('.cards'); if (!c || c.scrollWidth <= c.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
