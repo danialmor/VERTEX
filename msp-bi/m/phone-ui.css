@@ -209,3 +209,30 @@ html.vx-m #mtop .mrole span{min-width:0}html.vx-m #mtop .mrole b{display:block;w
 html.vx-m #mtop{gap:8px!important}html.vx-m #mtop .mbell{width:38px!important;height:38px!important}
 /* profile panel opens above the phone bars */
 html.vx-m #vxpf{z-index:2147483000!important}
+/* VX-113 AI tab: chat first — compact hero and tiles, big Talk button */
+html.vx-m #vxai.open .welcome h2{font-size:20px!important;line-height:1.3!important;margin:4px 0 6px!important}
+html.vx-m #vxai.open .welcome .sub{font-size:12.5px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.vx-m #vxai.open .welcome .vxf{display:flex;flex-direction:column}
+html.vx-m #vxai.open .welcome .cats{gap:6px!important;margin:8px 0 6px!important}
+html.vx-m #vxai.open .welcome .cats button{padding:6px 12px!important;font-size:12.5px!important;min-height:32px}
+html.vx-m #vxai.open .welcome .cards{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;overflow:visible!important}
+html.vx-m #vxai.open .welcome .cards button{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-height:46px!important;height:auto!important;padding:7px 10px!important;border-radius:14px!important;width:auto!important;min-width:0!important}
+html.vx-m #vxai.open .welcome .cards .ic{width:28px!important;height:28px!important;min-width:28px;font-size:15px!important;border-radius:9px!important;display:grid;place-items:center;margin:0!important}
+html.vx-m #vxai.open .welcome .cards b{font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html.vx-m #vxai.open .welcome .cards small{display:none!important}
+html.vx-m #vxai.open .welcome .cards .nw{position:static!important;font-size:9.5px!important;padding:1px 5px!important;margin-inline-start:auto}
+html.vx-m #vxai.open .welcome .talk{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:14px 0 6px}
+html.vx-m #vxai.open .welcome .talk .tk{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:22px;background:var(--m-act);color:var(--m-on);box-shadow:0 10px 26px rgba(0,0,0,.18);text-align:start;min-height:76px;cursor:pointer;font:inherit}
+html.vx-m #vxai.open .welcome .talk .tki{width:48px;height:48px;min-width:48px;border-radius:50%;display:grid;place-items:center;background:var(--m-acc);color:#fff}
+html.vx-m #vxai.open .welcome .talk .tki svg{width:24px;height:24px}
+html.vx-m #vxai.open .welcome .talk b{display:block;font-size:16.5px;font-weight:800}
+html.vx-m #vxai.open .welcome .talk small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+html.vx-m #vxai.open .welcome .talk .ty{border:0;background:none;color:var(--m-mut);font:inherit;font-size:13px;padding:6px;text-decoration:underline;cursor:pointer}
+html.vx-m #vxai.open>form{min-height:58px!important;border-radius:22px!important}
+html.vx-m #vxai.open>form .mic{width:46px!important;height:46px!important;min-width:46px;border-radius:50%!important;background:var(--m-acc)!important;color:#fff!important}
+html.vx-m #vxai.open>form .mic svg{width:22px;height:22px}
+html.vx-m #vxai.open>form button:last-child{width:46px!important;height:46px!important;min-width:46px;border-radius:50%!important}
+@media (max-height:700px){html.vx-m #vxai.open .welcome .sub{display:none!important}html.vx-m #vxai.open .welcome .cards button:nth-child(n+5){display:none!important}}
+html.vx-m #vxai.open .welcome .talk b,html.vx-m #vxai.open .welcome .talk small{letter-spacing:normal!important;word-spacing:normal}
+html.vx-m body:has(#sheet.on) #mbar{display:none!important}
+html.vx-m #sheet.on{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 70px)!important}

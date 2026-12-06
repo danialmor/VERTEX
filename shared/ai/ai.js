@@ -554,7 +554,7 @@
   /* owner rule 1405/09/14: every AI button in the ecosystem opens the AI platform page (VERTEX/ai/) instead of a box on top of the page.
      Questions sent from other pages travel with ?q= and are asked there. VXAI.ask (answers inside a page's own feature) is unchanged. */
   function goAI(q) { try { chSave() } catch (e) { } location.href = AIROOT + 'ai/' + (q ? '?q=' + encodeURIComponent(q) : (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '')) }
-  function toggle() { if (!window.VXAI_PAGE && !window.VX_MOBILE && !box.classList.contains('open')) return goAI(); /* phone app: AI opens as a tab, in place */ box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); ta.focus(); } }
+  function toggle() { if (!window.VXAI_PAGE && !window.VX_MOBILE && !box.classList.contains('open')) return goAI(); /* phone app: AI opens as a tab, in place */ box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); if (!window.VX_MOBILE) ta.focus(); } }
   fab.addEventListener('click', toggle);
   // Programmatic one-shot question (no chat UI): used by page widgets (e.g. the home spotlight). Resolves to the answer text.
   async function ask(q, sysTxt, opt) {
@@ -760,7 +760,8 @@
       + '<div class="chk"><span>✓ Uses your real project data</span><span>✓ English and Persian</span><span>✓ Synced on all devices</span></div></div>'
       + '<div class="vxf"><div class="fbar"><span class="fl">' + ICON + ' VERTEX AI</span><div class="svc">' + welSvc() + '</div></div>'
       + '<div class="cats">' + TILES.map((c, i) => '<button type="button" data-c="' + i + '" class="' + (i === tCat ? 'on' : '') + '">' + c[0] + '</button>').join('') + '</div>'
-      + '<div class="cards">' + TILES[tCat][2].map((t, i) => '<button type="button" data-t="' + i + '" style="--c:' + TILES[tCat][1] + '"><span class="ic">' + t[0] + '</span><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[4] ? '<span class="nw">New</span>' : '') + (t[5] ? '<span class="ed">✎</span>' : '') + '</button>').join('') + '</div></div>';
+      + '<div class="cards">' + TILES[tCat][2].map((t, i) => '<button type="button" data-t="' + i + '" style="--c:' + TILES[tCat][1] + '"><span class="ic">' + t[0] + '</span><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[4] ? '<span class="nw">New</span>' : '') + (t[5] ? '<span class="ed">✎</span>' : '') + '</button>').join('') + '</div></div>'
+      + (window.VX_MOBILE ? '<div class="talk"><button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to the assistant</b><small>Tap and speak — it records and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button></div>' : '');
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
   welDraw(); setTimeout(welDraw, 2500);
@@ -769,7 +770,7 @@
     const rtl = getComputedStyle(c).direction === 'rtl', d = (rtl ? -1 : 1) * e.deltaY, max = c.scrollWidth - c.clientWidth, pos = Math.abs(c.scrollLeft);
     if ((e.deltaY > 0 && pos >= max - 1) || (e.deltaY < 0 && pos <= 1)) return; e.preventDefault(); c.scrollBy({ left: d, behavior: 'smooth' }) }, { passive: false });
   log.appendChild(wel); wel.addEventListener('click', e => {
-    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'demo') { location.href = AIROOT + 'msp-bi/?demo' } else box.querySelector('textarea').focus(); return }
+    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'demo') { location.href = AIROOT + 'msp-bi/?demo' } else if (g.dataset.go === 'talk') { box.querySelector('.mic').click() } else box.querySelector('textarea').focus(); return }
     const c = e.target.closest('[data-c]'); if (c) { tCat = +c.dataset.c; return welDraw() }
     const b = e.target.closest('[data-t]'); if (!b) return; const t = TILES[tCat][2][+b.dataset.t];
     if (t[5]) { const ta = box.querySelector('textarea'); ta.value = t[3]; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event('input')) } else send(t[3]);

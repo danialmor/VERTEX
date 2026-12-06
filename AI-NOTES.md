@@ -163,3 +163,9 @@
 - VX-112 phone home = smart tiles: VXAIS.phone(code) shows the AI screen's latest design for the project as full-width tiles (designs it if missing, same 10-version history); supervisor home uses it. mAnn() now lists real upcoming items (open tasks, pours ahead, unfinished permit steps from VXWORK); sample notices only in simulation or when nothing real exists. Layout fixes: ellipsis on long names, wrapping numbers, content clears the dock.
 - Phone: profile button (avatar, [data-vxprofile]) at the end of the top bar opens shared/profile.js (#vxpf, z-index above the phone bars); role title in the top bar truncates.
 - Sign out: shared/profile.js has a red 'Sign out' button at the bottom of My profile (every platform, phone included) → VX_AUTH.logout() (clears session, back to admin/ sign-in).
+
+## 2026-12-06 · VX-113/114
+- Phone AI tab: compact hero and one-line tiles (2 columns), big "Talk to the assistant" button (clicks the mic), larger mic/send; the box no longer focuses the textarea on phone (no keyboard until the user taps it).
+- Phone top bar: "Trial version" only when there are no real projects; otherwise "<tenant name> · N projects" (vxSess.tn added at sign-in).
+- Access: dadmin title counts as full; full/all-projects users see every project in every role page (mMine, mPick).
+- Delays: phone Delay/Answers/Delays pages now use the site form (openDelayReport) and the same "Requests and responses" records (mDlRows/mDlList); tapping a card opens dlOpenResp. Activities and categories in the form are collapsible dropdowns (details.dldd).
