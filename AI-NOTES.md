@@ -139,3 +139,5 @@
 - VX-099 msp-bi/work.js (`VXWORK`): in-progress activity progress in cloud doc `msp-work` (per tenant), one entry per activity per day; project files (drawings/PDF/any) in file site `msp-docs[-tenant]`, names `<code>__<file>`. Used by phone Report › Progress + Downloads and desktop Project Control › In-progress work + Upload › Project files.
 - Phone scroll fix: mobRender only scrolls to top when the page (role/tab/sub/project) changes; data refreshes keep the scroll position.
 - Phone AI tab: panel sits between top bar and bottom tabs, uses page colours, hides close/full/page/side buttons; tapping another tab closes it.
+- RULE (repeated by Danial 2026-12-06): everything built for him is English — UI text, sample/demo data, labels, comments. Persian appears only through the translator. Exception: Persian column aliases that match his real Excel/Forms exports (parser lookups) stay as they are.
+- 2026-12-06: phone views cleaned — status labels (On track / need attention / Critical), workforce trades, delay causes, sample data now English.
