@@ -141,6 +141,9 @@
   const log = box.querySelector('#vxaiLog'), stEl = box.querySelector('#vxaiSt'), ta = box.querySelector('textarea');
   let worker, ready = false, cur = null, hist = [], gen = false;
 
+  try { if (!document.getElementById('vxtermcss')) { const l = document.createElement('link'); l.id = 'vxtermcss'; l.rel = 'stylesheet'; l.href = BASE + 'term.css?v=2'; document.head.appendChild(l) } } catch (e) {}
+  /* text decode effect from the reference video: Latin words resolve from random glyphs; Persian words type in */
+  window.vxScramble = window.vxScramble || function (root) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const G = '/+*@<>#=|01'; [].forEach.call(root.querySelectorAll('h1,h2,h3,h4,b,strong'), function (h, k) { if (h.children.length || h.textContent.length > 80) return; const T = h.textContent, lat = !/[\u0600-\u06FF]/.test(T); let i = 0; const step = () => { i += lat ? 1 : 2; h.textContent = lat ? T.slice(0, i) + T.slice(i, Math.min(T.length, i + 3)).replace(/\S/g, () => G[Math.random() * G.length | 0]) : T.slice(0, i); if (i < T.length) setTimeout(step, 28); else h.textContent = T }; setTimeout(step, k * 90) }) };
   function msg(cls, t) { if (cls === 'u') { const ch = box.querySelector('.chips'); if (ch) ch.style.display = 'none'; } const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function sys(h) { const d = document.createElement('div'); d.className = 'sys'; d.innerHTML = h; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
 
@@ -423,6 +426,7 @@
     acts.forEach(a => { const n = document.createElement('div'); n.className = 'm sys vxact'; n.textContent = '… ' + (a.type || 'action'); log.appendChild(n); log.scrollTop = log.scrollHeight;
       Promise.resolve().then(() => VXAI_ACT.run(a)).then(r => { n.textContent = r; n.classList.add('ok') }, e => { n.textContent = '✕ ' + (e && e.message || e); n.classList.add('err') }) }) }
   function postAnswer(el) { runActions(el); if (!el || !el.textContent) return; let t = el.textContent, na = /^\s*\[\?\]/.test(t); if (na) t = t.replace(/^\s*\[\?\]\s*/, ''); if (window.__vxChat) { __vxChat.add('a', t); el.innerHTML = __vxChat.md(t); __vxChat.tools(el, t) } else el.textContent = t; if (na) { const n = document.createElement('div'); n.className = 'm sys'; n.textContent = 'این پرسش برای بررسی به مدیر سیستم فرستاده شد.'; el.after(n); }
+    el.classList.add('vxterm'); try { window.vxScramble && vxScramble(el) } catch (e) {}
     logQA(lastQ, t, na).then(id => { if (id) el.dataset.qa = id; try { window.dispatchEvent(new CustomEvent('vxai-answer', { detail: { q: lastQ, a: t, na } })) } catch (e) { } }); }
   function finish() { if (cur && cur.textContent) { postAnswer(cur); hist.push({ role: 'assistant', content: cur.textContent }); if (window.__vxSay) window.__vxSay(cur.textContent); } cur = null; gen = false; ctl = null; fab.classList.remove('busy'); btn.textContent = '↑'; }
   function rateBar(el, id) {
@@ -473,6 +477,13 @@
   if (!('speechSynthesis' in window)) ttsB.hidden = true;
   const ttsPaint = () => { ttsB.classList.toggle('on', tts); ttsB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/>' + (tts ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M17 9l4 6M21 9l-4 6"/>') + '</svg>'; ttsB.title = tts ? 'خواندن پاسخ: روشن' : 'خواندن پاسخ: خاموش'; };
   ttsPaint();
+  /* VX-135 Mine switch: while it is on (its own colour), every answer is kept on the user's private page «Mine» */
+  let mineOn = false; try { mineOn = localStorage.getItem('vxMineOn') === '1' } catch (e) {}
+  const mineB = document.createElement('button'); mineB.type = 'button'; mineB.className = 'minesw'; ttsB.parentNode.insertBefore(mineB, ttsB);
+  const minePaint = () => { mineB.hidden = !window.VXMINE_ADD; mineB.classList.toggle('on', mineOn); mineB.textContent = mineOn ? '● Mine' : '○ Mine'; mineB.title = mineOn ? 'On: answers are saved to your page «Mine»' : 'Off: tap to save answers to your page «Mine»'; mineB.setAttribute('aria-pressed', mineOn) };
+  minePaint(); setTimeout(minePaint, 3000);
+  mineB.addEventListener('click', () => { mineOn = !mineOn; try { localStorage.setItem('vxMineOn', mineOn ? '1' : '0') } catch (e) {} minePaint() });
+  window.addEventListener('vxai-answer', e => { if (!mineOn || !window.VXMINE_ADD || !e.detail || !e.detail.a) return; try { VXMINE_ADD({ t: String(e.detail.q || 'Answer').slice(0, 90), q: '', a: String(e.detail.a).replace(/```action[\s\S]*?```/g, '').trim() }) } catch (x) {} });
   ttsB.addEventListener('click', () => { tts = !tts; try { localStorage.setItem('vxaiTts', tts ? '1' : '0'); } catch (e) {} if (!tts) try { speechSynthesis.cancel(); } catch (e) {} ttsPaint(); });
   const isFa = (t) => /[؀-ۿ]/.test(t);
   function say(t) {
