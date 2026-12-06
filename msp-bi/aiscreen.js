@@ -12,8 +12,15 @@
   function E(x) { return window.VXB ? VXB.esc(x == null ? '' : x) : String(x == null ? '' : x) }
   function tc() { try { return (JSON.parse(localStorage.getItem('vxSess') || '{}') || {}).tc || '' } catch (e) { return '' } }
   function key(code) { return 'vxAis:' + tc() + ':' + code }
-  function load(code) { try { return JSON.parse(localStorage.getItem(key(code)) || 'null') } catch (e) { return null } }
-  function store(code, o) { try { localStorage.setItem(key(code), JSON.stringify(o)) } catch (e) { } }
+  var KEEP = 10, VIEW = {}, CL = {};
+  function hist(code) { try { var h = JSON.parse(localStorage.getItem(key(code)) || '[]'); return Array.isArray(h) ? h : (h ? [h] : []) } catch (e) { return [] } }
+  function load(code) { var h = hist(code), i = VIEW[code]; return h.length ? h[i != null && h[i] ? i : h.length - 1] : null }
+  function store(code, o) { var h = hist(code); h.push(o); h = h.slice(-KEEP); try { localStorage.setItem(key(code), JSON.stringify(h)) } catch (e) { } VIEW[code] = null; push(code, h) }
+  /* versions are shared with the subscription: cloud doc msp-ais {code: [versions]} */
+  function push(code, h) { var C = window.VX_CLOUD; if (!C || !C.putDoc) return; C.getDoc('msp-ais').catch(function () { return null }).then(function (d) { d = d && d.p ? d : { t: 0, p: {} }; var mine = {}; (d.p[code] || []).concat(h).forEach(function (v) { mine[v.t] = v }); d.p[code] = Object.keys(mine).map(Number).sort().slice(-KEEP).map(function (t) { return mine[t] }); var b = d.t; d.t = Date.now(); return C.putDoc('msp-ais', d, b || undefined) }).catch(function () { }) }
+  function pull(code) { var C = window.VX_CLOUD; if (!C || !C.getDoc || CL[code]) return; CL[code] = 1; C.getDoc('msp-ais').then(function (d) { var r = d && d.p && d.p[code]; if (!r || !r.length) return; var m = {}; hist(code).concat(r).forEach(function (v) { m[v.t] = v }); var h = Object.keys(m).map(Number).sort().slice(-KEEP).map(function (t) { return m[t] }); try { localStorage.setItem(key(code), JSON.stringify(h)) } catch (e) { } paint() }).catch(function () { }) }
+  /* a design is redone when the project's data changes (new command, new record, new schedule) — not on a timer */
+  function sig(s) { var t = JSON.stringify(s).replace(/"today":"[^"]*"/, ''), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h) }
   function proj() { return window.gsX && gsX() }
   /* everything we know about the project, compact */
   function snapshot(x) {
@@ -74,31 +81,33 @@
     '#aisr .ls{list-style:none;margin:0;padding:0}#aisr .ls li{padding:8px 0 8px 12px;border-inline-start:3px solid var(--t);margin:0 0 6px}#aisr .ls b{display:block;font-size:13.5px}#aisr .ls small{opacity:.65;font-size:12px}' +
     '#aisr .ck{list-style:none;margin:0;padding:0}#aisr .ck li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px;border-bottom:1px solid var(--ais-line)}#aisr .ck li i{width:20px;height:20px;border-radius:6px;border:2px solid var(--ais-mut);display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}#aisr .ck li.y i{background:var(--ais-good);border-color:var(--ais-good);color:#fff}#aisr .ck li.y{opacity:.75}' +
     '#aisr .pl{list-style:none;margin:0;padding:0;counter-reset:s}#aisr .pl li{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px}#aisr .pl li>i{width:26px;height:26px;border-radius:50%;background:var(--ais-acc);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;flex:none}#aisr .pl b{display:block;font-size:13.5px}#aisr .pl small{opacity:.65;font-size:12px}' +
-    '#aisr .t-note p{margin:0;font-size:15px;line-height:1.7}#aisr .aisbar{display:flex;gap:8px;margin:0 0 14px}#aisr .aisbar input{flex:1;border-radius:999px;padding:12px 18px}#aisr .aisans{font-size:13px;margin:-6px 0 12px;opacity:.85}' +
+    '#aisr .aisv{display:inline-flex;align-items:center;gap:6px;font-size:12px;opacity:.85}#aisr .aisv button[disabled]{opacity:.35}#aisr .t-note p{margin:0;font-size:15px;line-height:1.7}#aisr .aisbar{display:flex;gap:8px;margin:0 0 14px}#aisr .aisbar input{flex:1;border-radius:999px;padding:12px 18px}#aisr .aisans{font-size:13px;margin:-6px 0 12px;opacity:.85}' +
     '#aisr .aisload{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}#aisr .aisload i{grid-column:span 2;height:150px;border-radius:24px;background:linear-gradient(90deg,var(--ais-card),color-mix(in srgb,var(--ink) 6%,var(--ais-card)),var(--ais-card));background-size:200% 100%;animation:aisSk 1.2s infinite linear}@keyframes aisSk{to{background-position:-200% 0}}' +
     '@media(max-width:1000px){#aisr .aisg{grid-template-columns:repeat(2,minmax(0,1fr))}#aisr .aisp{grid-column:span 2!important}}</style>';
   function view(x, o, note) {
     var acc = /^#[0-9a-f]{6}$/i.test(o.accent || '') ? o.accent : '#5b5bd6';
-    return '<div class="aish"><div><small>' + E(x.n) + ' · ' + (o.local ? 'designed from the data (AI not available)' : 'designed by AI') + ' · ' + new Date(o.t || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (note ? ' · ' + E(note) : '') + '</small><h2><span class="mood"></span>' + E(o.headline) + '</h2></div><span class="sp"></span><button type="button" class="btn sm" data-aisdata="1">Recorded data</button><button type="button" class="btn dark sm" data-aisre="1">Redesign</button></div>' +
+    return '<div class="aish"><div><small>' + E(x.n) + ' · ' + (o.local ? 'designed from the data (AI not available)' : 'designed by AI') + ' · ' + new Date(o.t || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (note ? ' · ' + E(note) : '') + '</small><h2><span class="mood"></span>' + E(o.headline) + '</h2></div><span class="sp"></span>'+vers(x)+'<button type="button" class="btn sm" data-aisdata="1">Recorded data</button><button type="button" class="btn dark sm" data-aisre="1">Redesign</button></div>' +
       '<form class="aisbar" data-aisask="1"><input name="q" placeholder="Tell the AI: record a pour, a permit step, a task… or ask about this project" autocomplete="off" aria-label="Tell the AI"><button class="btn dark sm" type="submit">Send</button></form><div class="aisans" id="aisAns"></div>' +
       '<div class="aisg" style="--ais-acc:' + acc + '">' + o.panels.slice(0, 9).map(panel).join('') + '</div>';
   }
+  function vers(x) { var code = String(x.uid), h = hist(code); if (h.length < 2) return ''; var i = VIEW[code] != null ? VIEW[code] : h.length - 1;
+    return '<span class="aisv" role="group" aria-label="Versions"><button type="button" class="btn sm" data-aisv="-1"' + (i <= 0 ? ' disabled' : '') + ' aria-label="Older version">‹</button><span>Version ' + (i + 1) + ' of ' + h.length + (i === h.length - 1 ? ' · latest' : ' · ' + new Date(h[i].t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</span><button type="button" class="btn sm" data-aisv="1"' + (i >= h.length - 1 ? ' disabled' : '') + ' aria-label="Newer version">›</button></span>' }
   function gen(x, force) {
-    var code = String(x.uid); if (busy[code]) return; var c = load(code); if (c && !force && Date.now() - c.t < TTL) return;
-    var snap = snapshot(x); var noAI = false; try { noAI = localStorage.getItem('vxAisNoAI') === '1' } catch (e) { } /* test switch: design locally, no AI call */
-    if (noAI || !(window.VXAI && VXAI.ask && VXAI.ready && VXAI.ready())) { var L = local(snap); L.t = Date.now(); store(code, L); paint(); return }
+    var code = String(x.uid); if (busy[code]) return; var snap = snapshot(x), sg = sig(snap), h = hist(code), c = h[h.length - 1]; if (c && !force && c.sig === sg) return; var noAI = false; try { noAI = localStorage.getItem('vxAisNoAI') === '1' } catch (e) { } /* test switch: design locally, no AI call */
+    if (noAI || !(window.VXAI && VXAI.ask && VXAI.ready && VXAI.ready())) { var L = local(snap); L.t = Date.now(); L.sig = sg; store(code, L); paint(); return }
     busy[code] = 1; paint();
-    VXAI.ask('Design the screen for this project now. DATA:\n' + JSON.stringify(snap), SYS, { raw: true, max: 2200, task: 'design' }).then(function (t) { var o = parse(t); o.t = Date.now(); store(code, o) }).catch(function () { var L = local(snap); L.t = Date.now(); L.note = 'AI did not answer'; store(code, L) }).then(function () { busy[code] = 0; paint() });
+    VXAI.ask('Design the screen for this project now. DATA:\n' + JSON.stringify(snap), SYS, { raw: true, max: 2200, task: 'design' }).then(function (t) { var o = parse(t); o.t = Date.now(); o.sig = sg; store(code, o) }).catch(function () { var L = local(snap); L.t = Date.now(); L.sig = sg; L.note = 'AI did not answer'; store(code, L) }).then(function () { busy[code] = 0; paint() });
   }
   function paint() { var b = document.getElementById('schedBody'); try { if (b && VXB.mode() === 'work') b.innerHTML = ui() } catch (e) { } }
   function ui() {
     var x = proj(); if (!x) return CSS + '<div id="aisr"><div class="card"><p class="mu">Choose a project from the project pill to see its AI screen.</p></div></div>';
     if (MODE === 'data') return '<div style="margin-bottom:10px"><button type="button" class="btn sm" data-aisback="1">‹ AI screen</button></div>' + (window.VXWB ? VXWB.ui() : '');
-    var code = String(x.uid), c = load(code); setTimeout(function () { gen(x) }, 0);
+    var code = String(x.uid), c = load(code); pull(code); setTimeout(function () { gen(x) }, 0);
     if (!c) return CSS + '<div id="aisr"><div class="aish"><div><small>' + E(x.n) + '</small><h2><span class="mood" style="--ais-acc:#888"></span>The AI is designing this project\'s screen…</h2></div></div><div class="aisload"><i></i><i></i><i></i><i style="grid-column:span 3"></i><i style="grid-column:span 3"></i></div></div>';
     return CSS + '<div id="aisr">' + view(x, c, busy[code] ? 'redesigning…' : (c.note || '')) + '</div>';
   }
   document.addEventListener('click', function (e) {
+    var v = e.target.closest && e.target.closest('[data-aisv]'); if (v) { var x0 = proj(); if (!x0) return; var c0 = String(x0.uid), h0 = hist(c0), i0 = VIEW[c0] != null ? VIEW[c0] : h0.length - 1; VIEW[c0] = Math.max(0, Math.min(h0.length - 1, i0 + (+v.dataset.aisv))); if (VIEW[c0] === h0.length - 1) VIEW[c0] = null; paint(); return }
     var b = e.target.closest && e.target.closest('[data-aisre],[data-aisdata],[data-aisback]'); if (!b) return;
     if (b.dataset.aisre) { var x = proj(); if (x) gen(x, true) } else { MODE = b.dataset.aisdata ? 'data' : 'ai'; paint() }
   });
@@ -112,5 +121,6 @@
       return Promise.all(acts.map(function (a) { return VXAI_ACT.run(a).then(function (r) { return r }, function (er) { return '✕ ' + er.message }) })).then(function (R) { if (R.length) { out.textContent += ' ' + R.join(' · '); gen(x, true) } })
     }).catch(function (er) { out.textContent = 'The AI did not answer: ' + (er && er.message || er) })
   });
+  document.addEventListener('vx:work', function () { try { if (VXB.mode() === 'work' && MODE === 'ai') { var x = proj(); if (x) gen(x) } } catch (e) { } });
   window.VXAIS = { ui: ui, gen: gen, local: local, snapshot: snapshot };
 })();
