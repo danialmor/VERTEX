@@ -16,7 +16,22 @@
     can: function (k) { return perms.indexOf(k) >= 0 },
     allProjects: function () { return full || perms.indexOf('all') >= 0 || !projects.length },
     sees: function (code) { return api.allProjects() || projects.indexOf(String(code)) >= 0 },
-    phoneRole: function () { var t = api.title; return t === 'sup' || t === 'eng' ? 'sup' : t === 'pm' || t === 'control' ? 'pm' : t === 'director' ? 'ceo' : '' }
+    /* phone pages each person may open (first = their own):
+       execution people by number of projects — 1 → supervisor · 2+ → supervisor + project manager · all → deputy of execution + both;
+       secretary → secretary + CEO · executive affairs expert → own + deputy + supervisor + PM · design manager → own + designer · designer → own */
+    phoneRoles: function () {
+      if (full) return ['dep', 'exp', 'pm', 'sup', 'ceo', 'sec', 'dm', 'dsg'];
+      var t = api.title, all = perms.indexOf('all') >= 0, n = projects.length;
+      if (t === 'secretary') return ['sec', 'ceo'];
+      if (t === 'expert') return ['exp', 'dep', 'sup', 'pm'];
+      if (t === 'dmgr') return ['dm', 'dsg'];
+      if (t === 'designer') return ['dsg'];
+      if (t === 'director') return ['ceo', 'dep', 'pm', 'sup'];
+      if (t === 'deputy' || t === 'dadmin' || all) return ['dep', 'pm', 'sup'];
+      if (n >= 2) return t === 'pm' || t === 'control' ? ['pm', 'sup'] : ['sup', 'pm'];
+      return ['sup'];
+    },
+    phoneRole: function () { return api.phoneRoles()[0] }
   };
   window.VXACC = api;
   var H = document.documentElement; ALL.forEach(function (k) { if (!api.can(k)) H.classList.add('acc-no-' + k) });

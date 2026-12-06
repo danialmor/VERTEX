@@ -127,8 +127,15 @@
     { id: 'pm', name: 'Project manager', perms: ['files', 'aiplan', 'progress', 'answer'] },
     { id: 'sup', name: 'Site supervisor', perms: ['progress', 'delays'] },
     { id: 'eng', name: 'Site engineer', perms: ['progress', 'delays'] },
-    { id: 'viewer', name: 'Viewer', perms: [] }];
-  function mspRoles(t) { var R = (t && t.msp_roles && t.msp_roles.length) ? t.msp_roles.filter(function (r) { return r.id !== 'dadmin' }) : MSP_ROLES0.slice(1); return [MSP_ROLES0[0]].concat(R) }
+    { id: 'viewer', name: 'Viewer', perms: [] },
+    { id: 'deputy', name: 'Deputy of execution', perms: ['aiplan', 'answer', 'progress', 'all'] },
+    { id: 'expert', name: 'Executive affairs expert', perms: ['progress', 'delays', 'answer', 'files', 'all'] },
+    { id: 'secretary', name: 'Secretary', perms: ['files', 'all'] },
+    { id: 'dmgr', name: 'Design manager', perms: ['files', 'all'] },
+    { id: 'designer', name: 'Designer', perms: ['files'] }];
+  function mspRoles(t) { var R = (t && t.msp_roles && t.msp_roles.length) ? t.msp_roles.filter(function (r) { return r.id !== 'dadmin' }) : MSP_ROLES0.slice(1), gone = (t && t.msp_removed) || [];
+    MSP_ROLES0.slice(1).forEach(function (d) { if (!R.some(function (r) { return r.id === d.id }) && gone.indexOf(d.id) < 0) R.push(d) });   // new standard titles appear for existing subscriptions too, unless the owner removed them
+    return [MSP_ROLES0[0]].concat(R) }
   function mspAdminCap(t, self, title) { if (title !== 'dadmin') return; var n = D.users.filter(function (u) { return u.tenant_id === t.id && u.active && u !== self && u.msp_title === 'dadmin' }).length; if (n >= MSP_ADMIN_MAX) E(409, 'msp-admins-full') }
   function mspAccess(u, t) {
     if (!t || u.role === 'owner' || u.role === 'admin') return { title: u.role === 'owner' ? 'owner' : 'admin', name: u.role === 'owner' ? 'Subscription owner' : 'Ecosystem admin', perms: MSP_PERMS.slice(), projects: [], full: true };
@@ -320,7 +327,7 @@
         return { max_levels: mx, levels: t2.levels || [], modules: mods.map(function (md) { return { slug: md.slug, name_fa: md.name_fa, name_en: md.name_en } }), perms: out };
       }
       if (p === '/panel/del-pin' && m === 'PUT') { if (U.role !== 'owner' && U.role !== 'admin') E(403, 'forbidden'); if (!/^[0-9a-f]{64}$/.test(b.hash || '')) E(400, 'invalid'); t2.del_hash = b.hash; t2.del_set = now(); log(U, 'panel.delpin.set', ''); return { ok: true } }
-      if (p === '/panel/msp-roles') { if (m === 'PUT') { if (U.role !== 'owner' && U.role !== 'admin') E(403, 'forbidden'); t2.msp_roles = (b.roles || []).filter(function (r) { return r && r.id && r.name }).map(function (r) { return { id: String(r.id), name: String(r.name).slice(0, 40), perms: (r.perms || []).filter(function (k) { return MSP_PERMS.indexOf(k) >= 0 }) } }); return { ok: true } } return { roles: mspRoles(t2), perms: MSP_PERMS, admin_max: MSP_ADMIN_MAX, del_set: t2.del_set || 0, people: D.users.filter(function (u) { return inT(u) && u.active && u.role !== 'owner' }).map(function (u) { return { id: u.id, name: u.name, ucode: u.ucode, title: u.msp_title || '', projects: u.msp_projects || [] } }) } }
+      if (p === '/panel/msp-roles') { if (m === 'PUT') { if (U.role !== 'owner' && U.role !== 'admin') E(403, 'forbidden'); t2.msp_removed = MSP_ROLES0.map(function (d) { return d.id }).filter(function (id) { return id !== 'dadmin' && !(b.roles || []).some(function (r) { return r && r.id === id }) }); t2.msp_roles = (b.roles || []).filter(function (r) { return r && r.id && r.name }).map(function (r) { return { id: String(r.id), name: String(r.name).slice(0, 40), perms: (r.perms || []).filter(function (k) { return MSP_PERMS.indexOf(k) >= 0 }) } }); return { ok: true } } return { roles: mspRoles(t2), perms: MSP_PERMS, admin_max: MSP_ADMIN_MAX, del_set: t2.del_set || 0, people: D.users.filter(function (u) { return inT(u) && u.active && u.role !== 'owner' }).map(function (u) { return { id: u.id, name: u.name, ucode: u.ucode, title: u.msp_title || '', projects: u.msp_projects || [] } }) } }
       if (p === '/panel/levels') { t2.levels = (b.names || []).slice(0, s2.max_levels); return { ok: true } }
       var chk = function () { if (!b.mods || !b.mods.length) E(400, 'no-modules'); if (b.level < 1 || b.level > s2.max_levels) E(400, 'level-out-of-range'); b.mods = b.mods.filter(function (s) { return s2.modules.indexOf(s) >= 0 }) };
       var cap = function (lead, self) { if (s2.users == null) return; var n0 = D.users.filter(function (u) { return inT(u) && u.active && u.role !== 'owner' && u !== self && !!u.leader === !!lead }).length; if (lead && n0 >= s2.leaders) E(409, 'no-leaders'); if (!lead && n0 >= s2.users) E(409, 'no-seats') };

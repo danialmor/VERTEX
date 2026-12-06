@@ -158,3 +158,24 @@ html.vx-m .pmf span:last-child{margin-inline-start:auto}
 /* AI tab: dock pill in the app's black, panel down to the screen edge */
 html.vx-m #mbar button.mai[aria-pressed=true]{background:var(--m-act)!important;color:var(--m-on)!important}
 html.vx-m body #vxai.open{bottom:0!important;padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+
+/* VX-108 deputy of execution / executive affairs expert */
+html.vx-m .dpbar{display:flex;height:10px;border-radius:10px;overflow:hidden;gap:3px;margin:0 2px 8px}
+html.vx-m .dpbar span{min-width:0;border-radius:10px}
+html.vx-m .dpbar .c,html.vx-m .dplg i.c{background:var(--m-acc)}html.vx-m .dpbar .w,html.vx-m .dplg i.w{background:var(--m-warn)}html.vx-m .dpbar .o,html.vx-m .dplg i.o{background:var(--m-ok)}
+html.vx-m .dplg{display:flex;gap:14px;font-size:12px;color:var(--m-mut);font-weight:600;margin:0 2px 6px}
+html.vx-m .dplg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}
+html.vx-m .dpl{background:var(--m-card);border-radius:24px;box-shadow:var(--m-sh);overflow:hidden}
+html.vx-m .dpr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;cursor:pointer;border-bottom:1px solid var(--m-line)}
+html.vx-m .dpr:last-child{border-bottom:0}
+html.vx-m .dpr:focus-visible{outline:2px solid var(--m-act);outline-offset:-2px}
+html.vx-m .dpr>i{width:10px;height:10px;border-radius:50%;flex:none}
+html.vx-m .dpr .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html.vx-m .dpr .nm b{font-size:15px;font-weight:650;color:var(--m-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.vx-m .dpr .nm small{font-size:12px;color:var(--m-mut)}
+html.vx-m .dpr .dl{font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--m-ink);font-variant-numeric:tabular-nums}
+html.vx-m .dpr .dl i{font-style:normal;font-size:12px;color:var(--m-mut);margin-inline-start:2px;font-weight:600}
+/* the dock always stays above the AI tab and any panel */
+html.vx-m #mbar{z-index:2147482000!important}
+html.vx-m #mtop{z-index:2147481999!important}
+html.vx-m body #vxai.open{z-index:2147481000!important}
