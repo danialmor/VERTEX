@@ -44,8 +44,10 @@
   var src = new WeakMap(); // node -> original English (for re-translation)
 
   /* VX-123: exact glossary terms win over the memory (e.g. Dashboard => «داشبورد», never «صفحه‌ی داشبورد») */
-  var FIXED = { fa: { 'dashboard': 'داشبورد' } };
-  function fixedTr(t) { var l = t.toLowerCase(), g = (GLO.terms || []).filter(function (x) { return x && x.en && x.en.toLowerCase() === l })[0]; if (g) return g.keep ? t : (g[lang] || null); return (FIXED[lang] && FIXED[lang][l]) || null }
+  /* VX-153 batch numbers ("12. ") leaked into translations of short labels: drop a leading list number the source does not have */
+  function unnum(tr, src) { tr = String(tr == null ? '' : tr); if (/^\s*[\d۰-۹]+[.)]/.test(String(src || ''))) return tr; return tr.replace(/^\s*[\d۰-۹]+[.)]\s*/, '') }
+  var FIXED = { fa: { 'dashboard': 'داشبورد', 'intelligence': 'هوشمندسازی', 'plugin': 'افزونه', 'ai screen': 'صفحه نمایش AI', 'mine': 'مال من' } };
+  function fixedTr(t) { var l0 = t.toLowerCase(); if (FIXED[lang] && FIXED[lang][l0]) return FIXED[lang][l0]; var l = l0, g = (GLO.terms || []).filter(function (x) { return x && x.en && x.en.toLowerCase() === l })[0]; if (g) return g.keep ? t : (g[lang] || null); return (FIXED[lang] && FIXED[lang][l]) || null }
   function key(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length }
   function srcLang(t) { if (/[\u0600-\u06FF]/.test(t)) return 'fa'; if (/[\u0400-\u04FF]/.test(t)) return 'ru'; if (/[A-Za-z]{2}/.test(t)) return 'en'; return null }
   function english(s) { var t = s.trim(); if (t.length < 2 || t.length > 2000) return false; if (/^(https?:|www\.|[\w.+-]+@[\w-]+\.|[A-Z0-9_-]{2,}$|v?\d+([.\/]\d+)+)/.test(t)) return false; var sl = srcLang(t); if (!sl || sl === 'ru') return false;
@@ -59,7 +61,7 @@
   /* one waiting callback per target (node or node+attribute), not one per re-render: big pages re-render the same
      nodes many times; keeping every callback grew memory until the tab crashed. Targets that left the page are dropped. */
   var PMAX = 4000;
-  function want(s, apply, tgt, slot) { var t = s.trim(), k = key(t); if (!SRC[k]) { SRC[k] = t; srcDirty = 1 } var fx = fixedTr(t); if (fx != null) { apply(fx); return } if (MEM[k] != null) { apply(MEM[k]); return }
+  function want(s, apply, tgt, slot) { var t = s.trim(), k = key(t); if (!SRC[k]) { SRC[k] = t; srcDirty = 1 } var fx = fixedTr(t); if (fx != null) { apply(fx); return } if (MEM[k] != null) { var c = unnum(MEM[k], t); if (c !== MEM[k]) { MEM[k] = c; dirty[k] = c } apply(c); return }
     var p = PEND.get(k); if (!p) { if (PEND.size >= PMAX) return; PEND.set(k, p = { s: t, cb: new Map() }) }
     p.cb.set(tgt ? (slot ? tgt[slot] || (tgt[slot] = {}) : tgt) : apply, apply);
     if (p.cb.size > 50) { for (var e of p.cb) { var n = e[0]; if (n && n.nodeType && !n.isConnected) p.cb.delete(n) } } }
@@ -127,7 +129,7 @@
       }
     } finally { busy = false; var nx = [...PEND.values()].filter(function (p) { return (p.fail || 0) < 3 }); if (nx.length) setTimeout(pump, nx.some(function (p) { return !(p.wait > Date.now()) }) ? 500 : 15000) }
   }
-  function learn(k, tr, p) { if (lang !== 'fa' && lang !== 'ar') tr = latin(tr); MEM[k] = tr; dirty[k] = tr; (p.cb || new Map()).forEach(function (f) { try { f(tr) } catch (e) { } }) }
+  function learn(k, tr, p) { tr = unnum(tr, p && p.s); if (lang !== 'fa' && lang !== 'ar') tr = latin(tr); MEM[k] = tr; dirty[k] = tr; (p.cb || new Map()).forEach(function (f) { try { f(tr) } catch (e) { } }) }
   function addTerms(L) { var have = {}; (GLO.terms || []).forEach(function (g) { have[g.en.toLowerCase()] = 1 }); var add = L.filter(function (x) { return typeof x === 'string' && x.length < 60 && !have[x.toLowerCase()] }).slice(0, 20); if (!add.length) return; GLO.terms = (GLO.terms || []).concat(add.map(function (x) { return { en: x, auto: 1 } })); GLO.dirty = 1 }
 
   /* cloud memory: merge with what others saved meanwhile (compare-and-set on t) */
