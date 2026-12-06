@@ -98,7 +98,7 @@
     busy[code] = 1; paint();
     VXAI.ask('Design the screen for this project now. DATA:\n' + JSON.stringify(snap), SYS, { raw: true, max: 2200, task: 'design' }).then(function (t) { var o = parse(t); o.t = Date.now(); o.sig = sg; store(code, o) }).catch(function () { var L = local(snap); L.t = Date.now(); L.sig = sg; L.note = 'AI did not answer'; store(code, L) }).then(function () { busy[code] = 0; paint() });
   }
-  function paint() { var b = document.getElementById('schedBody'); try { if (b && VXB.mode() === 'work') b.innerHTML = ui() } catch (e) { } }
+  function paint() { var b = document.getElementById('schedBody'); try { if (b && VXB.mode() === 'work') b.innerHTML = ui() } catch (e) { } try { if (window.VX_MOBILE && window.__vxMobRender && document.querySelector('#mobBody .aism')) __vxMobRender() } catch (e) { } }
   function ui() {
     var x = proj(); if (!x) return CSS + '<div id="aisr"><div class="card"><p class="mu">Choose a project from the project pill to see its AI screen.</p></div></div>';
     if (MODE === 'data') return '<div style="margin-bottom:10px"><button type="button" class="btn sm" data-aisback="1">‹ AI screen</button></div>' + (window.VXWB ? VXWB.ui() : '');
@@ -122,5 +122,13 @@
     }).catch(function (er) { out.textContent = 'The AI did not answer: ' + (er && er.message || er) })
   });
   document.addEventListener('vx:work', function () { try { if (VXB.mode() === 'work' && MODE === 'ai') { var x = proj(); if (x) gen(x) } } catch (e) { } });
-  window.VXAIS = { ui: ui, gen: gen, local: local, snapshot: snapshot };
+  /* phone home: the same AI-designed panels as compact smart tiles for one project (latest version); designs it if missing */
+  function xOf(code) { try { return (window.VX_PD && VX_PD.list() || []).filter(function (p) { return String(p.uid) === String(code) })[0] || null } catch (e) { return null } }
+  function phone(code) {
+    var x = xOf(code); if (!x) return ''; var c = load(String(code)); pull(String(code)); setTimeout(function () { gen(x) }, 0);
+    if (!c) return CSS + '<div id="aisr" class="aism"><div class="aisload"><i></i><i></i><i style="grid-column:span 6"></i></div></div>';
+    var acc = /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : '#5b5bd6';
+    return CSS + '<div id="aisr" class="aism"><p class="aismh"><span class="mood"></span>' + E(c.headline) + '</p><div class="aisg" style="--ais-acc:' + acc + '">' + c.panels.slice(0, 8).map(panel).join('') + '</div></div>';
+  }
+  window.VXAIS = { phone: phone, ui: ui, gen: gen, local: local, snapshot: snapshot };
 })();

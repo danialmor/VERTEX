@@ -181,3 +181,25 @@ html.vx-m #mtop{z-index:2147481999!important}
 html.vx-m body #vxai.open{z-index:2147481000!important}
 html.vx-m #vxai .m.sys.vxact{align-self:stretch;background:var(--m-card)!important;color:var(--m-ink)!important;border-radius:14px;padding:10px 12px;font-size:13.5px;box-shadow:var(--m-sh)}
 html.vx-m #vxai .m.sys.vxact.ok{border-inline-start:4px solid var(--m-ok)}html.vx-m #vxai .m.sys.vxact.err{border-inline-start:4px solid var(--m-acc)}
+
+/* VX-112 smart tiles on the phone home (AI screen panels, compact) */
+html.vx-m #aisr.aism{--ais-ink:var(--m-ink);--ais-card:var(--m-card);--ais-line:var(--m-line);--ais-good:var(--m-ok);--ais-watch:var(--m-warn);--ais-risk:var(--m-acc)}
+html.vx-m #aisr.aism .aismh{margin:0 2px 12px;font-size:15px;font-weight:650;line-height:1.45;color:var(--m-ink)}
+html.vx-m #aisr.aism .aisg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+html.vx-m #aisr.aism .aisp{grid-column:span 2!important;border:0!important;border-radius:22px!important;box-shadow:var(--m-sh);padding:16px!important}
+
+html.vx-m #aisr.aism .t-hero .big{font-size:44px}
+html.vx-m #aisr.aism .kp{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.vx-m #aisr.aism .kp b{font-size:22px}
+html.vx-m #aisr.aism .br{grid-template-columns:minmax(0,1fr) 1fr auto}
+html.vx-m #aisr.aism .dn .ring{width:88px;height:88px}
+html.vx-m #aisr.aism .t-note p{font-size:14px}
+html.vx-m #aisr.aism .aisload{grid-template-columns:1fr 1fr}html.vx-m #aisr.aism .aisload i{grid-column:span 1;height:120px}
+/* layout fixes: long names and numbers never overlap; content clears the floating dock */
+html.vx-m .pmt b,html.vx-m .dpr .nm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.vx-m .pmn{flex-wrap:wrap;row-gap:2px}
+html.vx-m .pmn .vs{min-width:0}
+html.vx-m .pmf{row-gap:4px}
+html.vx-m .pmk b{white-space:nowrap;font-size:clamp(20px,6.4vw,28px)}
+html.vx-m #mobBody{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+html.vx-m[dir=rtl] .pmb .bp,html.vx-m[dir=rtl] .pmb .ba{inset:0 0 0 auto}
