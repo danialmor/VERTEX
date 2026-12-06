@@ -88,3 +88,5 @@ html.vx-m #vxai.open>form button{width:38px!important;height:38px!important;bord
 html.vx-m #vxai.open>form .lng{background:transparent!important;font-size:12px;opacity:.6}
 html.vx-m #vxai.open>form .mic{background:var(--glass2)!important}
 html.vx-m #vxai.open>form button:last-child{background:linear-gradient(135deg,var(--primary,#6d4aff),color-mix(in srgb,var(--primary,#6d4aff) 70%,#2fb5a0))!important;color:#fff!important;font-size:17px}
+html.vx-m .mrec select.mreca{appearance:auto;margin:4px 0}
+html.vx-m .mrec .mseg{margin:8px 0 4px}
