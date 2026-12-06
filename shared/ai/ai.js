@@ -444,7 +444,7 @@
   }
 
   const btn = box.querySelector('form button[type=submit]');
-  function send(q, regen) { if (window.VX_MOBILE) box.classList.remove('kbon');
+  function send(q, regen) { if (window.VX_MOBILE) box.classList.remove('kbon'); if (window.VXAI_PREFIX && q && !regen) { q = window.VXAI_PREFIX + q; window.VXAI_PREFIX = '' }
     q = (q || '').trim(); if (!q) return; lastQ = q;
     if (gen) return;
     const isOn = cfg.mode !== 'local';
@@ -492,6 +492,8 @@
       const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0, 2))); if (v) u.voice = v; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {}
   }
   window.__vxSay = say;
+  /* VX-140 pages can put question cards into the AI conversation and start voice */
+  window.VXAI_UI = { log: () => log, mic: () => mic.click(), send: (q) => send(q), box: () => box };
   // Voice input = record with the microphone (MediaRecorder) + Whisper in the browser (shared/ai/stt.js). Works in Safari on iPad;
   // the browser asks for microphone permission on the first tap.
   let micLang = 'fa'; try { micLang = localStorage.getItem('vxaiMicLang') || 'fa'; } catch (e) {}
