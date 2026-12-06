@@ -117,16 +117,35 @@
   var active = function (t) { var s = sub(t.id); return t.status === 'active' && !!s && (!s.ends || s.ends > now()) };
   var usr = function (id) { return D.users.filter(function (u) { return u.id === id })[0] };
   var nextId = function (a) { return a.reduce(function (m, x) { return Math.max(m, x.id) }, 0) + 1 };
+  /* VX-102 msp-bi access: job titles with a permission set each (per subscription, editable in the control panel › Dashboard access) */
+  var MSP_PERMS = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'all'];
+  var MSP_ADMIN_MAX = 5;
+  var MSP_ROLES0 = [
+    { id: 'dadmin', name: 'Dashboard admin', perms: MSP_PERMS.slice(), fixed: true },
+    { id: 'director', name: 'Director', perms: ['answer', 'aiplan', 'all'] },
+    { id: 'control', name: 'Project control', perms: ['upload', 'files', 'aiplan', 'progress', 'answer', 'manage', 'all'] },
+    { id: 'pm', name: 'Project manager', perms: ['files', 'aiplan', 'progress', 'answer'] },
+    { id: 'sup', name: 'Site supervisor', perms: ['progress', 'delays'] },
+    { id: 'eng', name: 'Site engineer', perms: ['progress', 'delays'] },
+    { id: 'viewer', name: 'Viewer', perms: [] }];
+  function mspRoles(t) { var R = (t && t.msp_roles && t.msp_roles.length) ? t.msp_roles.filter(function (r) { return r.id !== 'dadmin' }) : MSP_ROLES0.slice(1); return [MSP_ROLES0[0]].concat(R) }
+  function mspAdminCap(t, self, title) { if (title !== 'dadmin') return; var n = D.users.filter(function (u) { return u.tenant_id === t.id && u.active && u !== self && u.msp_title === 'dadmin' }).length; if (n >= MSP_ADMIN_MAX) E(409, 'msp-admins-full') }
+  function mspAccess(u, t) {
+    if (!t || u.role === 'owner' || u.role === 'admin') return { title: u.role === 'owner' ? 'owner' : 'admin', name: u.role === 'owner' ? 'Subscription owner' : 'Ecosystem admin', perms: MSP_PERMS.slice(), projects: [], full: true };
+    var R = mspRoles(t), r = R.filter(function (x) { return x.id === u.msp_title })[0];
+    if (!r) return { title: '', name: u.leader ? 'Team lead' : (u.role === 'viewer' ? 'Viewer' : 'Member'), perms: u.role === 'viewer' ? ['all'] : (u.leader ? MSP_PERMS.slice() : ['all']), projects: [], legacy: true };
+    return { title: r.id, name: r.name, perms: (r.perms || []).slice(), projects: (u.msp_projects || []).slice() };
+  }
   function home(u) { return B.base + 'admin/' }   // 2026-12-02: one panel for everyone
   function sess(u, tok) {
     var t = u.tenant_id ? tn(u.tenant_id) : null, s = t ? sub(t.id) : null;
     var r = { user: { id: u.id, code: u.code, name: u.name, role: u.role, leader: !!u.leader }, tenant: t ? { id: t.id, code: t.code, name: t.name } : null, msp: !t ? (u.role === 'admin' || !!(u.grants && u.grants['msp-bi'])) : t.msp !== false && (u.role === 'owner' ? (s ? s.modules : []) : (u.mods || [])).indexOf('project-control') >= 0, ucode: u.ucode || '', home: home(u), panel: true, must_change: !!u.must_change, profile: u.profile || {}, modules: t ? (u.role === 'owner' ? (s ? s.modules : []) : u.mods) : (u.role === 'admin' ? null : [].concat(u.grants && u.grants['msp-bi'] ? ['project-control', 'messenger'] : [], u.grants && u.grants.aide ? ['executive-desk'] : [])), grants: u.grants || (t ? { 'msp-bi': 'member' } : {}) };
-    r.sub_active = t ? active(t) : true; r.plan = s ? s.plan : ''; r.sub_ends = s ? s.ends : 0;
+    r.msp_access = mspAccess(u, t); r.sub_active = t ? active(t) : true; r.plan = s ? s.plan : ''; r.sub_ends = s ? s.ends : 0;
     if (tok) r.token = tok; return r;
   }
   function me(h) { var m = /demo-(\d+)/.exec(h || ''); var u = m && usr(+m[1]); if (!u || !u.active) E(401, 'unauthorized'); return u }
   function tenantRow(t) { var o = D.users.filter(function (u) { return u.tenant_id === t.id && u.role === 'owner' })[0]; return { id: t.id, code: t.code, name: t.name, status: t.status, active: active(t), sub: sub(t.id), owner: o ? { name: o.name, code: o.code } : null, users: D.users.filter(function (u) { return u.tenant_id === t.id && u.active }).length, leaders: D.users.filter(function (u) { return u.tenant_id === t.id && u.active && u.leader }).length } }
-  function pub(u) { return { id: u.id, leader: !!u.leader, ucode: u.ucode, name: u.name, code: u.code, role: u.role, level: u.level, mods: u.mods || [], home: u.home, parent_id: u.parent_id || null, last_login: u.last_login || 0, last_seen: u.last_seen || u.last_login || 0, profile: u.profile || {}, active: u.active } }
+  function pub(u) { return { id: u.id, msp_title: u.msp_title || '', msp_projects: u.msp_projects || [], leader: !!u.leader, ucode: u.ucode, name: u.name, code: u.code, role: u.role, level: u.level, mods: u.mods || [], home: u.home, parent_id: u.parent_id || null, last_login: u.last_login || 0, last_seen: u.last_seen || u.last_login || 0, profile: u.profile || {}, active: u.active } }
   function newSub(tid, b) { var t = now(); D.subs.push({ id: nextId(D.subs), tenant_id: tid, plan: b.plan || '', modules: b.modules && b.modules.length ? b.modules : ['project-control'], seats: Math.max(1, +b.seats || 1), max_levels: Math.min(10, Math.max(1, +b.max_levels || 1)), max_projects: +b.max_projects || 0, users: b.users != null ? +b.users : null, leaders: b.leaders != null ? +b.leaders : null, starts: t, ends: +b.months ? t + b.months * 30 * 86400 : 0, price: b.price || '', note: b.note || '', created: t }) }
   function codeTaken(c) { c = String(c || '').toLowerCase(); return D.users.some(function (u) { return u.code.toLowerCase() === c || (u.ucode || '').toLowerCase() === c }) }
   function nextU(t) { var n = D.users.filter(function (u) { return u.tenant_id === t.id }).length + 1; return t.code + '-' + ('000' + n).slice(-4) }
@@ -300,18 +319,19 @@
         var out = {}; s2.modules.forEach(function (k) { out[k] = t2.perms[k] || { view: mx, edit: mx, approve: 1 } });
         return { max_levels: mx, levels: t2.levels || [], modules: mods.map(function (md) { return { slug: md.slug, name_fa: md.name_fa, name_en: md.name_en } }), perms: out };
       }
+      if (p === '/panel/msp-roles') { if (m === 'PUT') { if (U.role !== 'owner' && U.role !== 'admin') E(403, 'forbidden'); t2.msp_roles = (b.roles || []).filter(function (r) { return r && r.id && r.name }).map(function (r) { return { id: String(r.id), name: String(r.name).slice(0, 40), perms: (r.perms || []).filter(function (k) { return MSP_PERMS.indexOf(k) >= 0 }) } }); return { ok: true } } return { roles: mspRoles(t2), perms: MSP_PERMS, admin_max: MSP_ADMIN_MAX, people: D.users.filter(function (u) { return inT(u) && u.active && u.role !== 'owner' }).map(function (u) { return { id: u.id, name: u.name, ucode: u.ucode, title: u.msp_title || '', projects: u.msp_projects || [] } }) } }
       if (p === '/panel/levels') { t2.levels = (b.names || []).slice(0, s2.max_levels); return { ok: true } }
       var chk = function () { if (!b.mods || !b.mods.length) E(400, 'no-modules'); if (b.level < 1 || b.level > s2.max_levels) E(400, 'level-out-of-range'); b.mods = b.mods.filter(function (s) { return s2.modules.indexOf(s) >= 0 }) };
       var cap = function (lead, self) { if (s2.users == null) return; var n0 = D.users.filter(function (u) { return inT(u) && u.active && u.role !== 'owner' && u !== self && !!u.leader === !!lead }).length; if (lead && n0 >= s2.leaders) E(409, 'no-leaders'); if (!lead && n0 >= s2.users) E(409, 'no-seats') };
       if (p === '/panel/users' && m === 'POST') {
-        chk(); cap(b.leader); if (D.users.filter(function (u) { return inT(u) && u.active }).length >= s2.seats) E(409, 'no-seats'); if (!b.username) E(400, 'invalid'); if (codeTaken(b.username)) E(409, 'code-exists');
-        var pw2 = b.password || PIN, n = { id: nextId(D.users), code: b.username, name: b.name, role: b.readonly ? 'viewer' : 'member', tenant_id: t2.id, ucode: nextU(t2), level: b.level, parent_id: b.parent_id, mods: b.mods, home: b.home || b.mods[0], pin: pw2, must_change: true, active: true, profile: {}, leader: !!b.leader }; D.users.push(n);
+        chk(); cap(b.leader); mspAdminCap(t2, null, b.msp_title); if (D.users.filter(function (u) { return inT(u) && u.active }).length >= s2.seats) E(409, 'no-seats'); if (!b.username) E(400, 'invalid'); if (codeTaken(b.username)) E(409, 'code-exists');
+        var pw2 = b.password || PIN, n = { id: nextId(D.users), code: b.username, name: b.name, role: b.readonly ? 'viewer' : 'member', tenant_id: t2.id, ucode: nextU(t2), level: b.level, parent_id: b.parent_id, mods: b.mods, home: b.home || b.mods[0], pin: pw2, must_change: true, active: true, profile: {}, leader: !!b.leader, msp_title: b.msp_title || '', msp_projects: b.msp_projects || [] }; D.users.push(n);
         log(U, 'panel.user.create', n.ucode); return { ucode: n.ucode, username: n.code, password: pw2 };
       }
       if ((x = /^\/panel\/users\/(\d+)(\/reset)?$/.exec(p))) {
         var W = usr(+x[1]); if (!W || W.tenant_id !== t2.id) E(404, 'not-found'); if (W.role === 'owner') E(403, 'owner-locked');
         if (x[2]) { W.pin = PIN; W.must_change = true; return { password: PIN } }
-        chk(); if ((('active' in b) ? b.active : W.active) && (!!b.leader !== !!W.leader || !W.active)) cap(b.leader, W); W.leader = !!b.leader; W.name = b.name; W.level = b.level; W.mods = b.mods; W.home = b.home; W.parent_id = b.parent_id; W.role = b.readonly ? 'viewer' : 'member'; if ('active' in b) W.active = !!b.active; return { ok: true };
+        chk(); if ((('active' in b) ? b.active : W.active) && (!!b.leader !== !!W.leader || !W.active)) cap(b.leader, W); W.leader = !!b.leader; W.name = b.name; W.level = b.level; W.mods = b.mods; W.home = b.home; W.parent_id = b.parent_id; W.role = b.readonly ? 'viewer' : 'member'; if ('msp_title' in b) { mspAdminCap(t2, W, b.msp_title); W.msp_title = b.msp_title || '' } if ('msp_projects' in b) W.msp_projects = (b.msp_projects || []).map(String); if ('active' in b) W.active = !!b.active; return { ok: true };
       }
     }
     E(404, 'not-found');
