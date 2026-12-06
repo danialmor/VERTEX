@@ -171,7 +171,7 @@
   const NA = '\n\nIf you cannot answer accurately from the given data or knowledge, start your reply with the exact token [?] and then say briefly what is missing.';
   function kbText(q) { if (!KB.length) return ''; const w = String(q || '').split(/\s+/).filter(x => x.length > 2); const sc = KB.map(k => ({ k, s: w.filter(x => (k.q + ' ' + k.a).indexOf(x) >= 0).length })).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.k);
     return '\n\nVerified answers from the administrator (use them when relevant):\n' + sc.map(k => 'Q: ' + k.q + '\nA: ' + k.a).join('\n'); }
-  function context(q) { const k = skCur(); return (k ? 'Active capability: ' + k.n + '\nFollow these instructions for this conversation:\n' + k.p + '\n\n' : '') + context0(q) + kbText(q) + NA; }
+  function context(q) { const k = skCur(); return (k ? 'Active capability: ' + k.n + '\nFollow these instructions for this conversation:\n' + k.p + '\n\n' : '') + context0(q) + kbText(q) + NA + (window.VXAI_ACT && VXAI_ACT.prompt ? VXAI_ACT.prompt(q) : ''); }
   function context0(q) {
     let c = '';
     try { if (typeof window.VX_CTX === 'function') c = window.VX_CTX(q || '') || ''; } catch (e) {}
@@ -416,7 +416,13 @@
   }
   async function markQA(id, o) { try { const CL = await needCloud(); const j = await CL.getDoc('ai-log'); if (!j) return; (j.items || []).forEach(x => { if (x.id === id) Object.assign(x, o) }); await CL.putDoc('ai-log', { t: Date.now(), items: j.items }, j.t || 0) } catch (e) { } }
   async function flagQA(id) { try { const CL = await needCloud(); const j = await CL.getDoc('ai-log'); if (!j) return; (j.items || []).forEach(x => { if (x.id === id) x.na = 2 }); await CL.putDoc('ai-log', { t: Date.now(), items: j.items }, j.t || 0) } catch (e) { } }
-  function postAnswer(el) { if (!el || !el.textContent) return; let t = el.textContent, na = /^\s*\[\?\]/.test(t); if (na) t = t.replace(/^\s*\[\?\]\s*/, ''); if (window.__vxChat) { __vxChat.add('a', t); el.innerHTML = __vxChat.md(t); __vxChat.tools(el, t) } else el.textContent = t; if (na) { const n = document.createElement('div'); n.className = 'm sys'; n.textContent = 'این پرسش برای بررسی به مدیر سیستم فرستاده شد.'; el.after(n); }
+  /* VX-109 actions: a page that sets window.VXAI_ACT lets the assistant record what it is told (typed or spoken) */
+  function runActions(el) { if (!window.VXAI_ACT || !el) return; const t = el.textContent, re = /```\s*action\s*([\s\S]*?)```/gi; let m, acts = [];
+    while ((m = re.exec(t))) { try { acts.push(JSON.parse(m[1].trim())) } catch (e) { } }
+    if (!acts.length) return; el.textContent = t.replace(re, '').trim() || 'Done.';
+    acts.forEach(a => { const n = document.createElement('div'); n.className = 'm sys vxact'; n.textContent = '… ' + (a.type || 'action'); log.appendChild(n); log.scrollTop = log.scrollHeight;
+      Promise.resolve().then(() => VXAI_ACT.run(a)).then(r => { n.textContent = r; n.classList.add('ok') }, e => { n.textContent = '✕ ' + (e && e.message || e); n.classList.add('err') }) }) }
+  function postAnswer(el) { runActions(el); if (!el || !el.textContent) return; let t = el.textContent, na = /^\s*\[\?\]/.test(t); if (na) t = t.replace(/^\s*\[\?\]\s*/, ''); if (window.__vxChat) { __vxChat.add('a', t); el.innerHTML = __vxChat.md(t); __vxChat.tools(el, t) } else el.textContent = t; if (na) { const n = document.createElement('div'); n.className = 'm sys'; n.textContent = 'این پرسش برای بررسی به مدیر سیستم فرستاده شد.'; el.after(n); }
     logQA(lastQ, t, na).then(id => { if (id) el.dataset.qa = id; try { window.dispatchEvent(new CustomEvent('vxai-answer', { detail: { q: lastQ, a: t, na } })) } catch (e) { } }); }
   function finish() { if (cur && cur.textContent) { postAnswer(cur); hist.push({ role: 'assistant', content: cur.textContent }); if (window.__vxSay) window.__vxSay(cur.textContent); } cur = null; gen = false; ctl = null; fab.classList.remove('busy'); btn.textContent = '↑'; }
   function rateBar(el, id) {

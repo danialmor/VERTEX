@@ -179,3 +179,5 @@ html.vx-m .dpr .dl i{font-style:normal;font-size:12px;color:var(--m-mut);margin-
 html.vx-m #mbar{z-index:2147482000!important}
 html.vx-m #mtop{z-index:2147481999!important}
 html.vx-m body #vxai.open{z-index:2147481000!important}
+html.vx-m #vxai .m.sys.vxact{align-self:stretch;background:var(--m-card)!important;color:var(--m-ink)!important;border-radius:14px;padding:10px 12px;font-size:13.5px;box-shadow:var(--m-sh)}
+html.vx-m #vxai .m.sys.vxact.ok{border-inline-start:4px solid var(--m-ok)}html.vx-m #vxai .m.sys.vxact.err{border-inline-start:4px solid var(--m-acc)}
