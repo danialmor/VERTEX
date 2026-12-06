@@ -2,7 +2,7 @@
    corner brackets, faint constellation lines. Used for AI answers, the AI screen and the page "Mine". */
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin-500.css');
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin-800.css');
-:root{--tm-bg:#040506;--tm-ink:#d7f5e6;--tm-mint:#8fe3b8;--tm-blue:#74a9f6;--tm-lav:#b79cf6;--tm-dim:#5c6b66;--tm-font:'JetBrains Mono','Vazirmatn','Vazir',ui-monospace,Menlo,Consolas,monospace}
+:root{--tm-bg:rgba(255,255,255,.72);--tm-ink:#14201b;--tm-mint:#0e7a52;--tm-blue:#2160c4;--tm-lav:#6b45d6;--tm-dim:#6b7a74;--tm-line:rgba(0,0,0,.09);--tm-ln:'%23000000';--tm-font:'JetBrains Mono','Vazirmatn','Vazir',ui-monospace,Menlo,Consolas,monospace}
 .vxterm{position:relative;background:var(--tm-bg)!important;color:var(--tm-ink)!important;font-family:var(--tm-font)!important;border:0!important;border-radius:4px!important;box-shadow:none!important;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='.8'%3E%3Cpath d='M20 60 L110 30 L170 120 L90 170 Z M170 120 L260 90 L330 180 M260 90 L300 20 M330 180 L400 140 M60 260 L150 230 L210 330 L120 380 Z M210 330 L300 290 L390 370 M300 290 L350 230'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.18'%3E%3Ccircle cx='110' cy='30' r='1.4'/%3E%3Ccircle cx='260' cy='90' r='1.4'/%3E%3Ccircle cx='150' cy='230' r='1.4'/%3E%3Ccircle cx='300' cy='290' r='1.4'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:420px 420px!important}
 .vxterm::before,.vxterm::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border-color:var(--tm-dim);border-style:solid}
@@ -26,3 +26,14 @@
 .minesw.on{background:var(--tm-lav);color:#120d22;box-shadow:0 0 0 3px rgba(183,156,246,.25),0 0 18px rgba(183,156,246,.45)}
 .vxterm>h2:first-child,.vxterm .aish h1,.vxterm .aish h2{font-size:clamp(26px,3.2vw,42px)!important;margin-bottom:10px!important}
 .m.a.vxterm h1,.m.a.vxterm h2,.m.a.vxterm h3{font-size:1.25em!important}
+
+/* VX-137 the theme follows the site theme: light = light glass card with deep ink colours; dark = translucent dark card like the other panels */
+html[data-theme=dark]{--tm-bg:rgba(14,20,18,.62);--tm-ink:#d7f5e6;--tm-mint:#8fe3b8;--tm-blue:#74a9f6;--tm-lav:#b79cf6;--tm-dim:#7d8c86;--tm-line:rgba(255,255,255,.08)}
+.vxterm{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--tm-line)!important;border-radius:22px!important}
+html:not([data-theme=dark]) .vxterm{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='.06' stroke-width='.8'%3E%3Cpath d='M20 60 L110 30 L170 120 L90 170 Z M170 120 L260 90 L330 180 M260 90 L300 20 M330 180 L400 140 M60 260 L150 230 L210 330 L120 380 Z M210 330 L300 290 L390 370 M300 290 L350 230'/%3E%3C/g%3E%3C/svg%3E")!important}
+.vxterm .card,.vxterm .aism,.vxterm .mineit,.vxterm table td{border-color:var(--tm-line)!important}
+.vxterm .card,.vxterm .aism,.vxterm .mineit{border-radius:14px!important}
+html:not([data-theme=dark]) .vxterm textarea,html:not([data-theme=dark]) .vxterm input{background:rgba(255,255,255,.8)!important;border-color:var(--tm-line)!important}
+.vxterm .btn{border-color:var(--tm-line)!important;border-radius:10px!important}
+.vxterm .aisg{gap:8px!important;grid-auto-flow:dense!important}
+.vxterm .aisg>*{padding:12px 14px!important}

@@ -141,7 +141,7 @@
   const log = box.querySelector('#vxaiLog'), stEl = box.querySelector('#vxaiSt'), ta = box.querySelector('textarea');
   let worker, ready = false, cur = null, hist = [], gen = false;
 
-  try { if (!document.getElementById('vxtermcss')) { const l = document.createElement('link'); l.id = 'vxtermcss'; l.rel = 'stylesheet'; l.href = BASE + 'term.css?v=2'; document.head.appendChild(l) } } catch (e) {}
+  try { if (!document.getElementById('vxtermcss')) { const l = document.createElement('link'); l.id = 'vxtermcss'; l.rel = 'stylesheet'; l.href = BASE + 'term.css?v=3'; document.head.appendChild(l) } } catch (e) {}
   /* text decode effect from the reference video: Latin words resolve from random glyphs; Persian words type in */
   window.vxScramble = window.vxScramble || function (root) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const G = '/+*@<>#=|01'; [].forEach.call(root.querySelectorAll('h1,h2,h3,h4,b,strong'), function (h, k) { if (h.children.length || h.textContent.length > 80) return; const T = h.textContent, lat = !/[\u0600-\u06FF]/.test(T); let i = 0; const step = () => { i += lat ? 1 : 2; h.textContent = lat ? T.slice(0, i) + T.slice(i, Math.min(T.length, i + 3)).replace(/\S/g, () => G[Math.random() * G.length | 0]) : T.slice(0, i); if (i < T.length) setTimeout(step, 28); else h.textContent = T }; setTimeout(step, k * 90) }) };
   function msg(cls, t) { if (cls === 'u') { const ch = box.querySelector('.chips'); if (ch) ch.style.display = 'none'; } const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
