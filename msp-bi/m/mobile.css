@@ -90,3 +90,7 @@ html.vx-m #vxai.open>form .mic{background:var(--glass2)!important}
 html.vx-m #vxai.open>form button:last-child{background:linear-gradient(135deg,var(--primary,#6d4aff),color-mix(in srgb,var(--primary,#6d4aff) 70%,#2fb5a0))!important;color:#fff!important;font-size:17px}
 html.vx-m .mrec select.mreca{appearance:auto;margin:4px 0}
 html.vx-m .mrec .mseg{margin:8px 0 4px}
+/* VX-105 project tabs above the record card */
+html.vx-m .mptabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px;padding:2px}
+html.vx-m .mptabs button{flex:none;border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
+html.vx-m .mptabs button[aria-selected=true]{background:var(--primary,#6d4aff);color:var(--on-primary,#fff);border-color:transparent;box-shadow:0 4px 14px -6px var(--primary,#6d4aff)}
