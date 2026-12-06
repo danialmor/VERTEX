@@ -169,3 +169,6 @@
 - Phone top bar: "Trial version" only when there are no real projects; otherwise "<tenant name> · N projects" (vxSess.tn added at sign-in).
 - Access: dadmin title counts as full; full/all-projects users see every project in every role page (mMine, mPick).
 - Delays: phone Delay/Answers/Delays pages now use the site form (openDelayReport) and the same "Requests and responses" records (mDlRows/mDlList); tapping a card opens dlOpenResp. Activities and categories in the form are collapsible dropdowns (details.dldd).
+- VX-115: phone delay form is inline in the tab (openDelayReport(pre,host) / dlOpenResp(id,host) render into a host instead of the sheet); answers open in place under each card. Deputy home lists delays awaiting response (answer in place). Full-access users get all projects as MD.pms (PM home).
+- VX-115: phone AI plan read saved rows as arrays [w,n,bs,bf,s,f,ns,nf,cut,mv,crit] (they were shown blank); milestones card added; plan lookup by code/uid or project name (mAiPlan); re-renders on vx:aiplans.
+- VX-116: CEO phone home shows the desktop spotlight tile (spotSlides data) as #mSpot with dots, arrows and swipe.

@@ -236,3 +236,36 @@ html.vx-m #vxai.open>form button:last-child{width:46px!important;height:46px!imp
 html.vx-m #vxai.open .welcome .talk b,html.vx-m #vxai.open .welcome .talk small{letter-spacing:normal!important;word-spacing:normal}
 html.vx-m body:has(#sheet.on) #mbar{display:none!important}
 html.vx-m #sheet.on{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 70px)!important}
+/* VX-115 inline delay form and answers */
+html.vx-m .mdlform{background:var(--m-card);border-radius:22px;box-shadow:var(--m-sh);margin:10px 0 14px;overflow:hidden}
+html.vx-m .mdlform>summary{list-style:none;display:flex;flex-direction:column;gap:2px;padding:14px 16px;cursor:pointer}
+html.vx-m .mdlform>summary::-webkit-details-marker{display:none}
+html.vx-m .mdlform>summary b{font-size:15.5px}html.vx-m .mdlform>summary span{font-size:12px;color:var(--m-mut)}
+html.vx-m .mdlform[open]>summary{border-bottom:1px solid var(--m-line,rgba(0,0,0,.08))}
+html.vx-m .mdlin{padding:12px 14px 16px}
+html.vx-m .mdlin #shT{display:none}html.vx-m .mdlin>.sb{font-size:12px;color:var(--m-mut);margin-bottom:8px}
+html.vx-m .mdlin .ac{display:flex;gap:8px;margin-top:12px}html.vx-m .mdlin .ac .btn{flex:1;min-height:46px;border-radius:14px}
+html.vx-m .mdlin .dlrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}html.vx-m .mdlin .fld{margin-top:10px;display:block}
+html.vx-m .mdlin input,html.vx-m .mdlin select,html.vx-m .mdlin textarea{width:100%;box-sizing:border-box;min-height:42px;border-radius:12px}
+html.vx-m .mdlw{padding:0!important;overflow:hidden}html.vx-m .mdlw .mdlc{padding:14px 16px;background:none}
+html.vx-m .mdlans{border-top:1px solid var(--m-line,rgba(0,0,0,.08));background:var(--m-soft)}
+html.vx-m .mapm .mapd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px;font-size:12.5px}
+html.vx-m .mapm .mapd small{display:block;font-size:10.5px;color:var(--m-mut)}html.vx-m .mapm .mapd .r{color:#b42318}html.vx-m .mapm .mapd .g{color:#067647;font-weight:700}
+html.vx-m .mw{font-size:11px;color:var(--m-mut);font-weight:500}html.vx-m .mgain{color:#067647}
+/* VX-116 CEO spotlight tile (same data as the desktop hero) */
+html.vx-m .mspot{background:#16181d;color:#fff;border-radius:24px;padding:16px 16px 12px;margin:8px 0 14px;box-shadow:0 12px 28px rgba(0,0,0,.22);min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+html.vx-m .mspot .msb{display:flex;flex-direction:column;gap:5px;animation:spIn .4s ease}
+html.vx-m .mspot .pj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+html.vx-m .mspot .pj i{font-style:normal;background:#e5484d;color:#fff;font-size:11px;padding:2px 7px;border-radius:7px}
+html.vx-m .mspot .st{background:#b42318;color:#fff;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;margin-inline-start:auto}
+html.vx-m .mspot small{color:rgba(255,255,255,.62);font-size:12px}
+html.vx-m .mspot .cd{font-size:30px;font-weight:800;line-height:1.15;margin:4px 0}
+html.vx-m .mspot p{margin:0;font-size:12.5px;color:rgba(255,255,255,.82);line-height:1.6}
+html.vx-m .mspot .spai{margin:4px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.6}
+html.vx-m .mspot .msn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+html.vx-m .mspot .msn i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer}
+html.vx-m .mspot .msn i.on{width:20px;border-radius:5px;background:#f2b640}
+html.vx-m .mspot .msn button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:16px;line-height:1}
+@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.vx-m .mspot .pj *:not(i):not(.st){color:rgba(255,255,255,.6)!important;font-size:12px}
+html.vx-m .mrow:has(.mw){flex-direction:column;align-items:flex-start;gap:3px}html.vx-m .mrow:has(.mw) em{display:block}

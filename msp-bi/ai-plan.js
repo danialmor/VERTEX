@@ -321,5 +321,5 @@
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-apo],[data-apx]'); if (!b) return;
     if (b.dataset.apo) { SV.hid = SV.hid || {}; SV.hid[b.dataset.apo] = !SV.hid[b.dataset.apo] } else { if (!confirm('Delete this saved plan?')) return; var k = b.dataset.apx.split(':'); SV.plans[k[0]] = (SV.plans[k[0]] || []).filter(function (p) { return p.id !== k[1] }); (SV.del = SV.del || {})[k[1]] = 1; persist() }
     var box = document.getElementById('aipSaved'); if (box) box.outerHTML = saved(LASTSEL) });
-  window.VXAIPLAN = { latest: function (c) { var L = (SV.plans && SV.plans[String(c)]) || []; return L.slice().sort(function (a, b) { return b.at - a.at })[0] || null }, plan: plan, render: render, saved: function (sel) { return saved(sel) } };
+  window.VXAIPLAN = { all: function () { return SV.plans || {} }, latest: function (c) { var L = (SV.plans && SV.plans[String(c)]) || []; return L.slice().sort(function (a, b) { return b.at - a.at })[0] || null }, plan: plan, render: render, saved: function (sel) { return saved(sel) } };
 })();
