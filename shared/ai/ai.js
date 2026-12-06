@@ -119,7 +119,7 @@
   document.body.appendChild(fab);
 
   const box = document.createElement('div'); box.id = 'vxai';
-  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>دستیار VERTEX</b><span class="skchip" hidden></span><small id="vxaiSt"></small></div><div class="hb"><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>دستیار VERTEX</b><span class="skchip" hidden></span><small id="vxaiSt"></small></div><button type="button" data-x="dash" class="dashb" title="Back to the dashboard" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button><div class="hb"><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
 <div class="set" id="vxaiSet" hidden><label>موتور <select data-k="mode"><option value="coarena">آنلاین · Coarena (رایگان، قوی)</option><option value="local">محلی · Qwen 0.5B (بدون اینترنت)</option></select></label>
 <div class="on1 kst" id="vxaiKst">کلید API: …</div>
 <label class="on1 adm" hidden>کلید جدید (مدیر) <input data-k="key" type="password" placeholder="coa_…" autocomplete="off"><button type="button" data-x="savekey">ذخیره روی سرور</button></label>
@@ -479,8 +479,11 @@
   ttsPaint();
   /* VX-135 Mine switch: while it is on (its own colour), every answer is kept on the user's private page «Mine» */
   let mineOn = false; try { mineOn = localStorage.getItem('vxMineOn') === '1' } catch (e) {}
-  const mineB = document.createElement('button'); mineB.type = 'button'; mineB.className = 'minesw'; ttsB.parentNode.insertBefore(mineB, ttsB);
-  const minePaint = () => { mineB.hidden = !window.VXMINE_ADD; mineB.classList.toggle('on', mineOn); mineB.textContent = mineOn ? '● Mine' : '○ Mine'; mineB.title = mineOn ? 'On: answers are saved to your page «Mine»' : 'Off: tap to save answers to your page «Mine»'; mineB.setAttribute('aria-pressed', mineOn) };
+  const mineB = document.createElement('button'); mineB.type = 'button'; mineB.className = 'minesw';
+  /* VX-150 Mine sits next to the message box (desktop) or under the tiles above the Talk button (phone); while on, the whole screen gets a Mine-coloured glow */
+  if (!window.VXMINE_ADD) window.VXMINE_ADD = function (it) { let o = { items: [] }; try { const v = JSON.parse(localStorage.getItem('vxMine') || 'null'); if (v && v.items) o = v } catch (e) {} it.id = 'm' + Date.now().toString(36); it.ts = Date.now(); o.items.unshift(it); try { localStorage.setItem('vxMine', JSON.stringify(o)) } catch (e) {} try { window.VXPREFS && VXPREFS.push && VXPREFS.push() } catch (e) {} };
+  const glow = document.createElement('div'); glow.id = 'vxMineGlow'; glow.setAttribute('aria-hidden', 'true'); document.body.appendChild(glow);
+  const minePaint = () => { mineB.hidden = !window.VXMINE_ADD; mineB.classList.toggle('on', mineOn); document.documentElement.classList.toggle('mineglow', mineOn && box.classList.contains('open')); mineB.textContent = mineOn ? '● Mine' : '○ Mine'; mineB.title = mineOn ? 'On: answers are saved to your page «Mine»' : 'Off: tap to save answers to your page «Mine»'; mineB.setAttribute('aria-pressed', mineOn) };
   minePaint(); setTimeout(minePaint, 3000);
   mineB.addEventListener('click', () => { mineOn = !mineOn; try { localStorage.setItem('vxMineOn', mineOn ? '1' : '0') } catch (e) {} minePaint() });
   window.addEventListener('vxai-answer', e => { if (!mineOn || !window.VXMINE_ADD || !e.detail || !e.detail.a) return; try { VXMINE_ADD({ t: String(e.detail.q || 'Answer').slice(0, 90), q: '', a: String(e.detail.a).replace(/```action[\s\S]*?```/g, '').trim() }) } catch (x) {} });
@@ -772,8 +775,8 @@
     const nT = TILES.reduce((n, c) => n + c[2].length, 0);
     wel.innerHTML = '<div class="vxh"><div class="trust"><span class="orb">' + ICON + '</span><span><b>★★★★★</b><small>' + nT + ' ready skills · ' + chain().length + ' AI services</small></span></div>'
       + '<h2>' + (nm ? 'Hi ' + esc(nm) + ', ' : '') + 'run your projects<br>faster and with more control</h2>'
-      + '<div class="sub">The VERTEX assistant reads your schedules and dashboard, writes reports and letters, estimates, and explains delays.</div>'
-      + '<div class="cta"><button type="button" data-go="ask">Start a chat</button><button type="button" data-go="demo" class="ol">Dashboard demo</button></div>'
+      + '<div class="aqone" aria-live="polite"></div><div class="aqdef"><div class="sub">The VERTEX assistant reads your schedules and dashboard, writes reports and letters, estimates, and explains delays.</div>'
+      + '<div class="cta"><button type="button" data-go="ask">Start a chat</button><button type="button" data-go="demo" class="ol">Dashboard demo</button></div></div>'
       + '<div class="chk"><span>✓ Uses your real project data</span><span>✓ English and Persian</span><span>✓ Synced on all devices</span></div></div>'
       + '<div class="vxf"><div class="fbar"><span class="fl">' + ICON + ' VERTEX AI</span><div class="svc">' + welSvc() + '</div></div>'
       + '<div class="cats">' + TILES.map((c, i) => '<button type="button" data-c="' + i + '" class="' + (i === tCat ? 'on' : '') + '">' + c[0] + '</button>').join('') + '</div>'
@@ -782,13 +785,18 @@
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
   /* VX-131 phone: the Talk button replaces the message box; the keyboard opens only from "Type a message instead" */
-  if (window.VX_MOBILE) { const tb = document.createElement('div'); tb.className = 'talkbar';
+  { const tb = document.createElement('div'); tb.className = 'talkbar';
     tb.innerHTML = '<button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to the assistant</b><small>Tap and speak — it records and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button>';
     const fm = box.querySelector('form'); fm.parentNode.insertBefore(tb, fm); box.classList.add('talkmode');
     const kb = (on) => { box.classList.toggle('kbon', on); if (on) setTimeout(() => ta.focus(), 30); };
     tb.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; if (g.dataset.go === 'talk') { if (box.classList.contains('kbon')) kb(false); mic.click() } else kb(true) });
     const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'kbback'; bk.title = 'Back to voice'; bk.setAttribute('aria-label', 'Back to voice'); bk.textContent = '🎙'; fm.insertBefore(bk, fm.firstChild); bk.addEventListener('click', () => kb(false));
-    fm.addEventListener('submit', () => setTimeout(() => kb(false), 50)); }
+    fm.addEventListener('submit', () => setTimeout(() => kb(false), 50));
+    /* VX-150 Mine button: phone → its own row above the Talk button; desktop → beside the message box and the Talk button */
+    const mr = document.createElement('div'); mr.className = 'minerow'; mr.appendChild(mineB); tb.insertBefore(mr, tb.firstChild);
+    if (!window.VX_MOBILE) { const m2 = mineB.cloneNode(true); m2.classList.add('mine2'); fm.insertBefore(m2, fm.firstChild); m2.addEventListener('click', () => mineB.click()); new MutationObserver(() => { m2.className = mineB.className + ' mine2'; m2.textContent = mineB.textContent; m2.hidden = mineB.hidden; m2.title = mineB.title }).observe(mineB, { attributes: true, childList: true });
+      document.addEventListener('keydown', e => { if (!box.classList.contains('open') || box.classList.contains('kbon') || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return; kb(true) }); }
+    new MutationObserver(minePaint).observe(box, { attributes: true, attributeFilter: ['class'] }); }
   /* VX-120 Talk button reports the mic state: black idle, green + pulse while listening, red for ~1.5 s after it stops */
   let talkSt = 'idle', talkT = 0;
   function talkPaint() { const b = box.querySelector('.talkbar .tk'); if (!b) return; b.dataset.st = talkSt;
@@ -814,6 +822,40 @@
   window.__vxChat = { add: chAdd, md, tools };
   // standalone AI platform (ai/) and the hand-off from the floating panel: every chat lives in the same archive
   const AIROOT = (() => { try { return new URL('../../', [...document.scripts].map(x => x.src).find(x => /shared\/ai\/ai\.js/.test(x))).href } catch (e) { return '/' } })();
+  /* VX-150 back to the dashboard (desktop); on the dashboard itself it just closes the assistant */
+  box.querySelector('[data-x=dash]').addEventListener('click', () => { if (/\/msp-bi\//.test(location.pathname) && !window.VXAI_PAGE) { if (box.classList.contains('open')) toggle() } else { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } });
+  { const db = box.querySelector('[data-x=dash]'), hb = box.querySelector('header .hb'); if (db && hb && window.VXAI_PAGE) hb.appendChild(db) }
+  { const wd = welDraw; welDraw = function () { wd(); try { window.VXASK && VXASK.paint && VXASK.paint() } catch (e) {} } }
+  { const st = document.createElement('style'); st.textContent = `
+#vxai header .dashb{width:auto!important;height:32px!important;padding:0 12px 0 10px!important;gap:6px;display:inline-flex!important;align-items:center;border:1px solid var(--line,rgba(127,127,127,.28))!important;border-radius:999px!important;background:var(--card,#fff)!important;color:var(--text,inherit)!important;font-weight:700!important;font-size:12.5px!important;margin-inline-start:10px}
+#vxai header .dashb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.vx-m #vxai header .dashb{display:none!important}
+#vxai header .hb{gap:6px}
+#vxai header .hb button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(127,127,127,.28));background:var(--card,#fff);color:var(--text,#1f2328)}
+#vxai header .hb button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#vxai header .hb button:hover{border-color:currentColor}
+#vxai header .hb button.on{background:var(--text,#1f2328);color:var(--card,#fff);border-color:transparent}
+#vxai header .hb .minesw{display:none}
+#vxai .minerow{display:flex;justify-content:center}
+#vxai form .mine2{align-self:center;flex:none;margin-inline-end:6px}
+#vxai .talkbar{display:none}
+#vxai.open .talkbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(640px,calc(100% - 24px));margin:8px auto 10px;flex-shrink:0}
+#vxai.open .talkbar .tk{display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:22px;background:#111;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.18);text-align:start;min-height:66px;cursor:pointer;font:inherit;transition:background .25s,box-shadow .25s}
+#vxai.open .talkbar .tki{width:44px;height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center;background:#e5484d;color:#fff}
+#vxai.open .talkbar .tki svg{width:22px;height:22px}
+#vxai.open .talkbar b{display:block;font-size:16px;font-weight:800}#vxai.open .talkbar small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+#vxai.open .talkbar .ty{border:0;background:none;color:var(--muted,#7a8380);font:inherit;font-size:13px;padding:4px;text-decoration:underline;cursor:pointer;align-self:center}
+#vxai.open .talkbar .tk[data-st="on"]{background:#16a34a;box-shadow:0 10px 30px rgba(22,163,74,.45)}#vxai.open .talkbar .tk[data-st="on"] .tki{background:#fff;color:#16a34a}
+#vxai.open .talkbar .tk[data-st="off"]{background:#dc2626;box-shadow:0 10px 30px rgba(220,38,38,.4)}#vxai.open .talkbar .tk[data-st="off"] .tki{background:#fff;color:#dc2626}
+#vxai.talkmode:not(.kbon)>form{display:none!important}#vxai.talkmode.kbon .talkbar{display:none!important}
+#vxai>form .kbback{width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:rgba(127,127,127,.14);font-size:17px;cursor:pointer;align-self:center}
+html[data-theme=dark] #vxai.open .talkbar .tk[data-st="idle"],html[data-theme=dark] #vxai.open .talkbar .tk:not([data-st]){background:#f2f2f2;color:#111}
+#vxMineGlow{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .45s;border-radius:inherit;
+ box-shadow:inset 0 0 0 3px var(--tm-lav,#8b6cf6),inset 0 0 26px 6px color-mix(in srgb,var(--tm-lav,#8b6cf6) 55%,transparent),inset 0 0 70px 10px color-mix(in srgb,#ff6ec7 22%,transparent)}
+html.mineglow #vxMineGlow{opacity:1;animation:mineBreath 3.2s ease-in-out infinite}
+@keyframes mineBreath{50%{box-shadow:inset 0 0 0 3px var(--tm-lav,#8b6cf6),inset 0 0 36px 9px color-mix(in srgb,var(--tm-lav,#8b6cf6) 65%,transparent),inset 0 0 90px 14px color-mix(in srgb,#4cc9f0 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){html.mineglow #vxMineGlow{animation:none}}
+`; document.head.appendChild(st) }
   box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'ai/' + (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '') });
   if (window.VXAI_PAGE) {
     document.documentElement.classList.add('vxai-page'); setFull(true); if (!box.classList.contains('open')) toggle();

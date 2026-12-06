@@ -117,5 +117,12 @@
     + '.wxr{margin:0;padding:0;list-style:none;columns:2;font-size:12.5px}.wxr li{padding:4px 0;break-inside:avoid}.wxr li b{margin-inline-end:8px}.wxr li.risk b{color:#e5484d}.wxr li.watch b{color:#d08a00}.wxload{padding:30px;text-align:center;opacity:.65}'
     + '@media(max-width:1100px){.wxtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wxc.wide{grid-column:span 2}.wxdays{grid-template-columns:repeat(5,1fr)}}';
   document.head.appendChild(st);
-  window.VXWX = { ui: function (el) { draw(el) } };
+  /* VX-150 weather for the AI ecosystem: a 7-day site forecast per project, refreshed every 3 h, given to the assistant (VX_CTX) */
+  var BR = null; try { BR = JSON.parse(localStorage.getItem('vxWxBrief') || 'null') } catch (e) { }
+  function briefPull() { if (BR && Date.now() - BR.t < 3 * 36e5) return; var P = projs().slice(0, 12); if (!P.length) return;
+    Promise.all(P.map(function (p) { return get('https://api.open-meteo.com/v1/forecast?latitude=' + p.ll[0] + '&longitude=' + p.ll[1] + '&timezone=auto&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max').then(function (j) {
+      var d = j.daily, L = d.time.map(function (t, i) { return t.slice(5) + ' ' + (WT[d.weather_code[i]] || '?') + ' ' + Math.round(d.temperature_2m_min[i]) + '/' + Math.round(d.temperature_2m_max[i]) + '°C' + (d.precipitation_sum[i] > 0.5 ? ' rain ' + d.precipitation_sum[i] + 'mm' : '') + (d.wind_gusts_10m_max[i] > 45 ? ' gusts ' + Math.round(d.wind_gusts_10m_max[i]) + 'km/h' : '') + (d.temperature_2m_min[i] < 5 ? ' (cold: protect fresh concrete)' : d.temperature_2m_max[i] > 35 ? ' (hot: cure concrete)' : '') });
+      return '- ' + p.code + ' ' + p.n + ': ' + L.join('; ') }, function () { return '' }) })).then(function (L) { L = L.filter(Boolean); if (!L.length) return; BR = { t: Date.now(), txt: L.join('\n') }; try { localStorage.setItem('vxWxBrief', JSON.stringify(BR)) } catch (e) { } }) }
+  setTimeout(briefPull, 6000);
+  window.VXWX = { ui: function (el) { draw(el) }, brief: function () { briefPull(); return BR && BR.txt ? '\n\n=== SITE WEATHER, next 7 days (Open-Meteo, updated ' + new Date(BR.t).toISOString().slice(0, 16).replace('T', ' ') + ') ===\n' + BR.txt : '' } };
 })();
