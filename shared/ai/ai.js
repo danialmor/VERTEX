@@ -440,7 +440,7 @@
   }
 
   const btn = box.querySelector('form button[type=submit]');
-  function send(q, regen) {
+  function send(q, regen) { if (window.VX_MOBILE) box.classList.remove('kbon');
     q = (q || '').trim(); if (!q) return; lastQ = q;
     if (gen) return;
     const isOn = cfg.mode !== 'local';
@@ -765,12 +765,20 @@
       + '<div class="vxf"><div class="fbar"><span class="fl">' + ICON + ' VERTEX AI</span><div class="svc">' + welSvc() + '</div></div>'
       + '<div class="cats">' + TILES.map((c, i) => '<button type="button" data-c="' + i + '" class="' + (i === tCat ? 'on' : '') + '">' + c[0] + '</button>').join('') + '</div>'
       + '<div class="cards">' + TILES[tCat][2].map((t, i) => '<button type="button" data-t="' + i + '" style="--c:' + TILES[tCat][1] + '"><span class="ic">' + t[0] + '</span><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[4] ? '<span class="nw">New</span>' : '') + (t[5] ? '<span class="ed">✎</span>' : '') + '</button>').join('') + '</div></div>'
-      + (window.VX_MOBILE ? '<div class="talk"><button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to the assistant</b><small>Tap and speak — it records and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button></div>' : '');
+      ;
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
+  /* VX-131 phone: the Talk button replaces the message box; the keyboard opens only from "Type a message instead" */
+  if (window.VX_MOBILE) { const tb = document.createElement('div'); tb.className = 'talkbar';
+    tb.innerHTML = '<button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to the assistant</b><small>Tap and speak — it records and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button>';
+    const fm = box.querySelector('form'); fm.parentNode.insertBefore(tb, fm); box.classList.add('talkmode');
+    const kb = (on) => { box.classList.toggle('kbon', on); if (on) setTimeout(() => ta.focus(), 30); };
+    tb.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; if (g.dataset.go === 'talk') { if (box.classList.contains('kbon')) kb(false); mic.click() } else kb(true) });
+    const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'kbback'; bk.title = 'Back to voice'; bk.setAttribute('aria-label', 'Back to voice'); bk.textContent = '🎙'; fm.insertBefore(bk, fm.firstChild); bk.addEventListener('click', () => kb(false));
+    fm.addEventListener('submit', () => setTimeout(() => kb(false), 50)); }
   /* VX-120 Talk button reports the mic state: black idle, green + pulse while listening, red for ~1.5 s after it stops */
   let talkSt = 'idle', talkT = 0;
-  function talkPaint() { const b = wel.querySelector('.talk .tk'); if (!b) return; b.dataset.st = talkSt;
+  function talkPaint() { const b = box.querySelector('.talkbar .tk'); if (!b) return; b.dataset.st = talkSt;
     const T = { idle: ['Talk to the assistant', 'Tap and speak — it records and answers'], on: ['Listening…', 'Speak now · tap again to finish'], off: ['Stopped', 'Got it — working on your words'], busy: ['Converting your voice…', 'One moment'] }[talkSt];
     b.querySelector('b').textContent = T[0]; b.querySelector('small').textContent = T[1]; }
   new MutationObserver(() => { const rec = mic.classList.contains('rec'), busy = mic.classList.contains('busy');
