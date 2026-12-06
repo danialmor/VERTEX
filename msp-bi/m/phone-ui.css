@@ -203,3 +203,9 @@ html.vx-m .pmf{row-gap:4px}
 html.vx-m .pmk b{white-space:nowrap;font-size:clamp(20px,6.4vw,28px)}
 html.vx-m #mobBody{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 html.vx-m[dir=rtl] .pmb .bp,html.vx-m[dir=rtl] .pmb .ba{inset:0 0 0 auto}
+html.vx-m #mtop .mprof{background:var(--m-act)!important;color:var(--m-on)!important;font-weight:700;font-size:15px;overflow:hidden}
+html.vx-m #mtop .mprof img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+html.vx-m #mtop .mrole span{min-width:0}html.vx-m #mtop .mrole b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+html.vx-m #mtop{gap:8px!important}html.vx-m #mtop .mbell{width:38px!important;height:38px!important}
+/* profile panel opens above the phone bars */
+html.vx-m #vxpf{z-index:2147483000!important}
