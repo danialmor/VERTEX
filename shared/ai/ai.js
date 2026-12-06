@@ -494,7 +494,7 @@
       if (m.t === 'prog' && recHint && !sttReady) recHint.textContent = 'بار اول: دریافت مدل تبدیل صدا… ' + m.p + '٪';
       if (m.t === 'ready') sttReady = true;
       if (m.t === 'text') { if (recHint) { recHint.remove(); recHint = null; } mic.classList.remove('busy'); if (m.text) { ta.value = ''; send(m.text); } else sys('صدایی تشخیص داده نشد؛ دوباره امتحان کنید.'); }
-      if (m.t === 'err') { if (recHint) { recHint.remove(); recHint = null; } mic.classList.remove('busy'); sys('تبدیل صدا انجام نشد: ' + String(m.e).replace(/</g, '&lt;')); }
+      if (m.t === 'err') { if (recHint) { recHint.remove(); recHint = null; } mic.classList.remove('busy'); const oom = /allocate|Aborted|memory|buffer/i.test(String(m.e)); if (oom) { try { localStorage.setItem('vxSttBad', '1') } catch (e) {} try { sttW.terminate() } catch (e) {} sttW = null; sttReady = false; } sys(oom && SR ? 'This device does not have enough memory for the voice model. From now on the phone\'s own speech recognition is used — tap 🎙 again.' : 'تبدیل صدا انجام نشد: ' + String(m.e).replace(/</g, '&lt;')); }
     };
     return sttW;
   }
@@ -508,6 +508,10 @@
   mic.addEventListener('click', async () => {
     if (mic.classList.contains('busy')) return;
     if (mr && mr.state === 'recording') { stopRec(); return; }
+    /* VX-130: phones can't hold the in-browser Whisper model (out of memory: "failed to allocate buffer", "Aborted()").
+       On phones — or once Whisper failed on this device — use the phone's own speech recognition (Chrome on Android, Safari on iPhone/iPad), which is free and needs no download. */
+    let sttBad = false; try { sttBad = localStorage.getItem('vxSttBad') === '1' } catch (e) {}
+    if (SR && (window.VX_MOBILE || sttBad || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))) { if (recOn) { try { rec.stop() } catch (e) { resetRec() } return } startRec(micLang === 'en' ? 'en-US' : 'fa-IR'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { sys('این مرورگر ضبط صدا را پشتیبانی نمی‌کند؛ از دکمه‌ی 🎤 صفحه‌کلید استفاده کنید.'); return; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
     catch (e) { sys(e && e.name === 'NotAllowedError' ? 'اجازه‌ی میکروفون داده نشد. در Safari: آیکن «aA» کنار نشانی ← Website Settings ← Microphone ← Allow.' : 'میکروفون در دسترس نیست: ' + String(e && e.message || e)); return; }
