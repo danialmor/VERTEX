@@ -13,7 +13,11 @@
      GET    /ai/v1/models                    → the allowed Workers AI models
      GET|PUT|DELETE /ai/cred                 → Cloudflare API token for Workers AI, kept only inside the worker (never returned)
    Names: doc [a-z0-9._-]{1,60}; site [a-z0-9-]{1,40}; file name ≤120 chars, no slashes, known extensions. */
-const VERSION = '1.6.0';
+const VERSION = '1.6.0-d1';
+// 1.6.0: documents live in D1 (binding DB; 100k writes/day free) instead of KV (1k writes/day); KV is read as fallback for docs not yet moved, files stay in KV
+const D1MAX = 1900000;
+async function dGet(env, k) { if (env.DB) { const r = await env.DB.prepare('SELECT v FROM docs WHERE k=?').bind(k).first().catch(() => null); if (r) return r.v } return env.VX ? env.VX.get('doc:' + k) : null }
+async function dPut(env, k, t, by) { let pt = 0; try { pt = JSON.parse(t).t || 0 } catch (e) { } if (env.DB && t.length <= D1MAX) { await env.DB.prepare('INSERT INTO docs (k,v,t,ts,by) VALUES (?1,?2,?3,?4,?5) ON CONFLICT(k) DO UPDATE SET v=?2,t=?3,ts=?4,by=?5').bind(k, t, pt, Date.now(), by).run(); return } await env.VX.put('doc:' + k, t, { metadata: { ts: Date.now(), by } }) }
 // 1.5.1: hosts that speak the OpenAI Responses API only (RESP) get chat/completions translated to /responses and back (incl. stream)
 // 1.5.0: /relay/<host>/… — forwards AI API calls (OpenAI-compatible) to allow-listed hosts for sites the browser cannot reach directly (CORS / network)
 const RELAY = ['api.xingchiapi.com', 'api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'api.mistral.ai', 'generativelanguage.googleapis.com', 'coarena.ai', 'api.avalai.ir', 'integrate.api.nvidia.com', 'api.cerebras.ai', 'api.sambanova.ai', 'models.github.ai', 'open.bigmodel.cn', 'api.llm7.io'];
@@ -118,16 +122,16 @@ export default {
       if (!env.VX) return json({ error: 'kv-not-bound' }, 500, H);
       if (seg[0] === 'doc' && seg.length === 2) {
         const k = seg[1]; if (!DOC.test(k)) return json({ error: 'bad-name' }, 400, H);
-        if (m === 'GET') { const v = await env.VX.get('doc:' + k); return v === null ? json({ error: 'not-found' }, 404, H) : new Response(v, { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, H) }); }
+        if (m === 'GET') { const v = await dGet(env, k); return v === null ? json({ error: 'not-found' }, 404, H) : new Response(v, { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, H) }); }
         if (m === 'PUT') {
           const t = await req.text(); if (t.length > MAX_DOC) return json({ error: 'too-large' }, 413, H);
           let nj; try { nj = JSON.parse(t) } catch (e) { return json({ error: 'bad-json' }, 400, H) }
           // optimistic concurrency: the client says which version it merged on top of (X-If-T); refuse if someone saved meanwhile
           const ift = req.headers.get('X-If-T');
-          if (ift !== null) { const cur = await env.VX.get('doc:' + k, { cacheTtl: 30 }).catch(() => null); let ct = 0; try { ct = cur ? (JSON.parse(cur).t || 0) : 0 } catch (e) { } if (String(ct) !== String(+ift || 0)) return json({ error: 'conflict', t: ct }, 409, H); }
-          await env.VX.put('doc:' + k, t, { metadata: { ts: Date.now(), by: (req.headers.get('X-By') || '').slice(0, 40) } }); return json({ ok: true, t: Date.now() }, 200, H);
+          if (ift !== null) { const cur = await dGet(env, k).catch(() => null); let ct = 0; try { ct = cur ? (JSON.parse(cur).t || 0) : 0 } catch (e) { } if (String(ct) !== String(+ift || 0)) return json({ error: 'conflict', t: ct }, 409, H); }
+          await dPut(env, k, t, (req.headers.get('X-By') || '').slice(0, 40)); return json({ ok: true, t: Date.now() }, 200, H);
         }
-        if (m === 'DELETE') { if (env.ADMIN_PIN && req.headers.get('X-Pin') !== env.ADMIN_PIN) return json({ error: 'forbidden' }, 403, H); await env.VX.delete('doc:' + k); return json({ ok: true }, 200, H); }
+        if (m === 'DELETE') { if (env.ADMIN_PIN && req.headers.get('X-Pin') !== env.ADMIN_PIN) return json({ error: 'forbidden' }, 403, H); if (env.DB) await env.DB.prepare('DELETE FROM docs WHERE k=?').bind(k).run(); await env.VX.delete('doc:' + k).catch(() => null); return json({ ok: true }, 200, H); }
       }
       if (seg[0] === 'files' && (seg.length === 2 || seg.length === 3)) {
         const site = seg[1]; if (!SITE.test(site)) return json({ error: 'bad-site' }, 400, H);

@@ -8,3 +8,9 @@ ORIGINS = "https://danialmor.github.io"
 [[kv_namespaces]]
 binding = "VX"
 id = "0532a269289a4eb0bed4a85b95cc817a"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vertex-cloud-db"
+database_id = "37de4936-a10a-4486-a363-55cf30ca80a0"
+# table: CREATE TABLE docs (k TEXT PRIMARY KEY, v TEXT NOT NULL, t INTEGER, ts INTEGER, by TEXT)
