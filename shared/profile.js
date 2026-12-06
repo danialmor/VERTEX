@@ -32,7 +32,8 @@
       + '<h3>Theme</h3><button type="button" class="up" style="border:0;background:none;color:inherit;padding:0" data-vxthemecard>Open the Theme card</button>'
       + (window.VXLANG ? '<h3>Language <a href="' + (document.querySelector('script[src*="shared/auth.js"]') ? new URL('../translator/', document.querySelector('script[src*="shared/auth.js"]').src).href : '/translator/') + '" style="font-size:11px;font-weight:500;margin-inline-start:8px;opacity:.75;text-decoration:underline">Open Translator</a></h3>' + opts(Object.keys(VXLANG.LANGS).map(function (k) { return [k, VXLANG.LANGS[k][0]] }), VXLANG.lang(), 'data-lang')
         + '<h3>Calendar</h3>' + opts(Object.keys(VXLANG.CALS).map(function (k) { return [k, VXLANG.CALS[k]] }), VXLANG.cal(), 'data-cal') + '<small class="calsoon" style="display:block;opacity:.6;font-size:12px;margin-top:6px">Solar Hijri and Gregorian are ready. The other calendars are switched off for now and will be added in a future version.</small>' : '')
-      + '<button type="button" class="sv" data-save>Save</button><div class="ms" data-ms></div>';
+      + '<button type="button" class="sv" data-save>Save</button><div class="ms" data-ms></div>'
+      + '<button type="button" class="so" data-signout style="display:block;width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(229,72,77,.45);background:transparent;color:#e5484d;font:inherit;font-weight:700;cursor:pointer">Sign out</button>';
     box.querySelector('.pn').innerHTML = h;
   }
   function open() {
@@ -42,6 +43,10 @@
   }
   function close() { box.classList.remove('on') }
   function msg(t) { var m = box.querySelector('[data-ms]'); if (m) m.textContent = t }
+  /* sign out from any platform (phone included): ends the session and returns to the sign-in page */
+  function signOut() { try { if (window.VX_AUTH && VX_AUTH.logout) { VX_AUTH.logout(); return } } catch (e) { }
+    try { ['vxSess', 'vxTok', 'tsuba.tok'].forEach(function (k) { LS.removeItem(k); sessionStorage.removeItem(k) }) } catch (e) { } location.href = ROOT + 'admin/' }
+  box.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-signout]')) { if (confirm('Sign out of VERTEX?')) signOut(); return } });
   box.addEventListener('click', function (e) {
     var t = e.target.closest('button,[data-up],.bk'); if (!t) return;
     if (t.classList.contains('bk') || t.hasAttribute('data-x')) return close();
