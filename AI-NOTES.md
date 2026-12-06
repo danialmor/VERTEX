@@ -183,3 +183,4 @@
 - VX-125: sortable table headers (th.tfh) always show ⇅; the sorted column shows ▲/▼ in brand colour with a tinted header. AI Planner change column has a 4th compare: "Days recovered (vs Current · vs First plan)" — two pills per WBS row.
 - VX-126: AI Planner table — New dur. and change columns shrink to content (select 132px), activity column min 300px.
 - VX-127/128: drag header grip ⠿ to move a column, drag the header edge to resize (saved per table in localStorage vxCols; double-click the edge resets). AI Planner dates shown as two lines Start/Finish (dr2). Plan settings panel folds to a 46px strip (vxApFold).
+- VX-129: column moving removed. Widths spreadsheet-style: ⇔ button in the first header toggles edit mode; dragging the line between two columns trades width between them (last column set by the line before it); double-tap ⇔ resets. Saved in vxCols, now part of the online-synced prefs (prefs.js v=2).
