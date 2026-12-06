@@ -24,7 +24,7 @@
      new delay requests, new conversations / AI questions and answers about it, newly confirmed answers or a new AI
      understanding. Values that change by themselves with the clock (late / running counts, next 14 days, today) are
      not part of it, so the screen is not rebuilt again and again. */
-  function dataSig(x, snap) { var code = String(x.uid), o = { f: [x.pl, x.pr, x.dl, x.end, x.endD] };
+  function dataSig(x, snap) { if (x.all) return { pf: (snap.portfolio || []).map(function (r) { return [r.code, r.delay_days, r.open_delay_requests, (KN.mind[r.code] || {}).t] }), cv: (snap.team_conversations || []).length }; var code = String(x.uid), o = { f: [x.pl, x.pr, x.dl, x.end, x.endD] };
     try { var P = window.VXB && VXB.getP ? VXB.getP(code) : null; if (P) o.v = [P.snap, (P.tasks || []).length] } catch (e) { }
     o.pr = (snap.progress_reports || []).length + ':' + ((snap.progress_reports || [])[0] || {}).date;
     ['cycles', 'pours', 'permits', 'invoices', 'tasks'].forEach(function (k) { o[k] = (snap[k] || []).length });
@@ -43,7 +43,16 @@
   function aNo(t) { return String(t || '').toLowerCase().replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9').replace(/[\s\u200c]+/g, '') }
   function askOf(code) { var Q = KN.ask.q || {}; return Object.keys(Q).map(function (k) { return Q[k] }).filter(function (a) { return a.p === code }) }
   function askState(a) { var A = a.ans || {}, c = {}; Object.keys(A).forEach(function (u) { c[A[u]] = (c[A[u]] || 0) + 1 }); var top = Object.keys(c).sort(function (x, y) { return c[y] - c[x] })[0]; return { n: Object.keys(A).length, top: top, cnt: top ? c[top] : 0, ok: top && c[top] >= (a.need || 2) } }
-  function snapshot(x) {
+  /* VX-147 all projects: portfolio data for a management analysis */
+  function portfolio() { var M = window.__vxMob, T = Date.now(), o = { portfolio: [], today: new Date().toISOString().slice(0, 10), management_view: true };
+    try { M.proj().forEach(function (p) { var L = M.leaves(p.code) || [], r = { code: p.code, name: (p.fa || p.code).split('،')[0], activities: L.length, late: L.filter(function (t) { return (t.p || 0) < 100 && t.f < T }).length, running: L.filter(function (t) { return (t.p || 0) < 100 && t.s <= T && t.f >= T }).length };
+      try { var sl = window.VX_SLIP && VX_SLIP(p.code); if (sl) { r.delay_days = sl.total; r.top_drivers = sl.items.slice(0, 3).map(function (i) { return i.n }) } } catch (e) { }
+      try { var mi = KN.mind[p.code]; if (mi && mi.txt) r.ai_understanding = String(mi.txt).slice(0, 500) } catch (e) { }
+      try { r.open_delay_requests = (window.MD_DL ? MD_DL() : []).filter(function (d) { return d.p === p.code && d.st === 'open' }).length } catch (e) { }
+      o.portfolio.push(r) }) } catch (e) { }
+    try { o.team_conversations = KN.log.slice(-20).map(function (it) { return { when: new Date(it.t).toISOString().slice(0, 10), who: it.u, asked: String(it.q).slice(0, 200), ai: String(it.a).slice(0, 200) } }) } catch (e) { }
+    return o }
+  function snapshot(x) { if (x.all) return portfolio();
     var code = String(x.uid), W = window.VXWORK, o = { project: { code: code, name: x.n, planned_pct: x.pl, actual_pct: x.pr, delay_days: x.dl, finish_plan: x.end, finish_now: x.endD } };
     try { var P = window.VX_TASKS ? null : null } catch (e) { }
     try { var sl = window.VX_SLIP && VX_SLIP(code); if (sl) o.delay_breakdown = { total: sl.total, start_late: sl.startSlip, already: sl.past, forecast: sl.future, drivers: sl.items.slice(0, 6).map(function (i) { return { wbs: i.w, act: i.n, late_start: i.gap, longer: i.grow } }) } } catch (e) { }
@@ -68,11 +77,16 @@
     '{"type":"checklist","span":2|3,"title":"","items":[{"t":"<max 40>","done":true}]}  (max 8)\n' +
     '{"type":"plan","span":2|3|4,"title":"What to do next","steps":[{"t":"<max 50>","who":"","when":""}]}  (3-5 steps)\n' +
     '{"type":"ask","span":2|3,"q":"<one precise question to the team, max 120>","options":["<ready answer 1>","<ready answer 2>","<ready answer 3>"],"need":2}  (when data is missing, unclear or conflicting)\n' +
+    'IF the data has management_view (all projects): analyse the whole PORTFOLIO for top management — rank projects by risk, compare them, name the 2-3 that need a decision now and why, resource / contractor / cash-flow implications, and give MANAGEMENT recommendations (decisions, meetings, escalations, reallocations) in plan and idea panels. ' +
     'PURPOSE: this is an ANALYSIS and HELP board, not a copy of the dashboard. Use team_conversations, ai_understanding and confirmed_by_people to explain what is really happening and why; then help: practical ideas from outside the data and a concrete plan. Mention sources. Include 1 or 2 ask panels when something important is uncertain; never repeat a question already in open_questions or confirmed_by_people.\n' +
     'RULES: never invent project numbers (ideas may come from general industry knowledge, labelled by source); respect the length limits (the display cuts longer text); different projects must look different; always one note of analysis and one plan; permits → latest step and where the paper file is; invoices → checklist; pours → timeline with level and m³; write in English with short labels.';
   function parse(t) { var m = String(t || '').match(/\{[\s\S]*\}/); if (!m) throw new Error('no JSON'); var o = JSON.parse(m[0]); if (!o.panels || !o.panels.length) throw new Error('empty'); return o }
   /* local designer when the AI is not available: same data, rule-based panels */
-  function local(s) {
+  function local(s) { if (s.portfolio) { var R = s.portfolio.slice().sort(function (a, b) { return (b.delay_days || 0) - (a.delay_days || 0) || b.late - a.late });
+      return { headline: 'Portfolio: ' + R.length + ' projects · ' + R.filter(function (r) { return (r.delay_days || 0) > 0 }).length + ' behind plan', mood: 'watch', accent: '#e5484d', local: true, panels: [
+        { type: 'list', span: 3, title: 'Projects by risk', items: R.slice(0, 6).map(function (r) { return { t: r.name, s: (r.delay_days || 0) + ' d delay · ' + r.late + ' late activities · ' + (r.open_delay_requests || 0) + ' open requests', tone: (r.delay_days || 0) > 30 ? 'risk' : (r.delay_days || 0) > 0 ? 'watch' : 'good' } }) },
+        { type: 'plan', span: 3, title: 'Management actions', steps: R.slice(0, 3).map(function (r) { return { t: 'Review recovery plan of ' + r.name, who: 'PM + deputy', when: 'this week' } }) },
+        { type: 'note', span: 6, title: 'Reading', text: 'The AI analysis needs an AI key; this summary is built from the schedule data only.' }] } }
     var p = s.project, risk = (p.delay_days || 0) > 30 || (p.actual_pct || 0) < (p.planned_pct || 0) - 10, P = [];
     P.push({ type: 'hero', span: 2, big: Math.round(p.actual_pct || 0) + '%', label: 'Actual progress', sub: 'Planned ' + Math.round(p.planned_pct || 0) + '%', tone: risk ? 'risk' : 'good' });
     P.push({ type: 'kpis', span: 4, items: [{ label: 'Delay', value: (p.delay_days || 0) + ' d', tone: (p.delay_days || 0) > 30 ? 'risk' : 'neutral' }, { label: 'Late activities', value: String(s.schedule ? s.schedule.late : '—'), tone: s.schedule && s.schedule.late ? 'watch' : 'good' }, { label: 'Running', value: String(s.schedule ? s.schedule.running : '—') }, { label: 'Finish now', value: p.finish_now || '—' }] });
@@ -145,7 +159,7 @@
   }
   function paint() { var b = document.getElementById('schedBody'); try { if (b && (b.querySelector('#aisr') || VXB.mode() === 'work')) b.innerHTML = ui() } catch (e) { } try { if (window.VX_MOBILE && window.__vxMobRender && document.querySelector('#mobBody .aism')) __vxMobRender() } catch (e) { } }
   function ui() {
-    var x = proj(); if (!x) return CSS + '<div id="aisr"><div class="card"><p class="mu">Choose a project from the project pill to see its AI screen.</p></div></div>';
+    var x = proj() || { uid: 'all', n: 'All projects', all: 1 };
     if (MODE === 'data') return '<div style="margin-bottom:10px"><button type="button" class="btn sm" data-aisback="1">‹ AI screen</button></div>' + (window.VXWB ? VXWB.ui() : '');
     var code = String(x.uid), c = load(code); pull(code); know().then(function () { gen(x) });
     if (!c) return CSS + '<div id="aisr"><div class="aish"><div><small>' + E(x.n) + '</small><h2><span class="mood" style="--ais-acc:#888"></span>The AI is designing this project\'s screen…</h2></div></div><div class="aisload"><i></i><i></i><i></i><i style="grid-column:span 3"></i><i style="grid-column:span 3"></i></div></div>';
