@@ -8,11 +8,17 @@
   var who = function () { try { var s = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null'); return (s && s.u) || '' } catch (e) { return '' } };
   var _f = window.fetch.bind(window);
   function req(path, o) { o = o || {}; o.headers = Object.assign({ 'X-By': who() }, o.headers || {}); o.cache = 'no-store'; return _f(CLOUD + path, o) }
+  var WS = {};
   var C = {
     url: CLOUD, on: !!CLOUD,
     ready: null,
-    async getDoc(name) { var r = await req('/doc/' + encodeURIComponent(name)); if (r.status === 404) return null; if (!r.ok) throw new Error('cloud ' + r.status); return r.json() },
-    async putDoc(name, obj, ifT) { var h = { 'Content-Type': 'application/json' }; if (ifT != null && C.ver >= 1.2) h['X-If-T'] = String(ifT); var r = await req('/doc/' + encodeURIComponent(name), { method: 'PUT', headers: h, body: JSON.stringify(obj) }); if (r.status === 409) { var e = new Error('conflict'); e.conflict = true; throw e } if (!r.ok) throw new Error('cloud ' + r.status); return r.json() },
+    async getDoc(name) { var r = await req('/doc/' + encodeURIComponent(name)); if (r.status === 404) return null; if (!r.ok) { var dt = ''; try { dt = (await r.json()).detail || '' } catch (x) { } if (/limit exceeded/i.test(dt)) { try { localStorage.setItem('vxCloudFull', new Date().toISOString().slice(0, 10)) } catch (x) { } throw new Error('daily write limit of the free cloud reached — saved on this device, sent automatically after 03:30 Tehran') } throw new Error('cloud ' + r.status) } return r.json() },
+    putDoc: function (name, obj, ifT) { var body = JSON.stringify(obj), L = WS[name] || (WS[name] = {}), key = body.replace(/"t":\d+,?/g, '');
+      if (key === L.last) return Promise.resolve({ ok: true, t: L.t || Date.now(), same: true });
+      var wait = name === 'vertex' ? 0 : Math.max(0, (L.at || 0) + 30000 - Date.now());
+      if (!wait && !L.p) return C._put(name, obj, ifT).then(function (j) { L.at = Date.now(); L.last = key; L.t = j && j.t; return j });
+      L.nx = [obj, ifT]; if (!L.p) L.p = new Promise(function (res, rej) { setTimeout(function () { var a = L.nx; L.p = null; L.nx = null; C._put(name, a[0], a[1]).then(function (j) { L.at = Date.now(); L.last = JSON.stringify(a[0]).replace(/"t":\d+,?/g, ''); L.t = j && j.t; res(j) }, rej) }, wait || 30000) }); return L.p },
+    async _put(name, obj, ifT) { var h = { 'Content-Type': 'application/json' }; if (ifT != null && C.ver >= 1.2) h['X-If-T'] = String(ifT); var r = await req('/doc/' + encodeURIComponent(name), { method: 'PUT', headers: h, body: JSON.stringify(obj) }); if (r.status === 409) { var e = new Error('conflict'); e.conflict = true; throw e } if (!r.ok) throw new Error('cloud ' + r.status); return r.json() },
     async listFiles(site) { var r = await req('/files/' + site); if (!r.ok) throw new Error('cloud ' + r.status); return (await r.json()).files || [] },
     async putFile(site, file) { var r = await req('/files/' + site + '/' + encodeURIComponent(file.name), { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: file }); var j = {}; try { j = await r.json() } catch (e) { } if (!r.ok) throw new Error(j.error || ('cloud ' + r.status)); return j },
     // Upload with progress (XMLHttpRequest gives upload progress; fetch does not). onp(loaded,total)
