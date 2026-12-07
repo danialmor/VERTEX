@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.53.0",
+  "version": "6.54.0",
   "changelog": [
+   {
+    "v": "6.54.0",
+    "date": "1405/09/16",
+    "title": "3D model (X-Ray)",
+    "items": [
+     "VERTEX X-Ray model in Intelligence, fed by each project's schedule"
+    ]
+   },
    {
     "v": "6.53.0",
     "date": "1405/09/16",
@@ -993,6 +1001,16 @@
    "version": "3.92.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.92.0",
+     "date": "1405/09/16",
+     "title": "3D model (VERTEX X-Ray)",
+     "items": [
+      "Intelligence › 3D model shows the VERTEX X-Ray: the reference building render with live progress markers per system, and a dynamic X-ray model you can turn, explode and filter by layer",
+      "Progress comes from the selected project's latest schedule: each activity is matched to one of 39 building activities by name, and to its floor when the name says it",
+      "Floors and basements are read from the activity names; activities that can't be placed are listed under the model"
+     ]
+    },
     {
      "v": "3.92.0",
      "date": "1405/09/16",
