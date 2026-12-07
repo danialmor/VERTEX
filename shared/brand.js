@@ -14,8 +14,8 @@
     tagline_en: 'Twelve Platforms · One Ecosystem',
     tagline_fa: 'اکوسیستم دوازده پلتفرم',
     motto: 'Where every line meets',
-    logo: base + 'assets/vertex-mark.svg',
-    logo_alt: 'VERTEX mark: a glowing inverted triangle with a bright point at its lower vertex',
+    logo: base + 'assets/vertex-mark.png',
+    logo_alt: 'VERTEX mark: a silver and gold V with a golden orbit ring',
     base: base,
     /* شماره‌ی رومی، شناسه (همان شناسه‌ی هاب)، نام و توضیح انگلیسی و فارسی، رنگ، آیکون، نشانی */
     platforms: [
