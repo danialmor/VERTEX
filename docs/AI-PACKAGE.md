@@ -15,3 +15,7 @@
 ## Knowledge for the AI (VX_CTX → msp-ai-ctx snapshot for every page)
 - Dashboard data, schedule, delays, AI plan, project understanding (msp-ai-mind), team answers (weighted), 7-day site weather per project (Open-Meteo, 3-hourly refresh), AI conversations log.
 - Next: every Intelligence tab adds its own summary to VX_CTX.
+
+## One AI (VX-161)
+- The AI page is the ecosystem's main panel. It runs inside the dashboard (msp-bi/?ai=1) so it has full dashboard data, actions, questions, weather, Mine — the same engine as the phone AI tab. ai/ redirects there; ai/?solo=1 only for people without dashboard access.
+- Every question card names its project. People on many projects (e.g. design manager) get 3 projects a day, rotating; a project chosen in the header limits questions to it.
