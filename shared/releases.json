@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.48.0",
+  "version": "6.49.0",
   "changelog": [
+   {
+    "v": "6.49.0",
+    "date": "1405/09/16",
+    "title": "Project file upload from tiles",
+    "items": [
+     "Project tiles in Upload › Project files open the upload box for that project"
+    ]
+   },
    {
     "v": "6.48.0",
     "date": "1405/09/16",
@@ -949,9 +957,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.87.0",
+   "version": "3.88.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.88.0",
+     "date": "1405/09/16",
+     "title": "Upload files from the project tiles",
+     "items": [
+      "Upload › Project files: tapping a project tile opens that project's files with a drop box to upload drawings, PDFs and any document",
+      "‹ All projects goes back to the tiles",
+      "Dashboard header and About now show the new VERTEX logo"
+     ]
+    },
     {
      "v": "3.87.0",
      "date": "1405/09/16",
