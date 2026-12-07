@@ -855,6 +855,17 @@ html[data-theme=dark] #vxai.open .talkbar .tk[data-st="idle"],html[data-theme=da
 html.mineglow #vxMineGlow{opacity:1;animation:mineBreath 3.2s ease-in-out infinite}
 @keyframes mineBreath{50%{box-shadow:inset 0 0 0 3px var(--tm-lav,#8b6cf6),inset 0 0 36px 9px color-mix(in srgb,var(--tm-lav,#8b6cf6) 65%,transparent),inset 0 0 90px 14px color-mix(in srgb,#4cc9f0 25%,transparent)}}
 @media (prefers-reduced-motion:reduce){html.mineglow #vxMineGlow{animation:none}}
+/* VX-158 desktop composer: one rounded bar — [back to Talk] [Mine] [message] [language] [mic] [send] */
+html:not(.vx-m) #vxai.open>form{width:min(760px,calc(100% - 24px));margin:6px auto 14px;box-sizing:border-box;border:1px solid var(--line,rgba(127,127,127,.25))!important;border-radius:28px;padding:6px!important;background:var(--card,#fff);box-shadow:0 8px 28px rgba(0,0,0,.08);align-items:center!important;gap:6px!important}
+html:not(.vx-m) #vxai.open>form:focus-within{border-color:var(--tm-lav,#6b45d6)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tm-lav,#6b45d6) 18%,transparent),0 8px 28px rgba(0,0,0,.08)}
+html:not(.vx-m) #vxai.open>form textarea{order:3;flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;font-size:14.5px!important;line-height:1.6;height:42px;min-height:42px;max-height:160px;padding:10px 6px!important;box-shadow:none!important}
+html:not(.vx-m) #vxai.open>form .kbback{order:1;width:40px;height:40px;min-width:40px;font-size:16px}
+html:not(.vx-m) #vxai.open>form .mine2{order:2;margin:0!important;height:34px;position:static!important;display:inline-flex!important;align-items:center;gap:6px;flex:none;padding:0 12px!important;border:1px solid color-mix(in srgb,var(--tm-lav,#6b45d6) 55%,transparent)!important;border-radius:999px!important;background:transparent;color:var(--tm-lav,#6b45d6);font-size:12.5px!important;font-weight:700;white-space:nowrap;width:auto!important;cursor:pointer}html:not(.vx-m) #vxai.open>form .mine2.on{background:var(--tm-lav,#6b45d6);color:#fff}html:not(.vx-m) #vxai.open>form .mine2[hidden]{display:none!important}
+html:not(.vx-m) #vxai.open>form .lng{order:4;width:34px;height:34px;min-width:34px;border-radius:50%;border:1px solid var(--line,rgba(127,127,127,.25));background:transparent;color:inherit;font-size:12px;font-weight:700;cursor:pointer}
+html:not(.vx-m) #vxai.open>form .mic{order:5;width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:rgba(127,127,127,.12);color:inherit;display:grid;place-items:center;cursor:pointer}
+html:not(.vx-m) #vxai.open>form .mic svg{width:18px;height:18px}
+html:not(.vx-m) #vxai.open>form .kbback,html:not(.vx-m) #vxai.open>form .lng,html:not(.vx-m) #vxai.open>form .mic,html:not(.vx-m) #vxai.open>form button[type=submit]{border-radius:50%!important}html:not(.vx-m) #vxai.open>form textarea{padding:9px 6px 8px!important}
+html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:var(--text,#111);color:var(--card,#fff);font-size:18px;font-weight:700;cursor:pointer}
 `; document.head.appendChild(st) }
   box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'ai/' + (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '') });
   if (window.VXAI_PAGE) {
