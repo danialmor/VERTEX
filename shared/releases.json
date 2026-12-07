@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.49.0",
+  "version": "6.50.0",
   "changelog": [
+   {
+    "v": "6.50.0",
+    "date": "1405/09/16",
+    "title": "One project register",
+    "items": [
+     "Project data tab is the single register of projects for the dashboard"
+    ]
+   },
    {
     "v": "6.49.0",
     "date": "1405/09/16",
@@ -957,9 +965,20 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.88.0",
+   "version": "3.89.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.89.0",
+     "date": "1405/09/16",
+     "title": "Project data is the centre of all projects",
+     "items": [
+      "Project data now lists every registered project: with a schedule, information only (marked no schedule yet) and archived (marked archived)",
+      "Every project list in the dashboard (archive, pickers, tiles) comes from the same register: project information or uploaded schedules",
+      "Projects that only appeared in the old DimProject file, with no information and no schedule, no longer show anywhere",
+      "Info-only and archived projects open from Project data to view or edit their information"
+     ]
+    },
     {
      "v": "3.88.0",
      "date": "1405/09/16",

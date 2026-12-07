@@ -35,7 +35,7 @@
   function overview(L) {
     var R = L.map(function (p) { return { p: p, k: counts(p.uid) } });
     return '<div class="pdg one"><div class="pc"><h3>All projects · what is stored under each code</h3><div class="bd"><table><thead><tr><th>Code</th><th>Project</th><th>Project info</th><th>Schedule versions</th><th>MPP files</th><th>Excel / other files</th><th>Delay rows</th><th>AI plans</th></tr></thead><tbody>'
-      + R.map(function (r) { return '<tr data-pdo="' + esc(r.p.uid) + '"><td><b>' + esc(r.p.uid) + '</b></td><td>' + esc(r.p.en || r.p.n) + ' <small style="opacity:.6">' + esc(r.p.en ? r.p.n : '') + '</small></td><td class="c">' + (r.k.info ? '<span class="tg g">yes</span>' : '<span class="tg r">missing</span>') + '</td><td class="c">' + cell(r.k.ver) + '</td><td class="c">' + cell(r.k.f ? r.k.mpp : null) + '</td><td class="c">' + cell(r.k.f ? r.k.xl : null) + '</td><td class="c">' + cell(r.k.dl) + '</td><td class="c">' + cell(r.k.ai) + '</td></tr>' }).join('')
+      + R.map(function (r) { return '<tr data-pdo="' + esc(r.p.uid) + '"><td><b>' + esc(r.p.uid) + '</b></td><td>' + esc(r.p.en || r.p.n) + ' <small style="opacity:.6">' + esc(r.p.en ? r.p.n : '') + '</small>' + (r.p.arch ? ' <small class="tg">archived</small>' : r.p.nosched ? ' <small style="opacity:.6">· no schedule yet</small>' : '') + '</td><td class="c">' + (r.k.info ? '<span class="tg g">yes</span>' : '<span class="tg r">missing</span>') + '</td><td class="c">' + cell(r.k.ver) + '</td><td class="c">' + cell(r.k.f ? r.k.mpp : null) + '</td><td class="c">' + cell(r.k.f ? r.k.xl : null) + '</td><td class="c">' + cell(r.k.dl) + '</td><td class="c">' + cell(r.k.ai) + '</td></tr>' }).join('')
       + '</tbody></table><p class="em">Files are matched by the code at the start of their name (for example <b>1007_2026-11-28.xlsx</b>). Click a project to see everything stored for it.</p></div></div></div>';
   }
 
@@ -61,7 +61,7 @@
 
   function render() {
     var v = $('#v-pdata .pdx'); if (!v || !D()) return;
-    var d = D(), L = d.list(), sel = d.sel(), p = L.filter(function (x) { return x.uid === sel })[0];
+    var d = D(), L = d.all ? d.all() : d.list(), sel = d.sel(), p = L.filter(function (x) { return x.uid === sel })[0];
     var sum = L.reduce(function (a, x) { var k = counts(x.uid); a.i += k.info; a.f += k.f ? k.f.length : 0; return a }, { i: 0, f: 0 });
     var stt = $('#pdStats'); if (stt) stt.innerHTML = [['M3 7h18M3 12h18M3 17h18', L.length, 'Projects'], ['M20 6 9 17l-5-5', sum.i, 'With information'], ['M4 4h10l6 6v10H4z', sum.f, 'Files filed']].map(function (c) { return '<div class="stat"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + c[0] + '"/></svg></span><div><b>' + c[1] + '</b><small>' + c[2] + '</small></div></div>' }).join('');
     var bar = '<div class="pdb bar"><button type="button" data-pdall aria-pressed="' + !p + '">All projects</button><select data-pdsel aria-label="Project"><option value="">Choose a project…</option>' + L.map(function (x) { return '<option value="' + esc(x.uid) + '"' + (x.uid === sel ? ' selected' : '') + '>' + esc(x.uid + ' · ' + (x.en || x.n)) + '</option>' }).join('') + '</select>' + (p ? '<button type="button" data-pded="' + esc(p.uid) + '">Edit project information</button>' : '<button type="button" data-pded="">Add a project</button>') + '</div>';

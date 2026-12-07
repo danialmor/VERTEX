@@ -207,3 +207,5 @@ One-at-a-time AI questions in the start-page hero (desktop+phone) with question 
 
 ## Standing rule (2026-12-07)
 Every release must add its entry to shared/releases.json → platforms.project-control.changelog (shown in the About tab) and bump the version. Danial noticed it had stopped.
+
+- VX-186 (1405/09/16): Project data tab (msp-bi/pdata.js, VX_PD.all) is the single register of projects. A project exists if it has project information (PINFO) or uploaded schedule data; metaList() filters to that. Every list must derive from metaList()/VX_PD.all().
