@@ -61,7 +61,7 @@
       if (it.p && P.length && !mine[it.p]) return; out.push({ k: 'bank', id: id, it: it }) });
     var wk = week(), dn = Math.floor(Date.now() / D), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.length <= 3 ? P : [0, 1, 2].map(function (i) { return P[(dn * 3 + i) % P.length] });   /* someone on many projects (e.g. design manager): 3 projects a day, rotating, each question names its project */
     TPL.forEach(function (t) { if (DOC.tpl[t.id] !== 'on') return; (pl.length ? pl : [{ code: '', n: '' }]).forEach(function (p) { var id = 'w:' + t.id + ':' + (p.code || 'all') + ':' + wk, it = DOC.q[id]; if (done[id] || (it && it.ans && it.ans[M.u] != null)) return; out.push({ k: 'tpl', id: id, t: t, p: p }) }) });
-    out = out.concat(dataQ());
+    out = out.concat(dataQ()); out = FOUND.map(function (x) { return { k: 'found', id: 'f:' + x.id, x: x } }).concat(out);
     return out.slice(0, 12);
   }
   function dataQ() {
@@ -79,6 +79,7 @@
   function opts(o) { return (o || []).map(function (r) { return '<button type="button" class="aqb" data-aqa="o" data-r="' + esc(r) + '">' + esc(r) + '</button>' }).join('') }
   function card(x) {
     var head, sub, btn, free = 1, extra = '';
+    if (x.k === 'found') return '<div class="aqc aqfound"><div class="aqtop"><span class="aqtag">✓ I found the answer to your question</span><span class="aqn">' + new Date(x.x.t).toISOString().slice(0, 10) + '</span></div><div class="aqs">You asked:</div><div class="aqh">' + esc(x.x.q) + '</div><div class="aqans">' + esc(x.x.fa).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</div><div class="aqo"><button type="button" class="aqb pri" data-aqa="seen">Thanks</button><button type="button" class="aqb" data-aqa="more">Ask more about it</button></div></div>';
     if (x.k === 'adm') { head = esc(x.t.q); sub = 'Proposed question · should the assistant ask the team this every week?'; btn = '<button type="button" class="aqb pri" data-aqa="ok">Yes, ask the team</button><button type="button" class="aqb" data-aqa="no-tpl">Not needed</button>'; free = 0; if (x.t.o.length) extra = '<div class="aqprev">Answers: ' + x.t.o.map(esc).join(' · ') + '</div>' }
     else if (x.k === 'bank') { head = esc(x.it.q); sub = (x.it.p ? 'Project ' + esc(x.it.p) + ' · ' : '') + 'asked by ' + esc(x.it.byn || 'a colleague') + ' — the assistant did not know'; btn = opts(x.it.o) + '<button type="button" class="aqb" data-aqa="dk">I don’t know</button>' }
     else if (x.k === 'tpl') { head = esc(x.t.q); sub = (x.p.code ? 'Project ' + esc(x.p.n || x.p.code) + ' · ' : '') + 'weekly question'; btn = opts(x.t.o) + '<button type="button" class="aqb" data-aqa="dk">I don’t know</button>' }
@@ -100,7 +101,7 @@
     s.innerHTML = x ? card(x) : ''; if (def) def.hidden = !!x;
   }
   function next(msg) { FLASH = msg || ''; paint(); setTimeout(function () { FLASH = ''; I++; paint() }, msg ? 1100 : 0) }
-  function refresh() { var go = function () { var cur = Q[I]; Q = build(); I = 0; N0 = Q.length; paint() }; go(); Promise.race([pull(), new Promise(function (r) { setTimeout(r, 5000) })]).then(function () { if (!Q[I] || I === 0) go() }) }
+  function refresh() { findPull().then(function () { if (FOUND.length) { Q = build(); I = 0; N0 = Q.length; paint() } }); var go = function () { var cur = Q[I]; Q = build(); I = 0; N0 = Q.length; paint() }; go(); Promise.race([pull(), new Promise(function (r) { setTimeout(r, 5000) })]).then(function () { if (!Q[I] || I === 0) go() }) }
   function act(a) { return window.VXAI_ACT ? VXAI_ACT.run(a) : Promise.reject(new Error('Not available on this page')) }
   function answer(x, a) {
     var M = me(); mark(x.id);
@@ -112,6 +113,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('aqin')) { e.preventDefault(); sendFree(e.target.closest('.aqf')) } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-aqa]'); if (!b || !b.closest('.aqone')) return; var x = Q[I]; if (!x) return; e.preventDefault(); var k = b.dataset.aqa;
+    if (k === 'seen' || k === 'more') { var sn = {}; try { sn = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (er) { } sn[x.x.id] = 1; try { localStorage.setItem('vxFoundSeen', JSON.stringify(sn)) } catch (er) { } FOUND = FOUND.filter(function (y) { return y.id !== x.x.id }); if (k === 'more' && window.VXAI_UI) { var U = VXAI_UI, bx = U.box && U.box(); try { var ta = document.querySelector('#vxai form textarea'); if (ta) { ta.value = x.x.q; ta.form.requestSubmit() } } catch (er) { } } return next() }
     if (k === 'send') return sendFree(b.closest('.aqf'));
     if (k === 'skip') { mark(x.id); return next() }
     if (k === 'ok' || k === 'no-tpl') { return save(function (d) { d.tpl = d.tpl || {}; d.tpl[x.t.id] = k === 'ok' ? 'on' : 'off' }).then(function () { next(k === 'ok' ? '✓ Added — the team will be asked weekly' : 'Removed from the proposals') }) }
@@ -128,6 +130,43 @@
   /* a voice answer to a team question is stored as the person's answer too */
   window.addEventListener('vxai-answer', function (e) { var x = window.__vxAqVoice; if (!x || !e.detail) return; window.__vxAqVoice = null; var q = String(e.detail.q || '').replace(/^My answer to the team question "[^"]*"[^:]*:\s*/, ''); if (q && (x.k === 'bank' || x.k === 'tpl')) answer(x, q.slice(0, 400)) });
 
+
+  /* ── VX-162 baseline repository: the FIRST Excel file of every project is its baseline (cloud doc msp-ai-base, shared by everyone).
+     Built from the dashboard's first-file parse (FP0), learned once, saved online, used by the tree (first plan) and by the AI. */
+  var BASE = { t: 0, p: {} }; try { var bl = JSON.parse(localStorage.getItem('vxAiBase') || 'null'); if (bl && bl.p) BASE = bl } catch (e) { }
+  function fp0() { try { return typeof FP0 !== 'undefined' ? FP0 : null } catch (e) { return null } }
+  function basePull() { var c = C(); if (!c || !c.getDoc) return Promise.resolve(); return c.getDoc('msp-ai-base').then(function (d) { if (d && d.p) { BASE = d; try { localStorage.setItem('vxAiBase', JSON.stringify(d)) } catch (e) { } var F = fp0(); if (F && F.m) { var ch = 0; Object.keys(d.p).forEach(function (k) { if (!F.m[k] || F.m[k].__f !== d.p[k].__f) { F.m[k] = d.p[k]; ch = 1 } }); if (ch) try { localStorage.setItem('vxFP0', JSON.stringify(F.m)) } catch (e) { } } } }).catch(function () { }) }
+  function basePush() { var F = fp0(), c = C(); if (!F || !F.m || !c || !c.putDoc) return; var add = {}; Object.keys(F.m).forEach(function (k) { var m = F.m[k]; if (m && m.__f && (!BASE.p[k] || BASE.p[k].__f !== m.__f)) add[k] = m }); if (!Object.keys(add).length) return;
+    c.getDoc('msp-ai-base').catch(function () { return null }).then(function (d) { d = d && d.p ? d : { t: 0, p: {} }; Object.keys(add).forEach(function (k) { if (!d.p[k] || (d.p[k].__d || '9') >= (add[k].__d || '9')) d.p[k] = add[k] }); var t0 = d.t || 0; d.t = Date.now(); BASE = d; return c.putDoc('msp-ai-base', d, t0) }).catch(function () { }) }
+  window.VXBASE = { pull: basePull, push: basePush, get: function () { return BASE } };
+  setTimeout(function () { basePull().then(function () { try { typeof fp0Load === 'function' && fp0Load() } catch (e) { } setTimeout(basePush, 20000) }) }, 4000);
+
+  /* ── VX-162 cross-project activity search for the AI: a question that names no single project (e.g. "which project is nearest to MEP / تاسیسات")
+     gets the matching activities of EVERY project, with current dates, progress and the first-file baseline. */
+  var STOP = /^(the|and|for|which|what|when|project|projects|پروژه|پروژه‌ها|کدام|کدوم|چه|زمانی|برای|است|هست|میشود|می‌شود|نزدیک‌ترین|نزدیکترین|اجرای|اجرا|در|از|به|با|که|این|آن|را|کی)$/;
+  var SYN = { 'تاسیسات': ['تاسیسات', 'تأسیسات', 'مکانیک', 'برق', 'لوله', 'کانال', 'فاضلاب', 'آبرسانی', 'گرمایش', 'سرمایش', 'mep', 'mechanical', 'electrical', 'plumbing', 'hvac'], 'نازک': ['نازک', 'گچ', 'کاشی', 'سرامیک', 'رنگ', 'کف'], 'نما': ['نما', 'facade'], 'اسکلت': ['اسکلت', 'سقف', 'ستون', 'بتن', 'دال'] };
+  function nz(t) { return String(t || '').toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/أ/g, 'ا').replace(/‌/g, '') }
+  function jd(ms) { try { return new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)).replace(/\s*AP$/, '').replace(/(\d+)\/(\d+)\/(\d+)/, '$3/$1/$2') } catch (e) { return new Date(ms).toISOString().slice(0, 10) } }
+  function crossCtx(q) { var Mo = window.__vxMob; if (!Mo || !Mo.proj) return ''; var P = projs(), qn = nz(q), named = P.filter(function (p) { return qn.indexOf(p.code) >= 0 || (p.n && p.n.length > 2 && qn.indexOf(nz(p.n)) >= 0) });
+    var words = qn.split(/[^؀-ۿa-z0-9]+/).filter(function (w) { return w.length > 2 && !STOP.test(w) && !/^\d+$/.test(w) }), terms = [];
+    words.forEach(function (w) { terms.push(w); Object.keys(SYN).forEach(function (k) { if (SYN[k].some(function (x) { return nz(x) === w || w.indexOf(nz(x)) === 0 })) terms = terms.concat(SYN[k].map(nz)) }) });
+    if (!terms.length) return ''; var T0 = Date.now(), L = [], F = fp0(), sc = scope();
+    (named.length ? named : sc ? P.filter(function (p) { return p.code === sc }) : P).forEach(function (p) { var lv = []; try { lv = Mo.leaves(p.code) || [] } catch (e) { } var b = (F && F.m && F.m[p.code]) || (BASE.p[p.code]) || {};
+      var hit = lv.map(function (t) { var n = nz(t.n), sc2 = terms.reduce(function (a, w) { return a + (n.indexOf(w) >= 0 ? 1 : 0) }, 0); return [sc2, t] }).filter(function (x) { return x[0] > 0 }).sort(function (a, b2) { return (+a[1].p >= 100) - (+b2[1].p >= 100) || a[1].s - b2[1].s }).slice(0, 8);
+      hit.forEach(function (x) { var t = x[1], bf = b[String(t.w)], bs = b['s' + t.w]; L.push(p.code + ' ' + (p.n || '') + ' | WBS ' + (t.w || '') + ' | ' + String(t.n || '').trim() + ' | current ' + jd(t.s) + '→' + jd(t.f) + ' | ' + Math.round(+t.p || 0) + '%' + (+t.p >= 100 ? ' done' : t.s <= T0 ? ' running' : ' starts in ' + Math.round((t.s - T0) / D) + 'd') + (bf ? ' | first-file baseline ' + (bs ? jd(bs) + '→' : '') + jd(bf) + ' | slip ' + Math.round((t.f - bf) / D) + 'd' : '')) }) });
+    return L.length ? '\n\n=== MATCHING ACTIVITIES ' + (named.length ? 'IN ' + named.map(function (p) { return p.code }).join(', ') : 'ACROSS ALL PROJECTS') + ' (current schedule vs BASELINE = the first Excel file of each project) ===\n' + L.slice(0, 120).join('\n') : '' }
+  function baseNote() { var k = Object.keys(BASE.p || {}); return k.length ? '\n\nBASELINE RULE: the first Excel file uploaded for each project is that project\'s baseline (first plan). Baseline files: ' + k.map(function (c) { return c + ' ' + (BASE.p[c].__f || '') }).join('; ') + '. Compare current dates with it to state slip.' : '' }
+
+  /* ── VX-162 answers found later: questions a user asked that the AI could not answer (ai-log na:1) are retried with the full data;
+     when the answer is found it is saved and shown to that same user in a green card: "I found the answer to your question". */
+  var FOUND = [];
+  function findPull() { var c = C(), M = me(); if (!c || !c.getDoc) return Promise.resolve();
+    return c.getDoc('ai-log').then(function (d) { var L = (d && d.items) || [], seen = {}; try { seen = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (e) { }
+      FOUND = L.filter(function (x) { return x.u === M.u && x.na === 3 && x.fa && !seen[x.id] });
+      var todo = L.filter(function (x) { return x.u === M.u && x.na === 1 && Date.now() - x.t < 30 * D && !localStorage.getItem('vxFindTry:' + x.id + ':' + day()) }).slice(-2);
+      todo.forEach(function (x) { try { localStorage.setItem('vxFindTry:' + x.id + ':' + day(), 1) } catch (e) { } if (!window.VXAI || !VXAI.ask || localStorage.getItem('vxAisNoAI') === '1') return;
+        VXAI.ask(x.q, 'This question was asked earlier and could not be answered. Look again carefully through ALL the data below (every project, matching activities, baseline). If the data now answers it, answer briefly in the language of the question. If it still does not, reply exactly NOANSWER.', { max: 600 }).then(function (a) { a = String(a || '').trim(); if (!a || /NOANSWER|موجود نیست|not available|ثبت نشده/i.test(a)) return;
+          var c2 = C(); return c2.getDoc('ai-log').then(function (d2) { (d2.items || []).forEach(function (y) { if (y.id === x.id) { y.na = 3; y.fa = a.slice(0, 1500); y.ft = Date.now() } }); return c2.putDoc('ai-log', { t: Date.now(), items: d2.items }, d2.t || 0) }).then(function () { x.na = 3; x.fa = a; FOUND.push(x); Q.unshift({ k: 'found', id: 'f:' + x.id, x: x }); N0++; if (I > 0) I = 0; paint() }) }).catch(function () { }) }) }).catch(function () { }) }
   /* "Ask the team" under every AI answer: the question goes to the bank and is routed to the people of the project */
   function toTeam(q, p) { var M = me(); q = String(q || '').trim(); if (!q) return Promise.resolve(); var id = 'b' + Date.now().toString(36);
     return save(function (d) { d.q[id] = { id: id, src: 'bank', q: q.slice(0, 300), o: [], p: p || scope() || '', by: M.u, byn: M.n, ts: Date.now(), ans: {}, role: {} } }) }
@@ -141,7 +180,7 @@
       var who = Object.keys(it.ans || {}).filter(function (u) { return it.ans[u] === b.a }).map(function (u) { return roleN((it.role || {})[u]) }).filter(function (v, i, a) { return a.indexOf(v) === i }).join(', ');
       L.push('- ' + (it.p ? '[' + it.p + '] ' : '') + it.q + ' → ' + b.a + ' (' + b.n + ' answer' + (b.n > 1 ? 's' : '') + '; ' + who + (it.wk ? '; week of ' + it.wk : '') + ')') });
     return L.length ? '\n\n=== TEAM ANSWERS (from people on site; weight: site supervisor > project manager > deputy) ===\n' + L.slice(-40).join('\n') : '' }
-  setTimeout(function () { var b = window.VX_CTX; if (typeof b !== 'function') return; window.VX_CTX = function (q) { var a = ''; try { a = b(q) } catch (e) { } var w = ''; try { w = window.VXWX && VXWX.brief ? VXWX.brief() : '' } catch (e) { } return a + teamText() + w } }, 3500);
+  setTimeout(function () { var b = window.VX_CTX; if (typeof b !== 'function') return; window.VX_CTX = function (q) { var a = ''; try { a = b(q) } catch (e) { } var w = ''; try { w = window.VXWX && VXWX.brief ? VXWX.brief() : '' } catch (e) { } var x2 = ''; try { x2 = crossCtx(q) + baseNote() } catch (e) { } return a + x2 + teamText() + w } }, 3500);
 
   /* start: whenever the AI page opens, load the queue */
   function watch() { var bx = document.getElementById('vxai'); if (!bx) return setTimeout(watch, 1500); var was = bx.classList.contains('open'); if (was) refresh();
@@ -157,7 +196,7 @@
     + '#vxai .aqb:hover{border-color:var(--tm-lav,#6b45d6)}#vxai .aqb.pri{background:var(--text,#111);color:var(--card,#fff);border-color:transparent;font-weight:700}'
     + '#vxai .aqf{display:flex;gap:6px;align-items:center;width:100%}#vxai .aqf .aqin{flex:1;min-width:0;height:40px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px}'
     + '#vxai .aqx{display:flex;gap:14px}#vxai .aql{border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0;text-decoration:underline}'
-    + '#vxai .aqpj{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;background:var(--tm-lav,#6b45d6);color:#fff;font-weight:700;font-size:11.5px}#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
+    + '#vxai .aqpj{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;background:var(--tm-lav,#6b45d6);color:#fff;font-weight:700;font-size:11.5px}#vxai .aqfound{border-color:#22a06b!important;background:color-mix(in srgb,#22a06b 9%,var(--card,#fff))!important}#vxai .aqfound .aqtag{color:#178a5a}#vxai .aqans{font-size:14px;line-height:1.8;padding:8px 10px;border-radius:12px;background:var(--card,#fff);border:1px solid color-mix(in srgb,#22a06b 30%,transparent)}html.vx-m #vxai .log{-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#vxai .aqc{touch-action:pan-y}#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
   document.head.appendChild(st);
   window.VXASK = { build: build, paint: paint, refresh: refresh, toTeam: toTeam, best: best, roleW: roleW, TPL: TPL, doc: function () { return DOC } };
 })();
