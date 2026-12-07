@@ -932,9 +932,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.84.1",
+   "version": "3.84.2",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.84.2",
+     "date": "1405/09/16",
+     "title": "Weather map shows the selected projects",
+     "items": [
+      "One project selected: its pin and name on the weather map",
+      "All projects: every project's pin and name, pushed apart and joined by a line when close; above the weather layers"
+     ]
+    },
     {
      "v": "3.84.1",
      "date": "1405/09/16",
