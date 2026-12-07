@@ -4296,7 +4296,7 @@ document.addEventListener('click',function(e){var b;if(!e.target.closest)return;
 document.addEventListener('change',function(e){var t=e.target;if(!t.closest||!t.closest('#v-delay,#schedBody'))return;if(t.id==='dlXlsx'&&t.files[0]){var f=t.files[0];t.value='';dlImportXlsx(f);return}if(t.dataset.dlp){DLV.p=t.value;var ok=!t.value||gsList().some(function(x){return String(x.uid)===t.value});if(ok&&typeof gsSet==='function'&&(t.value||'all')!==GS){gsSet(t.value||'all');return}dlRefresh()}});
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.dlq&&t.closest('#v-delay,#schedBody')){DLV.q=t.value.trim();clearTimeout(DLV._t);DLV._t=setTimeout(function(){dlRefresh();var q=document.querySelector('[data-dlq]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},300)}});
 
-var mrz=0;mdLoad().then(function(){if(SIM&&!GH_ON&&!realPref()){GH_ON=true;ghostBuild()}simApply();mobInit();if(!MOBON&&cur==='plan')plRender();if(cur==='mail')renderMail()});window.addEventListener('resize',function(){clearTimeout(mrz);mrz=setTimeout(function(){var was=MOBON;mobInit();if(was&&!MOBON&&cur==='mob')mgoView('home')},220)});
+var mrz=0;mdLoad().then(function(){if(SIM&&!GH_ON&&!realPref()){GH_ON=true;ghostBuild()}simApply();mobInit();if(!MOBON&&cur==='plan')plRender();if(cur==='mail')renderMail()});window.addEventListener('resize',function(){clearTimeout(mrz);mrz=setTimeout(function(){var was=MOBON;/* VX-176 the phone keyboard (and rotation) resizes the window: only rebuild when the layout really switches between phone and desktop, so the open AI tab and the text being typed stay */var ph=/\/m\//.test(location.pathname)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/i.test(navigator.userAgent||'')||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600),nm=(ph||innerWidth<=820||localStorage.getItem('mobForce')==='1'||/[?&]m=1/.test(location.search))&&!/[?&]m=0/.test(location.search);if(nm===was)return;mobInit();if(was&&!MOBON&&cur==='mob')mgoView('home')},220)});
 document.addEventListener('click',function(e){if(!e.target.closest('[data-mobt]'))return;var on=localStorage.getItem('mobForce')==='1';localStorage.setItem('mobForce',on?'0':'1');var was=MOBON;mobInit();if(was&&!MOBON&&cur==='mob')mgoView('home');$('#disp')&&$('#disp').classList.remove('on')});
 // ───── شروع
 window.addEventListener('resize',function(){if(resizeMatters())layoutFill()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layoutFill();fitBoxes()});
@@ -5455,7 +5455,7 @@ if(VXDEMO)vxDemoLock();
 
 
 </script>
-<script src="../shared/ai/ai.js?v=454" defer></script>
+<script src="../shared/ai/ai.js?v=455" defer></script>
 <script>/* VX-020: which dashboard tabs are on — set by the ecosystem admin in the control panel (Project Control › advanced settings). Hidden tabs keep their content. */
 (function(){var DEF={proj:false,plugin:true};function apply(t){t=Object.assign({},DEF,t||{});Object.keys(t).forEach(function(k){document.querySelectorAll('[role=tab][data-v="'+k+'"]').forEach(function(b){b.hidden=!t[k]})});try{localStorage.setItem('vxTabs',JSON.stringify(t))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 var c=null;try{c=JSON.parse(localStorage.getItem('vxTabs')||'null')}catch(e){}apply(c);

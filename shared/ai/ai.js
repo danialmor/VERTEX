@@ -535,7 +535,7 @@
     /* VX-130: phones can't hold the in-browser Whisper model (out of memory: "failed to allocate buffer", "Aborted()").
        On phones — or once Whisper failed on this device — use the phone's own speech recognition (Chrome on Android, Safari on iPhone/iPad), which is free and needs no download. */
     let sttBad = false; try { sttBad = localStorage.getItem('vxSttBad') === '1' } catch (e) {}
-    if (SR && (window.VX_MOBILE || sttBad || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))) { if (recOn) { try { rec.stop() } catch (e) { resetRec() } return } startRec(micLang === 'en' ? 'en-US' : 'fa-IR'); return; }
+    if (SR && (window.VX_MOBILE || sttBad || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))) { if (recOn) { recKeep = false; try { rec.stop() } catch (e) { resetRec() } return } startRec(micLang === 'en' ? 'en-US' : 'fa-IR'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { sys('این مرورگر ضبط صدا را پشتیبانی نمی‌کند؛ از دکمه‌ی 🎤 صفحه‌کلید استفاده کنید.'); return; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
     catch (e) { sys(e && e.name === 'NotAllowedError' ? 'اجازه‌ی میکروفون داده نشد. در Safari: آیکن «aA» کنار نشانی ← Website Settings ← Microphone ← Allow.' : 'میکروفون در دسترس نیست: ' + String(e && e.message || e)); return; }
@@ -556,24 +556,28 @@
     'service-not-allowed': 'تبدیل صدا به متن در این دستگاه خاموش است. در iPad: Settings ← General ← Keyboard ← Enable Dictation را روشن کنید (و Siri).',
     'audio-capture': 'میکروفونی پیدا نشد یا برنامه‌ی دیگری از آن استفاده می‌کند.', 'network': 'برای تبدیل صدا به اینترنت نیاز است.',
     'no-speech': 'صدایی شنیده نشد؛ دوباره 🎙 را بزنید و صحبت کنید.', 'language-not-supported': 'زبان فارسی برای تبدیل صدا پشتیبانی نشد؛ به انگلیسی امتحان شد.' };
-  let hint = null, dog = 0;
+  let hint = null, dog = 0, recKeep = false, recT0 = 0, recAcc = '';   /* VX-176 longer talks: keep listening through pauses (6 s of silence ends it), restart when the browser cuts off, up to 3 minutes */
   function resetRec(m) { recOn = false; clearTimeout(dog); mic.classList.remove('rec'); if (hint) { hint.remove(); hint = null; } try { rec && rec.abort(); } catch (e) {} if (m) sys(m); }
-  function startRec(lang, retried) {
-    rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    const base = ta.value ? ta.value + ' ' : ''; let finalT = '', any = false, err = '';
+  function startRec(lang, retried, cont) {
+    if (!cont) { recKeep = true; recT0 = Date.now(); recAcc = ta.value ? ta.value + ' ' : '' }
+    rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    const base = recAcc; let finalT = '', any = !!cont, err = '';
     let started = false;
     rec.onstart = () => { started = true; };
     rec.onaudiostart = () => { started = true; };
-    rec.onresult = (e) => { any = true; started = true; clearTimeout(dog); dog = setTimeout(() => { try { rec.stop(); } catch (x) {} }, 2500); let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finalT += r[0].transcript; else it += r[0].transcript; } ta.value = base + finalT + it; };
+    rec.onresult = (e) => { any = true; started = true; clearTimeout(dog); dog = setTimeout(() => { recKeep = false; try { rec.stop(); } catch (x) {} }, 6000); let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finalT += r[0].transcript; else it += r[0].transcript; } ta.value = base + finalT + it; };
     rec.onerror = (e) => { err = e.error || 'error'; };
     rec.onend = () => {
-      clearTimeout(dog); recOn = false; mic.classList.remove('rec'); if (hint) { hint.remove(); hint = null; }
+      clearTimeout(dog); recOn = false; mic.classList.remove('rec'); if (hint && !(recKeep && Date.now() - recT0 < 180000)) { hint.remove(); hint = null; }
       if (err === 'language-not-supported' && !retried) { sys(ERR[err]); return startRec('en-US', true); }
+      recAcc = (base + finalT).trim() ? (base + finalT).trim() + ' ' : base;
+      if (recKeep && (!err || err === 'no-speech') && Date.now() - recT0 < 180000) { ta.value = recAcc; return startRec(lang, retried, true) }   /* the browser stopped by itself: keep listening */
+      recKeep = false;
       if (err && err !== 'aborted') { sys(ERR[err] || ('تبدیل صدا انجام نشد (' + err + ')')); return; }
-      const q = (base + finalT).trim() || (any ? ta.value.trim() : '');
+      const q = recAcc.trim() || (any ? ta.value.trim() : '');
       if (q) { ta.value = ''; send(q); } else if (!err) sys(ERR['no-speech']);
     };
-    if (hint) hint.remove(); hint = sys('🎙 در حال شنیدن… صحبت کنید (برای توقف دوباره بزنید)');
+    if (!cont) { if (hint) hint.remove(); hint = sys('🎙 در حال شنیدن… صحبت کنید (برای توقف دوباره بزنید)'); }
     try { rec.start(); recOn = true; mic.classList.add('rec'); } catch (e) { resetRec('شروع ضبط صدا ممکن نشد: ' + String(e.message || e).replace(/</g, '&lt;')); return; }
     // Safari on iPad sometimes starts but never answers: stop after a while and explain.
     dog = setTimeout(() => { if (recOn && !any) resetRec(started ? 'صدایی دریافت نشد؛ دوباره 🎙 را بزنید و بلافاصله صحبت کنید.' : 'مرورگر به میکروفون پاسخ نداد. اگر در iPad هستید: Settings ← General ← Keyboard ← Enable Dictation را روشن کنید؛ یا داخل کادر پیام دکمه‌ی 🎤 صفحه‌کلید را بزنید.'); }, 8000);
@@ -808,7 +812,7 @@
   /* VX-120 Talk button reports the mic state: black idle, green + pulse while listening, red for ~1.5 s after it stops */
   let talkSt = 'idle', talkT = 0;
   function talkPaint() { const b = box.querySelector('.talkbar .tk'); if (!b) return; b.dataset.st = talkSt;
-    const T = { idle: ['Talk to the assistant', 'Tap and speak — it records and answers'], on: ['Listening…', 'Speak now · tap again to finish'], off: ['Stopped', 'Got it — working on your words'], busy: ['Converting your voice…', 'One moment'] }[talkSt];
+    const T = { idle: ['Talk to the assistant', 'Tap and speak — it records and answers'], on: ['Listening…', 'Take your time — pauses are fine · tap again to finish'], off: ['Stopped', 'Got it — working on your words'], busy: ['Converting your voice…', 'One moment'] }[talkSt];
     b.querySelector('b').textContent = T[0]; b.querySelector('small').textContent = T[1]; }
   new MutationObserver(() => { const rec = mic.classList.contains('rec'), busy = mic.classList.contains('busy');
     if (rec) { clearTimeout(talkT); talkSt = 'on' } else if (talkSt === 'on') { talkSt = 'off'; clearTimeout(talkT); talkT = setTimeout(() => { talkSt = mic.classList.contains('busy') ? 'busy' : 'idle'; talkPaint(); if (talkSt === 'busy') { const w = setInterval(() => { if (!mic.classList.contains('busy')) { clearInterval(w); talkSt = 'idle'; talkPaint() } }, 400) } }, 1500) } else if (talkSt !== 'off') talkSt = busy ? 'busy' : 'idle';
