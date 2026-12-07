@@ -59,7 +59,7 @@
     if (isAdm()) TPL.forEach(function (t) { if (!DOC.tpl[t.id]) out.push({ k: 'adm', id: 'a:' + t.id, t: t }) });   /* only the saved online decision counts (a failed save must not hide the question) */
     Object.keys(DOC.q || {}).forEach(function (id) { var it = DOC.q[id]; if (!it || it.src !== 'bank' || it.closed || it.by === M.u || (it.ans && it.ans[M.u] != null) || done[id]) return;
       if (it.p && P.length && !mine[it.p]) return; out.push({ k: 'bank', id: id, it: it }) });
-    var wk = week(), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.slice(0, 3);
+    var wk = week(), dn = Math.floor(Date.now() / D), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.length <= 3 ? P : [0, 1, 2].map(function (i) { return P[(dn * 3 + i) % P.length] });   /* someone on many projects (e.g. design manager): 3 projects a day, rotating, each question names its project */
     TPL.forEach(function (t) { if (DOC.tpl[t.id] !== 'on') return; (pl.length ? pl : [{ code: '', n: '' }]).forEach(function (p) { var id = 'w:' + t.id + ':' + (p.code || 'all') + ':' + wk, it = DOC.q[id]; if (done[id] || (it && it.ans && it.ans[M.u] != null)) return; out.push({ k: 'tpl', id: id, t: t, p: p }) }) });
     out = out.concat(dataQ());
     return out.slice(0, 12);

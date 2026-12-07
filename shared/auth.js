@@ -66,7 +66,7 @@
     if (!STATIC) return;
     var s = session();
     if (!s) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'admin/?next=' + encodeURIComponent(location.href)); return; }
-    if (!allowed(slug, s)) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + '?denied=' + encodeURIComponent(slug)); return; }
+    if (!allowed(slug, s)) { document.documentElement.style.visibility = 'hidden'; (/[?&]ai=1\b/.test(location.search) && /msp/.test(slug)) ? location.replace(ROOT + 'ai/?solo=1') : location.replace(ROOT + '?denied=' + encodeURIComponent(slug)); return; }
     window.VX_USER = s;
   }
   window.VX_AUTH = { ROOT: ROOT, STATIC: STATIC, session: session, allowed: allowed, login: login, setup: setup, logout: logout, require: require, getUsers: getUsers, hashPw: hashPw };

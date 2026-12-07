@@ -579,7 +579,7 @@
   ta.addEventListener('input', () => { ta.style.height = '32px'; ta.style.height = Math.min(90, ta.scrollHeight) + 'px'; });
   /* owner rule 1405/09/14: every AI button in the ecosystem opens the AI platform page (VERTEX/ai/) instead of a box on top of the page.
      Questions sent from other pages travel with ?q= and are asked there. VXAI.ask (answers inside a page's own feature) is unchanged. */
-  function goAI(q) { try { chSave() } catch (e) { } location.href = AIROOT + 'ai/' + (q ? '?q=' + encodeURIComponent(q) : (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '')) }
+  function goAI(q) { try { chSave() } catch (e) { } location.href = AIROOT + (/\/msp-bi\//.test(location.pathname) ? 'msp-bi/?ai=1' + (q ? '&q=' + encodeURIComponent(q) : (CH.cur ? '&c=' + encodeURIComponent(CH.cur) : '')) : 'ai/' + (q ? '?q=' + encodeURIComponent(q) : (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : ''))) }
   function toggle() { if (!window.VXAI_PAGE && !window.VX_MOBILE && !box.classList.contains('open')) return goAI(); /* phone app: AI opens as a tab, in place */ box.classList.toggle('open'); if (box.classList.contains('open')) { if (cfg.mode === 'local') ensureWorker(); else loadModels(); if (!window.VX_MOBILE) ta.focus(); } }
   fab.addEventListener('click', toggle);
   // Programmatic one-shot question (no chat UI): used by page widgets (e.g. the home spotlight). Resolves to the answer text.
@@ -829,7 +829,7 @@
   // standalone AI platform (ai/) and the hand-off from the floating panel: every chat lives in the same archive
   const AIROOT = (() => { try { return new URL('../../', [...document.scripts].map(x => x.src).find(x => /shared\/ai\/ai\.js/.test(x))).href } catch (e) { return '/' } })();
   /* VX-150 back to the dashboard (desktop); on the dashboard itself it just closes the assistant */
-  box.querySelector('[data-x=dash]').addEventListener('click', () => { if (/\/msp-bi\//.test(location.pathname) && !window.VXAI_PAGE) { if (box.classList.contains('open')) toggle() } else { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } });
+  box.querySelector('[data-x=dash]').addEventListener('click', () => { if (/\/msp-bi\//.test(location.pathname) && !window.VXAI_PAGE) { if (box.classList.contains('open')) toggle() } else if (/\/msp-bi\//.test(location.pathname)) { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } else { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } });
   { const db = box.querySelector('[data-x=dash]'), hb = box.querySelector('header .hb'); if (db && hb && window.VXAI_PAGE) hb.appendChild(db) }
   { const wd = welDraw; welDraw = function () { wd(); try { window.VXASK && VXASK.paint && VXASK.paint() } catch (e) {} } }
   { const st = document.createElement('style'); st.textContent = `
@@ -873,7 +873,7 @@ html:not(.vx-m) #vxai.open>form .mic svg{width:18px;height:18px}
 html:not(.vx-m) #vxai.open>form .kbback,html:not(.vx-m) #vxai.open>form .lng,html:not(.vx-m) #vxai.open>form .mic,html:not(.vx-m) #vxai.open>form button[type=submit]{border-radius:50%!important}html:not(.vx-m) #vxai.open>form textarea{padding:9px 6px 8px!important}
 html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:var(--text,#111);color:var(--card,#fff);font-size:18px;font-weight:700;cursor:pointer}
 `; document.head.appendChild(st) }
-  box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'ai/' + (CH.cur ? '?c=' + encodeURIComponent(CH.cur) : '') });
+  box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'msp-bi/?ai=1' + (CH.cur ? '&c=' + encodeURIComponent(CH.cur) : '') });
   if (window.VXAI_PAGE) {
     document.documentElement.classList.add('vxai-page'); setFull(true); if (!box.classList.contains('open')) toggle();
     ['close', 'full', 'page'].forEach(k => { const x = box.querySelector('[data-x=' + k + ']'); if (x) x.hidden = true }); fab.style.display = 'none';
