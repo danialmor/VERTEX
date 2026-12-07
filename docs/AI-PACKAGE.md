@@ -27,3 +27,6 @@
 - Cross-project activity search for questions naming no project.
 - Unanswered questions retried with full data → green "I found the answer" card for the asker.
 - Corrections: a user correcting the AI is saved (msp-ask src:fix) and other project people are asked "Is this correct?"; weight ≥3 → verified knowledge; until then used as unconfirmed.
+
+## One central AI for the whole ecosystem (VX-165)
+- Every page with the AI (dashboard, AI page, phone, files, desk, mail, trading, admin, home, aide, translator…) loads the same central layer (msp-bi/aiask.js via shared/ai/ai.js): one-by-one questions, team bank, found answers, corrections, project digest, baseline, team answers. Pages without dashboard data get it through VXAI_EXTRA + the cloud snapshot. Every new AI rule is added to this shared layer, never to one page.

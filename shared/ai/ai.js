@@ -185,6 +185,8 @@
       if (hit.length) { try { localStorage.setItem('vxAiLastP', hit.join(',')) } catch (e) {} } else { try { hit = (localStorage.getItem('vxAiLastP') || '').split(',').filter(k => PM[k]) } catch (e) {} }
       const keys = hit.length ? hit : Object.keys(PM), lim = hit.length ? 60000 : Math.floor(90000 / Math.max(1, keys.length));
       if (keys.length) c += '\n\n=== PROJECT MODELS (full schedule detail: outline, every concrete pour with dates, open work, delays, AI plan) ===\n' + keys.map(k => '## ' + k + ' ' + (PM[k].n || '') + '\n' + String(PM[k].m || '').slice(0, lim)).join('\n\n'); }
+    /* VX-165 one central AI: the shared knowledge layer (project digest, baseline, team answers, verified corrections) on EVERY page */
+    if (typeof window.VX_CTX !== 'function' && typeof window.VXAI_EXTRA === 'function') { try { c = (c || '') + window.VXAI_EXTRA(q || '') } catch (e) {} }
     const pg = 'Current page: ' + (document.title || location.pathname) + ' (' + location.pathname + ').\n';
     if (!c) return 'You are the VERTEX ecosystem assistant (construction project management, mail, files, trading, executive desk). ' + pg + 'Answer briefly and clearly. Reply in Persian if the user writes Persian.' + (SRV.prompt ? '\n' + SRV.prompt : '');
     return 'You are VERTEX, a senior construction project-controls analyst with full access to the dashboard data below. For simple questions answer briefly; for analysis questions reason step by step over the data: compare projects, rank causes and units, link delays to critical activities and baseline slips, quantify, and finish with concrete recommended actions. Use tables or bullet lists when they help. Reply in the language the user writes in. ' +
@@ -831,6 +833,8 @@
   /* VX-150 back to the dashboard (desktop); on the dashboard itself it just closes the assistant */
   box.querySelector('[data-x=dash]').addEventListener('click', () => { if (/\/msp-bi\//.test(location.pathname) && !window.VXAI_PAGE) { if (box.classList.contains('open')) toggle() } else if (/\/msp-bi\//.test(location.pathname)) { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } else { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } });
   { const db = box.querySelector('[data-x=dash]'), hb = box.querySelector('header .hb'); if (db && hb && window.VXAI_PAGE) hb.appendChild(db) }
+  /* VX-165 the central AI layer (questions one by one, team bank, found answers, corrections, digest, baseline) is loaded on every page that has the AI */
+  if (!window.VXASK && !document.querySelector('script[src*="aiask.js"]')) { const sc = document.createElement('script'); sc.src = AIROOT + 'msp-bi/aiask.js?v=10'; document.head.appendChild(sc) }
   { const wd = welDraw; welDraw = function () { wd(); try { window.VXASK && VXASK.paint && VXASK.paint() } catch (e) {} } }
   { const st = document.createElement('style'); st.textContent = `
 #vxai header .dashb{width:auto!important;height:32px!important;padding:0 12px 0 10px!important;gap:6px;display:inline-flex!important;align-items:center;border:1px solid var(--line,rgba(127,127,127,.28))!important;border-radius:999px!important;background:var(--card,#fff)!important;color:var(--text,inherit)!important;font-weight:700!important;font-size:12.5px!important;margin-inline-start:10px}

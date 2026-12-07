@@ -9,6 +9,7 @@
    Every answer is stored in msp-ask (who, role, answer, time); VX_CTX gives the AI the weighted team answers,
    so the AI screen, Mine and the chat use knowledge that is not in the dashboard numbers. */
 (function () {
+  if (window.VXASK) return;
   var D = 864e5, REASONS = ['Materials', 'Labour', 'Drawing or design', 'Permit', 'Client', 'Payments', 'Equipment', 'Weather'];
   /* proposed questions for Danial to choose from (admin approves each one inside the app) */
   var TPL = [
@@ -228,5 +229,8 @@
     + '#vxai .aqx{display:flex;gap:14px}#vxai .aql{border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0;text-decoration:underline}'
     + '#vxai .aqpj{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;background:var(--tm-lav,#6b45d6);color:#fff;font-weight:700;font-size:11.5px}#vxai .aqfound{border-color:#22a06b!important;background:color-mix(in srgb,#22a06b 9%,var(--card,#fff))!important}#vxai .aqfound .aqtag{color:#178a5a}#vxai .aqans{font-size:14px;line-height:1.8;padding:8px 10px;border-radius:12px;background:var(--card,#fff);border:1px solid color-mix(in srgb,#22a06b 30%,transparent)}html.vx-m #vxai .log{-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#vxai .aqc{touch-action:pan-y}#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
   document.head.appendChild(st);
+  /* VX-165 the same knowledge for pages without dashboard data (mail, files, desk, trading, admin, home…) */
+  window.VXAI_EXTRA = function (q) { var x = ''; try { x = digText() + baseNote() + fixText() + teamText() } catch (e) { } return x };
+  setTimeout(function () { if (!window.__vxMob) pull() }, 2500);
   window.VXASK = { build: build, paint: paint, refresh: refresh, toTeam: toTeam, best: best, roleW: roleW, TPL: TPL, doc: function () { return DOC } };
 })();
