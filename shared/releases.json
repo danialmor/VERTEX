@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.51.0",
+  "version": "6.52.0",
   "changelog": [
+   {
+    "v": "6.52.0",
+    "date": "1405/09/16",
+    "title": "Phone records online",
+    "items": [
+     "Phone daily reports, pours, meetings and delays are saved online"
+    ]
+   },
    {
     "v": "6.51.0",
     "date": "1405/09/16",
@@ -974,9 +982,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.90.0",
+   "version": "3.91.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.91.0",
+     "date": "1405/09/16",
+     "title": "Phone records saved online",
+     "items": [
+      "Daily reports, concrete pours and meetings recorded on the phone are now saved online for the subscription and appear on every device (before: only on that phone)",
+      "A delay registered from the phone's report page is now sent online to the project manager (before: it stayed on the phone)",
+      "Saving keeps trying if the cloud is still starting"
+     ]
+    },
     {
      "v": "3.90.0",
      "date": "1405/09/16",
