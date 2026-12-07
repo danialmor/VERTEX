@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var S = null; try { S = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null') } catch (e) { }
-  var A = S && S.acc, ALL = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'all'];
+  var A = S && S.acc, ALL = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'map', 'all'];
   var full = !S || S.role === 'admin' || (A && A.title === 'dadmin') || !S.tc || !A || A.full || A.legacy;
   var perms = full ? ALL.slice() : (A.perms || []), projects = full ? [] : (A.projects || []).map(String);
   var api = {

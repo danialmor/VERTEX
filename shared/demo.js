@@ -118,12 +118,12 @@
   var usr = function (id) { return D.users.filter(function (u) { return u.id === id })[0] };
   var nextId = function (a) { return a.reduce(function (m, x) { return Math.max(m, x.id) }, 0) + 1 };
   /* VX-102 msp-bi access: job titles with a permission set each (per subscription, editable in the control panel › Dashboard access) */
-  var MSP_PERMS = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'all'];
+  var MSP_PERMS = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'map', 'all'];
   var MSP_ADMIN_MAX = 5;
   var MSP_ROLES0 = [
     { id: 'dadmin', name: 'Dashboard admin', perms: MSP_PERMS.slice(), fixed: true },
     { id: 'director', name: 'Director', perms: ['answer', 'aiplan', 'all'] },
-    { id: 'control', name: 'Project control', perms: ['upload', 'files', 'aiplan', 'progress', 'answer', 'manage', 'all'] },
+    { id: 'control', name: 'Project control', perms: ['upload', 'files', 'aiplan', 'progress', 'answer', 'manage', 'map', 'all'] },
     { id: 'pm', name: 'Project manager', perms: ['files', 'aiplan', 'progress', 'answer'] },
     { id: 'sup', name: 'Site supervisor', perms: ['progress', 'delays'] },
     { id: 'eng', name: 'Site engineer', perms: ['progress', 'delays'] },
