@@ -10,14 +10,16 @@
   var S = null; try { S = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null') } catch (e) { }
   var A = S && S.acc, ALL = ['upload', 'files', 'aiplan', 'progress', 'delays', 'answer', 'manage', 'map', 'all'];
   var full = !S || S.role === 'admin' || (A && A.title === 'dadmin') || !S.tc || !A || A.full || A.legacy;
-  var perms = full ? ALL.slice() : (A.perms || []), projects = full ? [] : (A.projects || []).map(String);
+  var perms = full ? ALL.slice() : (A.perms || []).slice(), projects = full ? [] : (A.projects || []).map(String);
+  /* VX-187: execution titles always report delays and progress — the site page is useless without them (before: Project manager had no 'delays', so the delay form never showed) */
+  if (!full && A && /^(pm|control|sup|eng|expert)$/.test(A.title)) ['delays', 'progress'].forEach(function (k) { if (perms.indexOf(k) < 0) perms.push(k) });
   var api = {
     title: A ? A.title : '', name: A ? A.name : '', full: full, projects: projects,
     can: function (k) { return perms.indexOf(k) >= 0 },
     allProjects: function () { return full || perms.indexOf('all') >= 0 || !projects.length },
     sees: function (code) { return api.allProjects() || projects.indexOf(String(code)) >= 0 },
     /* phone pages each person may open (first = their own):
-       execution people by number of projects — 1 → supervisor · 2+ → supervisor + project manager · all → deputy of execution + both;
+       execution titles (pm, control, sup, eng) → supervisor + project manager, own first; others 2+ projects → both · all → deputy of execution + both;
        secretary → secretary + CEO · executive affairs expert → own + deputy + supervisor + PM · design manager → own + designer · designer → own */
     phoneRoles: function () {
       if (full) return ['dep', 'exp', 'pm', 'sup', 'ceo', 'sec', 'dm', 'dsg'];
@@ -28,7 +30,9 @@
       if (t === 'designer') return ['dsg'];
       if (t === 'director') return ['ceo', 'dep', 'pm', 'sup'];
       if (t === 'deputy' || t === 'dadmin' || all) return ['dep', 'pm', 'sup'];
-      if (n >= 2) return t === 'pm' || t === 'control' ? ['pm', 'sup'] : ['sup', 'pm'];
+      /* VX-187: project managers, project control, supervisors and site engineers open both the supervisor and the project-manager page, own page first, whatever the number of projects */
+      if (t === 'pm' || t === 'control') return ['pm', 'sup'];
+      if (t === 'sup' || t === 'eng' || n >= 2) return ['sup', 'pm'];
       return ['sup'];
     },
     phoneRole: function () { return api.phoneRoles()[0] }

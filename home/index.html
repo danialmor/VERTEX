@@ -75,6 +75,6 @@ if(AU&&AU.STATIC){
 /* Homepage selection is centrally controlled from the ecosystem control panel. */
 (function(){if(location.search.indexOf('preview=cinematic')>=0)return;fetch('../shared/home-config.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&c.active==='classic')location.replace('classic.html'+location.search+location.hash)}).catch(function(){});})();
 </script>
-<script src="../shared/ai/ai.js?v=457" defer></script>
+<script src="../shared/ai/ai.js?v=458" defer></script>
 <script src="../shared/latin-digits.js?v=1"></script>
 </body></html>

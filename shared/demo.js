@@ -124,7 +124,7 @@
     { id: 'dadmin', name: 'Dashboard admin', perms: MSP_PERMS.slice(), fixed: true },
     { id: 'director', name: 'Director', perms: ['answer', 'aiplan', 'all'] },
     { id: 'control', name: 'Project control', perms: ['upload', 'files', 'aiplan', 'progress', 'answer', 'manage', 'map', 'all'] },
-    { id: 'pm', name: 'Project manager', perms: ['files', 'aiplan', 'progress', 'answer'] },
+    { id: 'pm', name: 'Project manager', perms: ['files', 'aiplan', 'progress', 'delays', 'answer'] },
     { id: 'sup', name: 'Site supervisor', perms: ['progress', 'delays'] },
     { id: 'eng', name: 'Site engineer', perms: ['progress', 'delays'] },
     { id: 'viewer', name: 'Viewer', perms: [] },

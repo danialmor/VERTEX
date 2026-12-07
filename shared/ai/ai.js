@@ -560,12 +560,14 @@
   function resetRec(m) { recOn = false; clearTimeout(dog); mic.classList.remove('rec'); if (hint) { hint.remove(); hint = null; } try { rec && rec.abort(); } catch (e) {} if (m) sys(m); }
   function startRec(lang, retried, cont) {
     if (!cont) { recKeep = true; recT0 = Date.now(); recAcc = ta.value ? ta.value + ' ' : '' }
-    rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = !/Android/i.test(navigator.userAgent);   /* VX-187: Android Chrome repeats earlier sentences in continuous mode; there we listen in short turns and restart (recKeep) instead */ rec.maxAlternatives = 1;
     const base = recAcc; let finalT = '', any = !!cont, err = '';
     let started = false;
     rec.onstart = () => { started = true; };
     rec.onaudiostart = () => { started = true; };
-    rec.onresult = (e) => { any = true; started = true; clearTimeout(dog); dog = setTimeout(() => { recKeep = false; try { rec.stop(); } catch (x) {} }, 6000); let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finalT += r[0].transcript; else it += r[0].transcript; } ta.value = base + finalT + it; };
+    rec.onresult = (e) => { any = true; started = true; clearTimeout(dog); dog = setTimeout(() => { recKeep = false; try { rec.stop(); } catch (x) {} }, 6000); let it = '', F = []; for (let i = 0; i < e.results.length; i++) { const r = e.results[i], t = String(r[0].transcript || '').trim(); if (!t) continue; if (!r.isFinal) { it += (it ? ' ' : '') + t; continue; } const pv = F[F.length - 1]; if (pv && (t === pv || pv.endsWith(t))) continue; if (pv && t.startsWith(pv)) F[F.length - 1] = t; else F.push(t); }
+      /* VX-187: rebuild from all results each time and drop repeats (before: finals were appended again on every event, so one sentence was written over and over) */
+      finalT = F.join(' '); if (finalT && base.trim().endsWith(finalT)) finalT = ''; if (it && (finalT.endsWith(it) || it === finalT)) it = ''; ta.value = base + finalT + (finalT && it ? ' ' : '') + it; };
     rec.onerror = (e) => { err = e.error || 'error'; };
     rec.onend = () => {
       clearTimeout(dog); recOn = false; mic.classList.remove('rec'); if (hint && !(recKeep && Date.now() - recT0 < 180000)) { hint.remove(); hint = null; }

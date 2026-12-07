@@ -1,8 +1,17 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.50.0",
+  "version": "6.51.0",
   "changelog": [
+   {
+    "v": "6.51.0",
+    "date": "1405/09/16",
+    "title": "Delays for PMs; voice fix",
+    "items": [
+     "Execution titles get delays and both phone pages",
+     "Voice input no longer repeats sentences"
+    ]
+   },
    {
     "v": "6.50.0",
     "date": "1405/09/16",
@@ -965,9 +974,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.89.0",
+   "version": "3.90.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.90.0",
+     "date": "1405/09/16",
+     "title": "Delays for project managers; supervisor and PM pages; voice repeat fixed",
+     "items": [
+      "Project managers, project control, site supervisors and site engineers can always register delays and progress",
+      "These titles open both the supervisor page and the project-manager page (own page first), even with one project",
+      "Talking to V no longer writes the same sentence again and again (Android phones listen in short turns instead)"
+     ]
+    },
     {
      "v": "3.89.0",
      "date": "1405/09/16",
