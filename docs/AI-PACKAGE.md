@@ -19,3 +19,11 @@
 ## One AI (VX-161)
 - The AI page is the ecosystem's main panel. It runs inside the dashboard (msp-bi/?ai=1) so it has full dashboard data, actions, questions, weather, Mine — the same engine as the phone AI tab. ai/ redirects there; ai/?solo=1 only for people without dashboard access.
 - Every question card names its project. People on many projects (e.g. design manager) get 3 projects a day, rotating; a project chosen in the header limits questions to it.
+
+## Project understanding & corrections (VX-162/164)
+- Baseline repository msp-ai-base: the first Excel file of each project = baseline; learned once, shared, used by tree + AI.
+- Project digest msp-ai-dig: each schedule read once per data change into per-discipline lines (structure, MEP, masonry, finishing, facade, elevator: dates, % done, next activity, baseline slip); always given to the AI → portfolio questions ("nearest MEP") answerable.
+- AI understanding msp-ai-mind: AI-written summary per project, once per data change.
+- Cross-project activity search for questions naming no project.
+- Unanswered questions retried with full data → green "I found the answer" card for the asker.
+- Corrections: a user correcting the AI is saved (msp-ask src:fix) and other project people are asked "Is this correct?"; weight ≥3 → verified knowledge; until then used as unconfirmed.
