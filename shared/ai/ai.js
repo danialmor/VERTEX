@@ -178,7 +178,13 @@
   function context0(q) {
     let c = '';
     try { if (typeof window.VX_CTX === 'function') c = window.VX_CTX(q || '') || ''; } catch (e) {}
-    if (!c && SNAP && SNAP.txt) c = SNAP.txt + '\n(Project data snapshot from the Project Control dashboard, saved ' + new Date(SNAP.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC.)';
+    if (!c && SNAP && SNAP.txt) { c = SNAP.txt + '\n(Project data snapshot from the Project Control dashboard, saved ' + new Date(SNAP.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC.)';
+      /* VX-159 add the full model of the projects the question is about (by name/code); none named → the last-used one, else all (shortened) */
+      const PM = SNAP.pm || {}, nz = t => String(t || '').toLowerCase().replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9').replace(/[\u200c\s]+/g, '');
+      const qq = nz(q); let hit = Object.keys(PM).filter(k => qq.includes(k) || String(PM[k].n || '').split(/\s+/).filter(w => w.length > 2).some(w => qq.includes(nz(w))));
+      if (hit.length) { try { localStorage.setItem('vxAiLastP', hit.join(',')) } catch (e) {} } else { try { hit = (localStorage.getItem('vxAiLastP') || '').split(',').filter(k => PM[k]) } catch (e) {} }
+      const keys = hit.length ? hit : Object.keys(PM), lim = hit.length ? 60000 : Math.floor(90000 / Math.max(1, keys.length));
+      if (keys.length) c += '\n\n=== PROJECT MODELS (full schedule detail: outline, every concrete pour with dates, open work, delays, AI plan) ===\n' + keys.map(k => '## ' + k + ' ' + (PM[k].n || '') + '\n' + String(PM[k].m || '').slice(0, lim)).join('\n\n'); }
     const pg = 'Current page: ' + (document.title || location.pathname) + ' (' + location.pathname + ').\n';
     if (!c) return 'You are the VERTEX ecosystem assistant (construction project management, mail, files, trading, executive desk). ' + pg + 'Answer briefly and clearly. Reply in Persian if the user writes Persian.' + (SRV.prompt ? '\n' + SRV.prompt : '');
     return 'You are VERTEX, a senior construction project-controls analyst with full access to the dashboard data below. For simple questions answer briefly; for analysis questions reason step by step over the data: compare projects, rank causes and units, link delays to critical activities and baseline slips, quantify, and finish with concrete recommended actions. Use tables or bullet lists when they help. Reply in the language the user writes in. ' +
