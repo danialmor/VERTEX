@@ -204,3 +204,6 @@
 
 ## VX-150 (2026-12-07)
 One-at-a-time AI questions in the start-page hero (desktop+phone) with question bank, admin-approved templates, role-weighted answers; Mine button relocated + screen glow; desktop Talk bar + Dashboard button; themed header buttons; weather + team answers in VX_CTX. Rules package: docs/AI-PACKAGE.md.
+
+## Standing rule (2026-12-07)
+Every release must add its entry to shared/releases.json → platforms.project-control.changelog (shown in the About tab) and bump the version. Danial noticed it had stopped.
