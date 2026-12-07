@@ -81,7 +81,7 @@
     else { head = 'Why is <b>' + esc(nm(x.t)) + '</b> late?'; sub = 'Project ' + esc(x.p.code) + ' · planned finish ' + new Date(x.t.f).toISOString().slice(0, 10) + ' · ' + (+x.t.p || 0) + '% done'; btn = REASONS.map(function (r) { return '<button type="button" class="aqb" data-aqa="r" data-r="' + esc(r) + '">' + esc(r) + '</button>' }).join(''); free = 0 }
     return '<div class="aqc" data-aqk="' + x.k + '"><div class="aqtop"><span class="aqtag">The assistant asks</span><span class="aqn">' + (I + 1) + ' / ' + Math.max(N0, I + 1) + '</span></div>'
       + '<div class="aqh">' + head + '</div><div class="aqs">' + sub + '</div>' + extra + '<div class="aqo">' + btn + '</div>'
-      + (free ? '<form class="aqf"><input name="a" placeholder="Or write your answer…" autocomplete="off"><button type="submit" class="aqb pri">Send</button></form>' : '')
+      + (free ? '<div class="aqf"><input class="aqin" placeholder="Or write your answer…" autocomplete="off" aria-label="Your answer"><button type="button" class="aqb pri" data-aqa="send">Send</button></div>' : '')
       + '<div class="aqx"><button type="button" class="aql" data-aqa="voice">🎙 Answer by voice</button><button type="button" class="aql" data-aqa="skip">Skip</button></div></div>';
   }
   function slot() { var b = document.getElementById('vxai'); if (!b) return null; var w = b.querySelector('.welcome .aqone'), lg = b.querySelector('.welcome'), lo = b.querySelector('.aqone.inlog');
@@ -102,9 +102,11 @@
     if (x.k === 'tpl') return save(function (d) { var it = d.q[x.id] || { id: x.id, src: 'tpl', tid: x.t.id, q: x.t.q, o: x.t.o, p: x.p.code, wk: week(), ts: Date.now() }; it.ans = it.ans || {}; it.role = it.role || {}; it.at = it.at || {}; it.ans[M.u] = a; it.role[M.u] = M.title || M.tname; it.at[M.u] = Date.now(); d.q[x.id] = it });
     return Promise.resolve();
   }
-  document.addEventListener('submit', function (e) { var f = e.target.closest && e.target.closest('.aqf'); if (!f) return; e.preventDefault(); var v = (f.a.value || '').trim(), x = Q[I]; if (!v || !x) return; answer(x, v).then(function () { next('✓ Saved — thank you') }) });
+  function sendFree(f) { var i = f && f.querySelector('.aqin'), v = i ? i.value.trim() : '', x = Q[I]; if (!v || !x) { i && i.focus(); return } answer(x, v).then(function () { next('✓ Saved — thank you') }) }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('aqin')) { e.preventDefault(); sendFree(e.target.closest('.aqf')) } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-aqa]'); if (!b || !b.closest('.aqone')) return; var x = Q[I]; if (!x) return; e.preventDefault(); var k = b.dataset.aqa;
+    if (k === 'send') return sendFree(b.closest('.aqf'));
     if (k === 'skip') { mark(x.id); return next() }
     if (k === 'ok' || k === 'no-tpl') { return save(function (d) { d.tpl = d.tpl || {}; d.tpl[x.t.id] = k === 'ok' ? 'on' : 'off' }).then(function () { next(k === 'ok' ? '✓ Added — the team will be asked weekly' : 'Removed from the proposals') }) }
     if (k === 'o') return answer(x, b.dataset.r).then(function () { next('✓ Saved: ' + b.dataset.r) });
@@ -140,14 +142,14 @@
     new MutationObserver(function () { var s = slot(); if (s && !s.firstChild && (Q[I] || FLASH)) paint() }).observe(bx, { childList: true, subtree: true });
     new MutationObserver(function () { var o = bx.classList.contains('open'); if (o && !was) refresh(); was = o }).observe(bx, { attributes: true, attributeFilter: ['class'] }) }
   setTimeout(watch, 1500);
-  var st = document.createElement('style'); st.textContent = '#vxai .aqone:empty{display:none}#vxai .aqone{width:100%;max-width:620px;margin:4px auto 0;text-align:start}'
+  var st = document.createElement('style'); st.textContent = '#vxai .aqone:empty{display:none}#vxai .aqone{width:100%;max-width:min(560px,100%);margin:6px 0 0;text-align:start;box-sizing:border-box;min-width:0}#vxai .aqone *{box-sizing:border-box}#vxai .welcome .aqone{margin-inline:0}#vxai .aqone.inlog{margin:10px auto}'
     + '#vxai .aqc{border:1px solid color-mix(in srgb,var(--tm-lav,#6b45d6) 40%,var(--line,#ddd));background:color-mix(in srgb,var(--tm-lav,#6b45d6) 6%,var(--card,#fff));border-radius:20px;padding:14px 16px;display:grid;gap:8px;animation:aqIn .25s ease-out}'
     + '@keyframes aqIn{from{opacity:0;transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){#vxai .aqc{animation:none}}'
     + '#vxai .aqtop{display:flex;justify-content:space-between;font-size:11.5px;opacity:.7}#vxai .aqtag{font-weight:700;color:var(--tm-lav,#6b45d6)}'
-    + '#vxai .aqh{font-size:17px;line-height:1.55;font-weight:600}#vxai .aqs{font-size:12px;opacity:.65}#vxai .aqprev{font-size:12px;opacity:.75}'
+    + '#vxai .aqc{min-width:0;overflow:hidden}#vxai .aqo .aqb{flex:0 1 auto;white-space:nowrap}#vxai .aqh{font-size:16px;line-height:1.55;font-weight:600}#vxai .aqs{font-size:12px;opacity:.65}#vxai .aqprev{font-size:12px;opacity:.75}'
     + '#vxai .aqo{display:flex;flex-wrap:wrap;gap:6px}#vxai .aqb{border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}'
     + '#vxai .aqb:hover{border-color:var(--tm-lav,#6b45d6)}#vxai .aqb.pri{background:var(--text,#111);color:var(--card,#fff);border-color:transparent;font-weight:700}'
-    + '#vxai .aqf{display:flex;gap:6px}#vxai .aqf input{flex:1;min-width:0;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px}'
+    + '#vxai .aqf{display:flex;gap:6px;align-items:center;width:100%}#vxai .aqf .aqin{flex:1;min-width:0;height:40px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px}'
     + '#vxai .aqx{display:flex;gap:14px}#vxai .aql{border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0;text-decoration:underline}'
     + '#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
   document.head.appendChild(st);
