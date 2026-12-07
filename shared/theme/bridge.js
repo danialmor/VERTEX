@@ -20,11 +20,12 @@
     return ready;
   }
   function sync() {
-    if (!on()) { el.removeAttribute('data-vxt'); return }
+    if (!on()) { el.removeAttribute('data-vxt'); el.classList.remove('vxt-wait'); return }
     load().then(function (T) {
-      if (!T) { el.removeAttribute('data-vxt'); return }
+      if (!T) { el.removeAttribute('data-vxt'); el.classList.remove('vxt-wait'); return }
       try { if (!sync.inited) { T.init({ light: cfg.light || 'ice', dark: cfg.dark || 'aurora', mode: 'auto' }); sync.inited = 1 } T.use(isDark() ? (cfg.dark || 'aurora') : (cfg.light || 'ice')); T.setDark(isDark()) } catch (e) { }
       if (on()) el.setAttribute('data-vxt', isDark() ? cfg.dark : cfg.light); else el.removeAttribute('data-vxt');
+      requestAnimationFrame(function () { el.classList.remove('vxt-wait') });
     });
   }
   new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['data-theme'] });

@@ -932,9 +932,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.84.0",
+   "version": "3.84.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.84.1",
+     "date": "1405/09/16",
+     "title": "No flash of the old design on opening",
+     "items": [
+      "Pages stay hidden for the moment the Theme needs to paint (at most 2.5 s), then appear directly in the chosen design — all pages, phone and desktop",
+      "Theme CSS starts loading immediately"
+     ]
+    },
     {
      "v": "3.84.0",
      "date": "1405/09/16",
