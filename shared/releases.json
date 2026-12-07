@@ -942,7 +942,8 @@
      "items": [
       "Summary tiles: projects, versions on the server, up to date, need a new version",
       "One tile per project: versions, last upload, age, status (Up to date / Due / Late / No data) and an Upload button",
-      "Project files card uses the full width"
+      "Project files card uses the full width",
+      "Project files: with All projects, a tile per project to open its files"
      ]
     },
     {
