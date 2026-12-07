@@ -61,10 +61,25 @@
     Object.keys(DOC.q || {}).forEach(function (id) { var it = DOC.q[id]; if (!it || (it.src !== 'bank' && it.src !== 'fix') || it.closed || it.by === M.u || (it.ans && it.ans[M.u] != null) || done[id]) return;
       if (it.p && P.length && !mine[it.p]) return; out.push({ k: 'bank', id: id, it: it }) });
     var wk = week(), dn = Math.floor(Date.now() / D), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.length <= 3 ? P : [0, 1, 2].map(function (i) { return P[(dn * 3 + i) % P.length] });   /* someone on many projects (e.g. design manager): 3 projects a day, rotating, each question names its project */
-    TPL.forEach(function (t) { if (DOC.tpl[t.id] !== 'on') return; (pl.length ? pl : [{ code: '', n: '' }]).forEach(function (p) { var id = 'w:' + t.id + ':' + (p.code || 'all') + ':' + wk, it = DOC.q[id]; if (done[id] || (it && it.ans && it.ans[M.u] != null)) return; out.push({ k: 'tpl', id: id, t: t, p: p }) }) });
+    /* VX-166 real and data-based: a weekly question is asked for a project only when that project's schedule makes it relevant; never without a project (except the dashboard suggestion) */
+    TPL.forEach(function (t) { if (DOC.tpl[t.id] !== 'on') return; (t.id === 't-dash' ? [{ code: '', n: '' }] : pl.filter(function (p) { return p.code && need(t.id, p.code) })).forEach(function (p) { var id = 'w:' + t.id + ':' + (p.code || 'all') + ':' + wk, it = DOC.q[id]; if (done[id] || (it && it.ans && it.ans[M.u] != null)) return; out.push({ k: 'tpl', id: id, t: t, p: p }) }) });
     out = out.concat(dataQ()); out = FOUND.map(function (x) { return { k: 'found', id: 'f:' + x.id, x: x } }).concat(out);
     return out.slice(0, 12);
   }
+
+  var RX = { exc: /خاکبرداری|گودبرداری|خاک‌برداری|گود‌برداری|excavat/i, pour: /بتن\s*ریزی|بتن‌ریزی|concret/i, str: /اسکلت|سقف|ستون|دال|فونداسیون|شناژ|قالب|آرماتور|structure|slab|column/i };
+  function need(id, code) { var lv = []; try { lv = window.__vxMob ? (__vxMob.leaves(code) || []) : [] } catch (e) { } if (!lv.length) return false; var T0 = Date.now(),
+      run = lv.filter(function (t) { return t.s <= T0 && (+t.p || 0) < 100 }), late = lv.filter(function (t) { return t.f < T0 && (+t.p || 0) < 100 }), soon = lv.filter(function (t) { return t.s > T0 && t.s < T0 + 14 * D });
+    var F = fp0(), b = (F && F.m && F.m[code]) || BASE.p[code] || {};
+    switch (id) {
+      case 't-crew': return run.some(function (t) { return RX.str.test(t.n) });
+      case 't-exc': return lv.some(function (t) { return RX.exc.test(t.n) && ((t.f < T0 && (+t.p || 0) < 100) || (b[String(t.w)] && t.f - b[String(t.w)] > 3 * D)) });
+      case 't-norec': case 't-low': case 't-plan': return late.length >= 3;
+      case 't-block': return run.length > 0;
+      case 't-mat': return soon.length > 0;
+      case 't-pour': return lv.some(function (t) { return RX.pour.test(t.n) && (+t.p || 0) < 100 && t.s < T0 + 21 * D && t.f > T0 - 7 * D });
+      case 't-wx': try { var w = window.VXWX && VXWX.brief ? VXWX.brief() : ''; var ln = w.split('\n').filter(function (l) { return l.indexOf('- ' + code + ' ') === 0 })[0] || ''; return /rain|gusts|cold|hot/.test(ln) && run.length > 0 } catch (e) { return false }
+    } return true }
   function dataQ() {
     var Mo = window.__vxMob, A = window.VXACC; if (!Mo || !Mo.proj) return [];
     var P = Mo.proj().filter(function (p) { return !A || !A.sees || A.sees(p.code) }), sc = scope(), T = Date.now(), done = asked(), Q = [];

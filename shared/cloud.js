@@ -31,7 +31,8 @@
   /* Per-subscription store (feature VX-014): the Project Control dashboard of each subscription has its own docs and files.
      Ecosystem admin / head office: docs "msp-<name>", files site "msp-bi". Subscription T002: docs "msp-t002-<name>", files site "msp-bi-t002". */
   C.tenant = function () { try { var s = JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || 'null'); return s && s.role !== 'admin' && s.tc ? String(s.tc).toLowerCase().replace(/[^a-z0-9]/g, '') : '' } catch (e) { return '' } };
-  var nsDoc = function (n) { var t = C.tenant(); return t && /^msp-/.test(n) && n.indexOf('msp-' + t + '-') !== 0 ? 'msp-' + t + '-' + n.slice(4) : n };
+  /* VX-166 each subscription has its own space: msp-* documents AND the AI log are kept per subscription */
+  var nsDoc = function (n) { var t = C.tenant(); if (t && n === 'ai-log') return 'msp-' + t + '-ai-log'; return t && /^msp-/.test(n) && n.indexOf('msp-' + t + '-') !== 0 ? 'msp-' + t + '-' + n.slice(4) : n };
   var nsSite = function (s) { var t = C.tenant(); return t && s === 'msp-bi' ? 'msp-bi-' + t : s };
   ['getDoc', 'putDoc'].forEach(function (k) { var f = C[k]; C[k] = function (n) { var a = [].slice.call(arguments); a[0] = nsDoc(n); return f.apply(C, a) } });
   ['listFiles', 'putFile', 'putFileP', 'fileUrl', 'getFile', 'delFile'].forEach(function (k) { var f = C[k]; C[k] = function (s) { var a = [].slice.call(arguments); a[0] = nsSite(s); return f.apply(C, a) } });
