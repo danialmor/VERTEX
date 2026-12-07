@@ -932,9 +932,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.83.0",
+   "version": "3.83.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.83.1",
+     "date": "1405/09/16",
+     "title": "Map list fixes; team questions for subscription admins",
+     "items": [
+      "Map project list no longer jumps to the top while scrolling (inner scroll kept when frames resize) — fixed for every framed list",
+      "Status change: pick a status, then press Apply; Cancel or tapping outside changes nothing",
+      "Proposed team questions are sent once to each subscription's admin, not only the ecosystem admin"
+     ]
+    },
     {
      "v": "3.83.0",
      "date": "1405/09/16",

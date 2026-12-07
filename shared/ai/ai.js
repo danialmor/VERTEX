@@ -838,7 +838,7 @@
   box.querySelector('[data-x=dash]').addEventListener('click', () => { if (/\/msp-bi\//.test(location.pathname) && !window.VXAI_PAGE) { if (box.classList.contains('open')) toggle() } else if (/\/msp-bi\//.test(location.pathname)) { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } else { try { chSave() } catch (e) {} location.href = AIROOT + 'msp-bi/' } });
   { const db = box.querySelector('[data-x=dash]'), hb = box.querySelector('header .hb'); if (db && hb && window.VXAI_PAGE) hb.appendChild(db) }
   /* VX-165 the central AI layer (questions one by one, team bank, found answers, corrections, digest, baseline) is loaded on every page that has the AI */
-  if (!window.VXASK && !document.querySelector('script[src*="aiask.js"]')) { const sc = document.createElement('script'); sc.src = AIROOT + 'msp-bi/aiask.js?v=12'; document.head.appendChild(sc) }
+  if (!window.VXASK && !document.querySelector('script[src*="aiask.js"]')) { const sc = document.createElement('script'); sc.src = AIROOT + 'msp-bi/aiask.js?v=13'; document.head.appendChild(sc) }
   { const wd = welDraw; welDraw = function () { wd(); try { window.VXASK && VXASK.paint && VXASK.paint() } catch (e) {} } }
   { const st = document.createElement('style'); st.textContent = `
 #vxai header .dashb{width:auto!important;height:32px!important;padding:0 12px 0 10px!important;gap:6px;display:inline-flex!important;align-items:center;border:1px solid var(--line,rgba(127,127,127,.28))!important;border-radius:999px!important;background:var(--card,#fff)!important;color:var(--text,inherit)!important;font-weight:700!important;font-size:12.5px!important;margin-inline-start:10px}

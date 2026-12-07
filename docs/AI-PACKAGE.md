@@ -30,3 +30,7 @@
 
 ## One central AI for the whole ecosystem (VX-165)
 - Every page with the AI (dashboard, AI page, phone, files, desk, mail, trading, admin, home, aide, translator…) loads the same central layer (msp-bi/aiask.js via shared/ai/ai.js): one-by-one questions, team bank, found answers, corrections, project digest, baseline, team answers. Pages without dashboard data get it through VXAI_EXTRA + the cloud snapshot. Every new AI rule is added to this shared layer, never to one page.
+
+## Ecosystem-wide by design (2026-12-07)
+- Every AI pattern first used for one subscription (e.g. Sarzamin) is built generically for all subscriptions: questions, digest, baseline, corrections, team bank. Only data (e.g. the Sarzamin design matrix seed) is per subscription.
+- Proposed team questions are approved once per subscription by that subscription's admin (owner / dashboard admin); the ecosystem admin sees them too.

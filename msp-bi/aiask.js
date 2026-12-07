@@ -32,7 +32,8 @@
   function nm(t) { return String(t.n || '').replace(/\s+/g, ' ').trim() }
   function sess() { try { return JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || '{}') || {} } catch (e) { return {} } }
   function me() { var S = sess(), A = window.VXACC || {}; return { u: String(S.u || S.name || 'me'), n: S.name || S.u || '', title: String(A.title || (S.acc && S.acc.title) || S.role || ''), tname: String(A.name || (S.acc && S.acc.name) || '') } }
-  function isAdm() { var S = sess(), A = window.VXACC; return S.role === 'admin' || /owner|admin/i.test(S.role || '') || !!(A && (A.full || A.title === 'dadmin')) || !S.tc }
+  /* VX-178 the proposed team questions go once to the subscription admin (owner / dashboard admin) of each subscription, and to the ecosystem admin */
+  function isAdm() { var S = sess(), A = window.VXACC; return S.role === 'admin' || /owner|admin/i.test(S.role || '') || !!(A && (A.full || A.title === 'dadmin' || A.title === 'owner' || A.title === 'admin')) || !S.tc }
   /* how much a role's answer counts for site facts */
   function roleW(t) { t = String(t || '').toLowerCase(); if (/sup|site|سرپرست|کارگاه/.test(t)) return 3; if (/pm\b|proj.*man|manager|مدیر ?پروژه|مدیر/.test(t)) return 2; if (/dep|exec|معاون|اجرایی/.test(t)) return 1.5; return 1 }
   function roleN(t) { var w = roleW(t); return w === 3 ? 'Site supervisor' : w === 2 ? 'Project manager' : w === 1.5 ? 'Deputy / executive' : 'Team' }
