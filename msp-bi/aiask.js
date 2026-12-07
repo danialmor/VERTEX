@@ -36,13 +36,18 @@
   function roleW(t) { t = String(t || '').toLowerCase(); if (/sup|site|سرپرست|کارگاه/.test(t)) return 3; if (/pm\b|proj.*man|manager|مدیر ?پروژه|مدیر/.test(t)) return 2; if (/dep|exec|معاون|اجرایی/.test(t)) return 1.5; return 1 }
   function roleN(t) { var w = roleW(t); return w === 3 ? 'Site supervisor' : w === 2 ? 'Project manager' : w === 1.5 ? 'Deputy / executive' : 'Team' }
   function projs() { var L = []; try { L = window.__vxMob.proj() } catch (e) { } var A = window.VXACC; if (L.length) return L.filter(function (p) { return !A || !A.sees || A.sees(p.code) }).map(function (p) { return { code: p.code, n: (p.fa || p.code).split('،')[0] } });
+    /* AI page (no dashboard data): the project list comes from the cloud snapshot */
+    if (PJ.length) return PJ.filter(function (p) { return !A || !A.sees || A.sees(p.code) });
     var c = []; try { c = (window.VXACC && VXACC.projects) || [] } catch (e) { } return c.map(function (x) { return { code: x, n: x } }) }
+  var PJ = [];
   function scope() { var g = ''; try { g = window.gsX ? gsX() : '' } catch (e) { } return g && g !== 'all' ? g : '' }
 
   /* cloud: msp-ask = { t, q: {id: item}, tpl: {id: 'on'|'off'} } */
   var DOC = { t: 0, q: {}, tpl: {} }, loaded = 0;
   function C() { return window.VX_CLOUD }
-  function pull() { var c = C(); if (!c || !c.getDoc) { loaded = 1; return Promise.resolve() } return c.getDoc('msp-ask').catch(function () { return null }).then(function (d) { DOC = d && d.q ? d : { t: 0, q: {}, tpl: {} }; DOC.tpl = DOC.tpl || {}; loaded = 1 }, function () { loaded = 1 }) }
+  function pull() { var c = C(); if (!c || !c.getDoc) { loaded = 1; return Promise.resolve() }
+    if (!PJ.length && !window.__vxMob) c.getDoc('msp-ai-ctx').then(function (d) { var pm = (d && d.pm) || {}; PJ = Object.keys(pm).sort().map(function (k) { return { code: k, n: String(pm[k].n || k).trim().split(/\s+/)[0] } }); if (PJ.length) { var cur = Q[I]; Q = build(); I = 0; N0 = Q.length; paint() } }).catch(function () { });
+    return c.getDoc('msp-ask').catch(function () { return null }).then(function (d) { DOC = d && d.q ? d : { t: 0, q: {}, tpl: {} }; DOC.tpl = DOC.tpl || {}; loaded = 1 }, function () { loaded = 1 }) }
   function save(fn) { var c = C(); fn(DOC); if (!c || !c.putDoc) return Promise.resolve(); var n = 0;
     return (function go() { return c.getDoc('msp-ask').catch(function () { return null }).then(function (d) { d = d && d.q ? d : { t: 0, q: {}, tpl: {} }; d.tpl = d.tpl || {}; fn(d); var t0 = d.t || 0; d.t = Date.now(); DOC = d; return c.putDoc('msp-ask', d, t0) }).catch(function (e) { if (e && e.conflict && ++n < 3) return go() }) })() }
   function best(it) { var A = it.ans || {}, R = it.role || {}, sc = {}; Object.keys(A).forEach(function (u) { if (A[u] === '?') return; sc[A[u]] = (sc[A[u]] || 0) + roleW(R[u]) });
@@ -79,7 +84,8 @@
     else if (x.k === 'tpl') { head = esc(x.t.q); sub = (x.p.code ? 'Project ' + esc(x.p.n || x.p.code) + ' · ' : '') + 'weekly question'; btn = opts(x.t.o) + '<button type="button" class="aqb" data-aqa="dk">I don’t know</button>' }
     else if (x.k === 's') { head = 'Has <b>' + esc(nm(x.t)) + '</b> started?'; sub = 'Project ' + esc(x.p.code) + ' · planned start ' + new Date(x.t.s).toISOString().slice(0, 10) + ' · 0% recorded'; btn = '<button type="button" class="aqb pri" data-aqa="yes">Yes, started</button><button type="button" class="aqb" data-aqa="no">No, not yet</button>'; free = 0 }
     else { head = 'Why is <b>' + esc(nm(x.t)) + '</b> late?'; sub = 'Project ' + esc(x.p.code) + ' · planned finish ' + new Date(x.t.f).toISOString().slice(0, 10) + ' · ' + (+x.t.p || 0) + '% done'; btn = REASONS.map(function (r) { return '<button type="button" class="aqb" data-aqa="r" data-r="' + esc(r) + '">' + esc(r) + '</button>' }).join(''); free = 0 }
-    return '<div class="aqc" data-aqk="' + x.k + '"><div class="aqtop"><span class="aqtag">The assistant asks</span><span class="aqn">' + (I + 1) + ' / ' + Math.max(N0, I + 1) + '</span></div>'
+    var pj = x.p && x.p.code ? x.p : x.it && x.it.p ? { code: x.it.p, n: x.it.p } : null;
+    return '<div class="aqc" data-aqk="' + x.k + '"><div class="aqtop"><span class="aqtag">The assistant asks' + (pj ? ' <b class="aqpj">' + esc(pj.code) + (pj.n && pj.n !== pj.code ? ' · ' + esc(pj.n) : '') + '</b>' : '') + '</span><span class="aqn">' + (I + 1) + ' / ' + Math.max(N0, I + 1) + '</span></div>'
       + '<div class="aqh">' + head + '</div><div class="aqs">' + sub + '</div>' + extra + '<div class="aqo">' + btn + '</div>'
       + (free ? '<div class="aqf"><input class="aqin" placeholder="Or write your answer…" autocomplete="off" aria-label="Your answer"><button type="button" class="aqb pri" data-aqa="send">Send</button></div>' : '')
       + '<div class="aqx"><button type="button" class="aql" data-aqa="voice">🎙 Answer by voice</button><button type="button" class="aql" data-aqa="skip">Skip</button></div></div>';
@@ -151,7 +157,7 @@
     + '#vxai .aqb:hover{border-color:var(--tm-lav,#6b45d6)}#vxai .aqb.pri{background:var(--text,#111);color:var(--card,#fff);border-color:transparent;font-weight:700}'
     + '#vxai .aqf{display:flex;gap:6px;align-items:center;width:100%}#vxai .aqf .aqin{flex:1;min-width:0;height:40px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px}'
     + '#vxai .aqx{display:flex;gap:14px}#vxai .aql{border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0;text-decoration:underline}'
-    + '#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
+    + '#vxai .aqpj{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;background:var(--tm-lav,#6b45d6);color:#fff;font-weight:700;font-size:11.5px}#vxai .aqok{font-weight:700;color:#0e7a52;text-align:center}#vxai .aqteam{border:1px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}';
   document.head.appendChild(st);
   window.VXASK = { build: build, paint: paint, refresh: refresh, toTeam: toTeam, best: best, roleW: roleW, TPL: TPL, doc: function () { return DOC } };
 })();
