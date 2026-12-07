@@ -1,4 +1,4 @@
-/* VX-150 The assistant asks — one question at a time, in the red box of the AI start page (desktop and phone).
+/* VX-150 V asks — one question at a time, in the red box of the AI start page (desktop and phone).
    Sources of questions (all go through one queue, shown one by one; after an answer the next one appears):
    1. Admin only: proposed question templates (TPL) — "Ask the team this?" Approve / Not needed. Danial picks the good ones.
    2. Team question bank (cloud doc msp-ask, src:'bank'): a question someone asked that the AI could not answer
@@ -96,7 +96,7 @@
   function opts(o) { return (o || []).map(function (r) { return '<button type="button" class="aqb" data-aqa="o" data-r="' + esc(r) + '">' + esc(r) + '</button>' }).join('') }
   function card(x) {
     var head, sub, btn, free = 1, extra = '';
-    if (x.k === 'found') return '<div class="aqc aqfound"><div class="aqtop"><span class="aqtag">✓ I found the answer to your question</span><span class="aqn">' + new Date(x.x.t).toISOString().slice(0, 10) + '</span></div><div class="aqs">You asked:</div><div class="aqh">' + esc(x.x.q) + '</div><div class="aqans">' + esc(x.x.fa).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</div><div class="aqo"><button type="button" class="aqb pri" data-aqa="seen">Thanks</button><button type="button" class="aqb" data-aqa="more">Ask more about it</button></div></div>';
+    if (x.k === 'found') return '<div class="aqc aqfound"><div class="aqtop"><span class="aqtag">✓ V found the answer to your question</span><span class="aqn">' + new Date(x.x.t).toISOString().slice(0, 10) + '</span></div><div class="aqs">You asked:</div><div class="aqh">' + esc(x.x.q) + '</div><div class="aqans">' + esc(x.x.fa).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</div><div class="aqo"><button type="button" class="aqb pri" data-aqa="seen">Thanks</button><button type="button" class="aqb" data-aqa="more">Ask more about it</button></div></div>';
     if (x.k === 'adm') { head = esc(x.t.q); sub = 'Proposed question · should the assistant ask the team this every week?'; btn = '<button type="button" class="aqb pri" data-aqa="ok">Yes, ask the team</button><button type="button" class="aqb" data-aqa="no-tpl">Not needed</button>'; free = 0; if (x.t.o.length) extra = '<div class="aqprev">Answers: ' + x.t.o.map(esc).join(' · ') + '</div>' }
     else if (x.k === 'bank' && x.it.src === 'fix') { head = 'Is this correct?'; sub = (x.it.p ? 'Project ' + esc(x.it.p) + ' · ' : '') + esc(x.it.byn || 'a colleague') + ' corrected the assistant — please confirm'; extra = '<div class="aqprev"><b>Question:</b> ' + esc(x.it.oq) + '</div><div class="aqans">' + esc(x.it.fix) + '</div>'; btn = '<button type="button" class="aqb pri" data-aqa="o" data-r="Correct">Correct</button><button type="button" class="aqb" data-aqa="o" data-r="Not correct">Not correct</button><button type="button" class="aqb" data-aqa="dk">I don’t know</button>' }
     else if (x.k === 'bank') { head = esc(x.it.q); sub = (x.it.p ? 'Project ' + esc(x.it.p) + ' · ' : '') + 'asked by ' + esc(x.it.byn || 'a colleague') + ' — the assistant did not know'; btn = opts(x.it.o) + '<button type="button" class="aqb" data-aqa="dk">I don’t know</button>' }
@@ -104,7 +104,7 @@
     else if (x.k === 's') { head = 'Has <b>' + esc(nm(x.t)) + '</b> started?'; sub = 'Project ' + esc(x.p.code) + ' · planned start ' + new Date(x.t.s).toISOString().slice(0, 10) + ' · 0% recorded'; btn = '<button type="button" class="aqb pri" data-aqa="yes">Yes, started</button><button type="button" class="aqb" data-aqa="no">No, not yet</button>'; free = 0 }
     else { head = 'Why is <b>' + esc(nm(x.t)) + '</b> late?'; sub = 'Project ' + esc(x.p.code) + ' · planned finish ' + new Date(x.t.f).toISOString().slice(0, 10) + ' · ' + (+x.t.p || 0) + '% done'; btn = REASONS.map(function (r) { return '<button type="button" class="aqb" data-aqa="r" data-r="' + esc(r) + '">' + esc(r) + '</button>' }).join(''); free = 0 }
     var pj = x.p && x.p.code ? x.p : x.it && x.it.p ? { code: x.it.p, n: x.it.p } : null;
-    return '<div class="aqc" data-aqk="' + x.k + '"><div class="aqtop"><span class="aqtag">The assistant asks' + (pj ? ' <b class="aqpj">' + esc(pj.code) + (pj.n && pj.n !== pj.code ? ' · ' + esc(pj.n) : '') + '</b>' : '') + '</span><span class="aqn">' + (I + 1) + ' / ' + Math.max(N0, I + 1) + '</span></div>'
+    return '<div class="aqc" data-aqk="' + x.k + '"><div class="aqtop"><span class="aqtag">V asks' + (pj ? ' <b class="aqpj">' + esc(pj.code) + (pj.n && pj.n !== pj.code ? ' · ' + esc(pj.n) : '') + '</b>' : '') + '</span><span class="aqn">' + (I + 1) + ' / ' + Math.max(N0, I + 1) + '</span></div>'
       + '<div class="aqh">' + head + '</div><div class="aqs">' + sub + '</div>' + extra + '<div class="aqo">' + btn + '</div>'
       + (free ? '<div class="aqf"><input class="aqin" placeholder="Or write your answer…" autocomplete="off" aria-label="Your answer"><button type="button" class="aqb pri" data-aqa="send">Send</button></div>' : '')
       + '<div class="aqx"><button type="button" class="aql" data-aqa="voice">🎙 Answer by voice</button><button type="button" class="aql" data-aqa="skip">Skip</button></div></div>';
@@ -176,7 +176,7 @@
   function baseNote() { var k = Object.keys(BASE.p || {}); return k.length ? '\n\nBASELINE RULE: the first Excel file uploaded for each project is that project\'s baseline (first plan). Baseline files: ' + k.map(function (c) { return c + ' ' + (BASE.p[c].__f || '') }).join('; ') + '. Compare current dates with it to state slip.' : '' }
 
   /* ── VX-162 answers found later: questions a user asked that the AI could not answer (ai-log na:1) are retried with the full data;
-     when the answer is found it is saved and shown to that same user in a green card: "I found the answer to your question". */
+     when the answer is found it is saved and shown to that same user in a green card: "V found the answer to your question". */
   var FOUND = [];
   function findPull() { var c = C(), M = me(); if (!c || !c.getDoc) return Promise.resolve();
     return c.getDoc('ai-log').then(function (d) { var L = (d && d.items) || [], seen = {}; try { seen = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (e) { }

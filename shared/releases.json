@@ -932,9 +932,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.83.1",
+   "version": "3.84.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.84.0",
+     "date": "1405/09/16",
+     "title": "The assistant is now called V",
+     "items": [
+      "Name V in the header, start page, Talk button («Talk to V»), question cards («V asks») and answers; V calls itself V",
+      "Default name in the control panel's AI settings is V"
+     ]
+    },
     {
      "v": "3.83.1",
      "date": "1405/09/16",

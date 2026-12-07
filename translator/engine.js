@@ -46,7 +46,7 @@
   /* VX-123: exact glossary terms win over the memory (e.g. Dashboard => «داشبورد», never «صفحه‌ی داشبورد») */
   /* VX-153 batch numbers ("12. ") leaked into translations of short labels: drop a leading list number the source does not have */
   function unnum(tr, src) { tr = String(tr == null ? '' : tr); if (/^\s*[\d۰-۹]+[.)]/.test(String(src || ''))) return tr; return tr.replace(/^\s*[\d۰-۹]+[.)]\s*/, '') }
-  var FIXED = { fa: { 'dashboard': 'داشبورد', 'intelligence': 'هوشمندسازی', 'plugin': 'افزونه', 'ai screen': 'صفحه نمایش AI', 'mine': 'مال من' } };
+  var FIXED = { fa: { 'dashboard': 'داشبورد', 'intelligence': 'هوشمندسازی', 'plugin': 'افزونه', 'ai screen': 'صفحه نمایش AI', 'mine': 'مال من', 'v': 'V', 'talk to v': 'با V صحبت کنید' } };
   function fixedTr(t) { var l0 = t.toLowerCase(); if (FIXED[lang] && FIXED[lang][l0]) return FIXED[lang][l0]; var l = l0, g = (GLO.terms || []).filter(function (x) { return x && x.en && x.en.toLowerCase() === l })[0]; if (g) return g.keep ? t : (g[lang] || null); return (FIXED[lang] && FIXED[lang][l]) || null }
   function key(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length }
   function srcLang(t) { if (/[\u0600-\u06FF]/.test(t)) return 'fa'; if (/[\u0400-\u04FF]/.test(t)) return 'ru'; if (/[A-Za-z]{2}/.test(t)) return 'en'; return null }

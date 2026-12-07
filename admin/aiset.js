@@ -13,10 +13,10 @@
   var PAGES = [['/', 'Home page'], ['admin/', 'Control panel'], ['msp-bi/', 'I — کنترل پروژه (با داده‌ی پروژه‌ها)'], ['vmail/', 'Email'], ['messenger/', 'Messenger'], ['desk/', 'My desk'], ['files/', 'File Manager'], ['trading/', 'Trading'], ['aide/', 'Secretary desk']];
   async function load() {
     var sha = '', j = null, CL = window.VX_CLOUD;
-    if (CL && CL.on) { try { j = await CL.getDoc('ai-config') } catch (e) { } if (j) return { sha: '', c: Object.assign({ enabled: true, name: 'دستیار VERTEX', mode: 'coarena', model: 'gpt-6-luna', k: '', prompt: '' }, j) } }
+    if (CL && CL.on) { try { j = await CL.getDoc('ai-config') } catch (e) { } if (j) return { sha: '', c: Object.assign({ enabled: true, name: 'V', mode: 'coarena', model: 'gpt-6-luna', k: '', prompt: '' }, j) } }
     try { var r = await fetch('https://api.github.com/repos/' + OWN + '/' + REP + '/contents/' + PATH + '?ref=main&t=' + Date.now(), { headers: Object.assign({ Accept: 'application/vnd.github+json' }, tok() ? { Authorization: 'Bearer ' + tok() } : {}), cache: 'no-store' }); if (r.ok) { var x = await r.json(); sha = x.sha; j = JSON.parse(decodeURIComponent(escape(atob(x.content.replace(/\n/g, ''))))) } } catch (e) { }
     if (!j) { try { var r2 = await fetch('../shared/ai/config.json?t=' + Date.now(), { cache: 'no-store' }); if (r2.ok) j = await r2.json() } catch (e) { } }
-    return { sha: sha, c: Object.assign({ enabled: true, name: 'دستیار VERTEX', mode: 'coarena', model: 'gpt-6-luna', k: '', prompt: '' }, j || {}) };
+    return { sha: sha, c: Object.assign({ enabled: true, name: 'V', mode: 'coarena', model: 'gpt-6-luna', k: '', prompt: '' }, j || {}) };
   }
   function cloud() { if (window.VX_CLOUD) return Promise.resolve(window.VX_CLOUD); return new Promise(function (res) { var sc = document.createElement('script'); sc.src = '../shared/cloud.js?v=' + Date.now(); sc.onload = function () { res(window.VX_CLOUD || null) }; sc.onerror = function () { res(null) }; document.head.appendChild(sc) }) }
   async function save(c) {
@@ -42,7 +42,7 @@
         + '<h2 style="margin:8px 0 0;font-size:16px">Pages with the assistant</h2><ul style="margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:13px">' + PAGES.map(function (p) { return '<li><a href="../' + (p[0] === '/' ? '' : p[0]) + '" target="_blank" rel="noopener">' + p[1] + '</a></li>' }).join('') + '</ul></div></div>';
       $('#pg').innerHTML = h;
       fetch(API + '/models').then(function (r) { return r.json() }).then(function (j) { var FREE = ['gpt-6-luna', 'gemini-3-8-flash', 'deepseek-v4-1-flash-1017']; var ids = (j.data || []).map(function (m) { return m.id }); if (!ids.length) return; if (ids.indexOf(c.model) < 0) ids.unshift(c.model); ids.sort(function (a, b) { return (FREE.indexOf(a) < 0) - (FREE.indexOf(b) < 0) }); $('#aiModel').innerHTML = ids.map(function (i) { var f = FREE.indexOf(i) >= 0; return '<option value="' + esc(i) + '"' + (i === c.model ? ' selected' : '') + '>' + esc(i) + (f ? '  — رایگان' : '  — نیاز به اعتبار') + '</option>' }).join('') }).catch(function () { });
-      function cur() { var k = ($('#aiKey').value || '').trim(); return { enabled: $('#aiOn').checked, name: ($('#aiName').value || '').trim() || 'دستیار VERTEX', mode: $('#aiMode').value, model: $('#aiModel').value, k: k ? enc(k) : c.k, prompt: ($('#aiPrompt').value || '').trim(), t: Date.now() } }
+      function cur() { var k = ($('#aiKey').value || '').trim(); return { enabled: $('#aiOn').checked, name: ($('#aiName').value || '').trim() || 'V', mode: $('#aiMode').value, model: $('#aiModel').value, k: k ? enc(k) : c.k, prompt: ($('#aiPrompt').value || '').trim(), t: Date.now() } }
       $('#aiSave').onclick = async function () {
         var b = this, n = cur(); var k = ($('#aiKey').value || '').trim(); if (k && !/^coa_/.test(k)) { toast('کلید Coarena با coa_ شروع می‌شود.'); return }
         b.disabled = true; try { await save(n); toast('✓ تنظیمات هوش مصنوعی آنلاین ذخیره شد؛ همه‌ی صفحه‌ها و دستگاه‌ها از آن استفاده می‌کنند.'); page() } catch (e) { toast('ذخیره نشد: ' + (e.message || e)); b.disabled = false }
