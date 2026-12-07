@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.52.0",
+  "version": "6.53.0",
   "changelog": [
+   {
+    "v": "6.53.0",
+    "date": "1405/09/16",
+    "title": "3D activity model",
+    "items": [
+     "New 3D model in Intelligence showing which building systems are in progress"
+    ]
+   },
    {
     "v": "6.52.0",
     "date": "1405/09/16",
@@ -982,9 +990,21 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.91.0",
+   "version": "3.92.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.92.0",
+     "date": "1405/09/16",
+     "title": "3D activity model",
+     "items": [
+      "Intelligence › 3D model: a schematic exploded building (excavation, foundation, structure, walls, mechanical, electrical, facade, finishing, fit-out, common areas)",
+      "Systems with activities in progress in the selected project's latest schedule glow; idle systems fade",
+      "When an activity name says the floor (e.g. طبقه ۳), only that floor lights",
+      "Side list shows each system's activities with progress; tap a system to focus it; drag to turn, pinch or scroll to zoom",
+      "Activities that can't be placed are listed under Other"
+     ]
+    },
     {
      "v": "3.91.0",
      "date": "1405/09/16",
