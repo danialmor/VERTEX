@@ -35,7 +35,7 @@
   };
   window.VXACC = api;
   var H = document.documentElement; ALL.forEach(function (k) { if (!api.can(k)) H.classList.add('acc-no-' + k) });
-  if (!full) H.classList.add('acc-' + (api.title || 'member'));
+  if (!full) H.classList.add('acc-' + (String(api.title || 'member').trim().replace(/\s+/g, '-') || 'member')); /* VX-184: titles with spaces ("Site supervisor") threw and stopped the page */
   var css = 'html.acc-no-upload #fiTabs [data-ft=dc],html.acc-no-upload #fiTabs [data-ft=st],html.acc-no-upload #fiTabs [data-ft=mpp],html.acc-no-upload #dcIn,html.acc-no-upload #fiIn{display:none!important}' +
     'html.acc-no-files .fdz[for=vxDocIn],html.acc-no-files [data-vxdocdel]{display:none!important}' +
     'html.acc-no-aiplan #v-aip [data-save]{display:none!important}' +

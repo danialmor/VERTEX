@@ -1,8 +1,17 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.47.0",
+  "version": "6.48.0",
   "changelog": [
+   {
+    "v": "6.48.0",
+    "date": "1405/09/16",
+    "title": "Supervisor Home fix; logo on navy",
+    "items": [
+     "Supervisor Home works for projects without a schedule; titles with spaces fixed",
+     "VERTEX logo on navy everywhere"
+    ]
+   },
    {
     "v": "6.47.0",
     "date": "1405/09/16",
@@ -940,9 +949,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.86.0",
+   "version": "3.87.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.87.0",
+     "date": "1405/09/16",
+     "title": "Site supervisor Home never empty; logo on navy",
+     "items": [
+      "A supervisor whose project has no schedule yet now sees their own project on Home, with Daily report and Register a delay, instead of an empty page",
+      "Job titles with a space (e.g. Site supervisor) no longer stop the page from loading",
+      "VERTEX logo redrawn as a sharp vector on a navy background for app icons, opening screen, browser tab and brand mark"
+     ]
+    },
     {
      "v": "3.86.0",
      "date": "1405/09/16",
