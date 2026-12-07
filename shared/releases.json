@@ -932,9 +932,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.84.2",
+   "version": "3.85.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.85.0",
+     "date": "1405/09/16",
+     "title": "Upload redesigned with tiles",
+     "items": [
+      "Summary tiles: projects, versions on the server, up to date, need a new version",
+      "One tile per project: versions, last upload, age, status (Up to date / Due / Late / No data) and an Upload button",
+      "Project files card uses the full width"
+     ]
+    },
     {
      "v": "3.84.2",
      "date": "1405/09/16",
