@@ -230,3 +230,9 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 #v-plugin .vxpl-btn.pri:hover,.vxpl-identity .vxpl-btn.pri:hover{filter:none;background:color-mix(in srgb,var(--brand,#7a4df5) 88%,#000)!important}
 #v-plugin .vxpl-btn.out,.vxpl-identity .vxpl-btn.out{background:var(--card,#fff)!important;color:var(--brand,#7a4df5)!important;border:1px solid color-mix(in srgb,var(--brand,#7a4df5) 40%,transparent)!important}
 #v-plugin .vxpl-btn.out:hover{background:color-mix(in srgb,var(--brand,#7a4df5) 8%,var(--card,#fff))!important}
+
+/* VX-197: header bar keeps one height on every Plugin sub-tab; the Create button is the size of the other header buttons */
+#v-plugin .wkbar{min-height:62px;align-items:center}
+#v-plugin .vxpl-toolbar{height:auto;min-height:0}
+#v-plugin .vxpl-toolbar .vxpl-btn,#v-plugin .wkbar .vxpl-btn{height:32px!important;padding:0 12px!important;font-size:12.5px!important;border-radius:10px!important;gap:6px!important}
+#v-plugin .vxpl-toolbar .vxpl-btn svg,#v-plugin .wkbar .vxpl-btn svg{width:14px;height:14px}

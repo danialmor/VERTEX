@@ -1038,9 +1038,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.97.0",
+   "version": "3.97.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.97.1",
+     "date": "1405/09/17",
+     "title": "Plugin header steady",
+     "items": [
+      "Plugin: switching sub-tabs no longer moves the tab row or the main card; the header bar keeps one height on every sub-tab",
+      "Create a new project button is smaller, the same size as the other header buttons"
+     ]
+    },
     {
      "v": "3.97.0",
      "date": "1405/09/17",
