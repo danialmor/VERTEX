@@ -227,7 +227,7 @@
       var who = Object.keys(it.ans || {}).filter(function (u) { return it.ans[u] === b.a }).map(function (u) { return roleN((it.role || {})[u]) }).filter(function (v, i, a) { return a.indexOf(v) === i }).join(', ');
       L.push('- ' + (it.p ? '[' + it.p + '] ' : '') + it.q + ' → ' + b.a + ' (' + b.n + ' answer' + (b.n > 1 ? 's' : '') + '; ' + who + (it.wk ? '; week of ' + it.wk : '') + ')') });
     return L.length ? '\n\n=== TEAM ANSWERS (from people on site; weight: site supervisor > project manager > deputy) ===\n' + L.slice(-40).join('\n') : '' }
-  setTimeout(function () { var b = window.VX_CTX; if (typeof b !== 'function') return; window.VX_CTX = function (q) { var a = ''; try { a = b(q) } catch (e) { } var w = ''; try { w = window.VXWX && VXWX.brief ? VXWX.brief() : '' } catch (e) { } var x2 = ''; try { x2 = digText() + crossCtx(q) + baseNote() + fixText() } catch (e) { } return a + x2 + teamText() + w } }, 3500);
+  setTimeout(function () { var b = window.VX_CTX; if (typeof b !== 'function') return; window.VX_CTX = function (q) { var a = ''; try { a = b(q) } catch (e) { } var w = ''; try { w = window.VXWX && VXWX.brief ? VXWX.brief() : '' } catch (e) { } var hx = ''; try { if (window.VXHEALTH && /(درصد|صفر|پیشرفت|مشکل|اشتباه|غلط|فایل|نسخه|چرا|percent|progress|zero|wrong|file|why|snapshot)/i.test(q || '')) hx = '\n' + VXHEALTH.text() } catch (e) { } var x2 = ''; try { x2 = hx + digText() + crossCtx(q) + baseNote() + fixText() } catch (e) { } return a + x2 + teamText() + w } }, 3500);
 
   /* start: whenever the AI page opens, load the queue */
   function watch() { var bx = document.getElementById('vxai'); if (!bx) return setTimeout(watch, 1500); var was = bx.classList.contains('open'); if (was) refresh();

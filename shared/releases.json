@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.60.0",
+  "version": "6.61.0",
   "changelog": [
+   {
+    "v": "6.61.0",
+    "date": "1405/09/17",
+    "title": "Data health for V",
+    "items": [
+     "V finds root causes of wrong or zero progress from the schedule files themselves"
+    ]
+   },
    {
     "v": "6.60.0",
     "date": "1405/09/17",
@@ -1046,9 +1054,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.99.3",
+   "version": "4.0.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "4.0.0",
+     "date": "1405/09/17",
+     "title": "No false 0% from MS Project files; V checks data health",
+     "items": [
+      "When an MS Project export leaves the top project row at 0% while its activities have progress (seen in Sepahsalar), the dashboard uses the activities' weighted progress everywhere, so no screen shows a false 0%",
+      "V (AI) now receives a data-health check of every schedule file when asked about progress, zero values, files or versions: real numbers per file and snapshot, and flags such as a 0% top row, no progress column, weights not adding to 100, progress falling between snapshots, structure jumps, a file-name date that differs from the snapshot, and uploads not yet confirmed on the server"
+     ]
+    },
     {
      "v": "3.99.3",
      "date": "1405/09/17",
