@@ -1014,9 +1014,17 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.94.0",
+   "version": "3.94.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.94.1",
+     "date": "1405/09/17",
+     "title": "AI Planner settings strip easier to see",
+     "items": [
+      "AI Planner: the folded Plan settings strip is tinted with the theme colour, its label and arrow are in the accent colour, and tapping anywhere on it opens it"
+     ]
+    },
     {
      "v": "3.94.0",
      "date": "1405/09/17",
