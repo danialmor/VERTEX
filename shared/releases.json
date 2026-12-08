@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.61.0",
+  "version": "6.62.0",
   "changelog": [
+   {
+    "v": "6.62.0",
+    "date": "1405/09/17",
+    "title": "V learns",
+    "items": [
+     "Project-control playbook, verified examples per company, shared learned methods"
+    ]
+   },
    {
     "v": "6.61.0",
     "date": "1405/09/17",
@@ -1054,9 +1062,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "4.0.1",
+   "version": "4.1.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "4.1.0",
+     "date": "1405/09/17",
+     "title": "V learns",
+     "items": [
+      "V works from a built-in project-control playbook: weighted progress, SPI/CPI and forecasts, critical path and float, delay analysis (excusable, concurrent, time impact), look-ahead, baseline slips, data-quality checks first, required weekly rate to finish, recovery options, and a management answer shape (answer, evidence, cause, impact on finish, actions with owner)",
+      "Every answer a person marks 👍 is saved as a verified example for the company (msp-ai-gold) and reused for similar questions",
+      "For each 👍 answer V also writes once a short method without names or numbers; methods are shared by all subscriptions (vx-ai-methods) so V improves everywhere while each company's data stays its own"
+     ]
+    },
     {
      "v": "4.0.1",
      "date": "1405/09/17",

@@ -38,3 +38,8 @@
 ## Data health (VX-205)
 - For questions about progress, zero values, files or versions, V receives `VXHEALTH.text()`: per schedule file the real numbers (activities, with progress, weighted actual, planned today, top-row %, earlier snapshots) and flags (0% top row, no progress column, weights not 100, progress falling between snapshots, structure jumps, file-name date vs snapshot, upload not confirmed on server).
 - V must name the file and the cause, not guess.
+
+## Learning (VX-207)
+- PCK: built-in project-control playbook always in V context (progress, EVM, critical path/float, delay analysis, look-ahead, baseline, data quality first, required rate, recovery, management answer shape).
+- msp-ai-gold (per subscription): answers marked 👍 with their question, reused as worked examples.
+- vx-ai-methods (global, all subscriptions): for each 👍, V writes once a data-free method (KIND | HOW); patterns shared, data never shared.

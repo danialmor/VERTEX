@@ -174,7 +174,34 @@
   const NA = '\n\nIf you cannot answer accurately from the given data or knowledge, start your reply with the exact token [?] and then say briefly what is missing.';
   function kbText(q) { if (!KB.length) return ''; const w = String(q || '').split(/\s+/).filter(x => x.length > 2); const sc = KB.map(k => ({ k, s: w.filter(x => (k.q + ' ' + k.a).indexOf(x) >= 0).length })).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.k);
     return '\n\nVerified answers from the administrator (use them when relevant):\n' + sc.map(k => 'Q: ' + k.q + '\nA: ' + k.a).join('\n'); }
-  function context(q) { const k = skCur(); return (k ? 'Active capability: ' + k.n + '\nFollow these instructions for this conversation:\n' + k.p + '\n\n' : '') + context0(q) + kbText(q) + NA + (window.VXAI_ACT && VXAI_ACT.prompt ? VXAI_ACT.prompt(q) : ''); }
+  /* VX-207 · V learns.
+     1) Project-control knowledge (PCK): a fixed expert playbook always given to V (scheduling, EVM, delay analysis, data quality, management).
+     2) Verified examples (msp-ai-gold, per subscription): every answer a person marks 👍 is kept with its question and reused as a worked example.
+     3) Methods (vx-ai-methods, shared by ALL subscriptions — patterns, never data): for each 👍 answer V writes, once, a short data-free note on HOW to answer that kind of question; the notes are reused everywhere. */
+  const PCK = 'PROJECT-CONTROL PLAYBOOK (apply as an expert planner / project-control manager):\n' +
+   '- Progress: actual % = weighted sum of leaf activities (weights from the schedule, else duration); never trust a summary row alone. Planned % to date from baseline or current dates. Variance = actual − planned.\n' +
+   '- EVM: SPI = EV/PV (<0.9 = behind, <0.8 = serious), CPI = EV/AC; SV = EV−PV; forecast finish ≈ planned duration / SPI when trend is stable; EAC = BAC/CPI. State which numbers come from data and which are estimates.\n' +
+   '- Critical path: delay matters when it is on the critical or near-critical path (total float ≤ 5–10 d). Rank causes by float consumed and by weight. A late non-critical activity with float is a warning, not a project delay.\n' +
+   '- Delay analysis: separate excusable (client, design, permits, utilities, force majeure) from contractor delay; concurrent delays; time impact analysis = insert the delay fragment and compare finish dates; keep evidence (date, duration, activity, cause, report).\n' +
+   '- Look-ahead: 2–3 week window — activities that must start, their predecessors, resources and materials; flag starts with missing predecessors or materials as risks.\n' +
+   '- Baseline: compare current finish to baseline finish per activity and per discipline; repeated re-baselining hides delay — say so.\n' +
+   '- Data quality first: before analysing, check the file: progress column present, weights summing to 100, summary rows recalculated, status date, duplicated or re-imported tasks, dates inverted, 0% everywhere, file date vs snapshot date. If data is wrong, name the file and the field instead of analysing it.\n' +
+   '- Trends: compare snapshots (weekly); progress rate per week vs required rate to finish on time = (100 − actual) / weeks left. If the required rate exceeds the best achieved rate, finishing on time is unrealistic.\n' +
+   '- Recovery: crash (more resources on critical work), fast-track (overlap), re-sequence, resolve blockers (drawings, approvals, payments, materials); estimate days recovered.\n' +
+   '- Management answer shape: 1) the answer in one line, 2) the evidence (numbers, dates, activities), 3) cause, 4) impact on finish date, 5) concrete actions with owner and date. Short for simple questions.\n';
+  let GOLD = [], METH = [];
+  const askRaw = (p) => { try { if (localStorage.getItem('vxAisNoAI') === '1') return Promise.resolve('') } catch (e) { } return ask(p, 'You are a senior construction project-control expert who writes short reusable methods.', { raw: true }) };
+  async function loadLearn() { try { const CL = await needCloud(); if (!CL || !CL.on) return; const [g, m] = await Promise.all([CL.getDoc('msp-ai-gold').catch(() => null), CL.getDoc('vx-ai-methods').catch(() => null)]); GOLD = (g && g.items) || []; METH = (m && m.items) || [] } catch (e) { } }
+  function words(q) { return String(q || '').toLowerCase().split(/[\s،,.?!؟:;()]+/).filter(x => x.length > 2) }
+  function pick(L, q, n, f) { const w = words(q); return L.map(k => ({ k, s: w.filter(x => f(k).toLowerCase().indexOf(x) >= 0).length })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.k) }
+  function learnText(q) { let t = '\n\n' + PCK; const m = pick(METH, q, 5, k => k.kind + ' ' + k.how); if (m.length) t += '\nLearned methods (from verified answers, all subscriptions):\n' + m.map(k => '- ' + k.kind + ': ' + k.how).join('\n'); const g = pick(GOLD, q, 3, k => k.q); if (g.length) t += '\nVerified worked examples from this company (answers people marked as good):\n' + g.map(k => 'Q: ' + k.q + '\nA: ' + k.a).join('\n---\n'); return t }
+  async function learnFromGood(q, a) { try { const CL = await needCloud(); if (!CL || !CL.on || !q || !a) return; let u = ''; try { u = (JSON.parse(localStorage.getItem('vxSess') || 'null') || {}).u || '' } catch (e) { }
+    for (let k = 0; k < 3; k++) { const j = (await CL.getDoc('msp-ai-gold').catch(() => null)) || { items: [] }; const L = (j.items || []).filter(x => x.q !== q).concat([{ q: q.slice(0, 500), a: String(a).slice(0, 2500), u, t: Date.now() }]).slice(-300); try { await CL.putDoc('msp-ai-gold', { t: Date.now(), items: L }, j.t || 0); GOLD = L; break } catch (e) { if (!e.conflict) break } }
+    /* one short AI call: turn the good answer into a reusable, data-free method */
+    let how = ''; try { how = await askRaw('From this question and its good answer, write ONE reusable method for answering this KIND of question in construction project control. No project names, numbers, dates or people. Format exactly: KIND: <3-6 words> | HOW: <one or two sentences>.\n\nQuestion: ' + q.slice(0, 500) + '\n\nAnswer: ' + String(a).slice(0, 1800)) } catch (e) { }
+    const mm = /KIND:\s*([^|\n]+)\|\s*HOW:\s*([\s\S]+)/i.exec(how || ''); if (!mm) return;
+    for (let k = 0; k < 3; k++) { const j = (await CL.getDoc('vx-ai-methods').catch(() => null)) || { items: [] }; const kind = mm[1].trim().slice(0, 80); const L = (j.items || []).filter(x => x.kind.toLowerCase() !== kind.toLowerCase()).concat([{ kind, how: mm[2].trim().slice(0, 400), t: Date.now() }]).slice(-200); try { await CL.putDoc('vx-ai-methods', { t: Date.now(), items: L }, j.t || 0); METH = L; break } catch (e) { if (!e.conflict) break } } } catch (e) { } }
+  function context(q) { const k = skCur(); return (k ? 'Active capability: ' + k.n + '\nFollow these instructions for this conversation:\n' + k.p + '\n\n' : '') + context0(q) + kbText(q) + learnText(q) + NA + (window.VXAI_ACT && VXAI_ACT.prompt ? VXAI_ACT.prompt(q) : ''); }
   function context0(q) {
     let c = '';
     try { if (typeof window.VX_CTX === 'function') c = window.VX_CTX(q || '') || ''; } catch (e) {}
@@ -435,7 +462,7 @@
       Promise.resolve().then(() => VXAI_ACT.run(a)).then(r => { n.textContent = r; n.classList.add('ok') }, e => { n.textContent = '✕ ' + (e && e.message || e); n.classList.add('err') }) }) }
   function postAnswer(el) { runActions(el); if (!el || !el.textContent) return; let t = el.textContent, na = /^\s*\[\?\]/.test(t); if (na) t = t.replace(/^\s*\[\?\]\s*/, ''); if (window.__vxChat) { __vxChat.add('a', t); el.innerHTML = __vxChat.md(t); __vxChat.tools(el, t) } else el.textContent = t; if (na) { const n = document.createElement('div'); n.className = 'm sys'; n.textContent = 'این پرسش برای بررسی به مدیر سیستم فرستاده شد.'; el.after(n); }
     el.classList.add('vxtype'); try { window.vxScramble && vxScramble(el) } catch (e) {}
-    logQA(lastQ, t, na).then(id => { if (id) el.dataset.qa = id; try { window.dispatchEvent(new CustomEvent('vxai-answer', { detail: { q: lastQ, a: t, na } })) } catch (e) { } }); }
+    el.__vxq = lastQ; el.__vxa = t; logQA(lastQ, t, na).then(id => { if (id) el.dataset.qa = id; try { window.dispatchEvent(new CustomEvent('vxai-answer', { detail: { q: lastQ, a: t, na } })) } catch (e) { } }); }
   function finish() { if (cur && cur.textContent) { postAnswer(cur); hist.push({ role: 'assistant', content: cur.textContent }); if (window.__vxSay) window.__vxSay(cur.textContent); } cur = null; gen = false; ctl = null; fab.classList.remove('busy'); btn.textContent = '↑'; }
   function rateBar(el, id) {
     const d = document.createElement('div'); d.className = 'rate';
@@ -444,7 +471,7 @@
       const b = e.target.closest('[data-r]'); if (!b) return;
       const on = b.classList.contains('on'); d.querySelectorAll('button').forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on');
       if (!on && b.dataset.r === 'down' && el.dataset.qa) flagQA(el.dataset.qa);
-      if (!on && b.dataset.r === 'up' && el.dataset.qa) markQA(el.dataset.qa, { g: 1 });
+      if (!on && b.dataset.r === 'up' && el.dataset.qa) markQA(el.dataset.qa, { g: 1 }); if (!on && b.dataset.r === 'up' && el.__vxq) learnFromGood(el.__vxq, el.__vxa || el.textContent);
       if (VIAHUB) { fetch('/api/v1/ai/feedback', { method: 'POST', headers: { 'Authorization': 'Bearer ' + htok(), 'Content-Type': 'application/json' }, body: JSON.stringify({ request_id: id, rating: on ? null : b.dataset.r }) }).catch(() => {}); return; }
       fetch(API + '/feedback', { method: 'POST', headers: { 'Authorization': 'Bearer ' + SRV.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ request_id: id, rating: on ? null : b.dataset.r }) }).catch(() => {});
     });
@@ -474,7 +501,7 @@
   fullB.addEventListener('click', () => setFull(!box.classList.contains('full')));
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
   if (/^#ai$/.test(location.hash)) setTimeout(() => { setFull(true); if (!box.classList.contains('open')) toggle(); }, 800);
-  loadKB(); loadSnap();
+  loadKB(); loadSnap(); loadLearn();
   box.querySelector('[data-x=clear]').addEventListener('click', () => { hist = []; log.querySelectorAll('.m,.rate').forEach(x => x.remove()); const ch = box.querySelector('.chips'); if (ch) ch.style.display = ''; });
 
   // ── voice: speak the question (Web Speech recognition) and optionally hear the answer (speech synthesis)
