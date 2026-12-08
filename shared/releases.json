@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.57.0",
+  "version": "6.58.0",
   "changelog": [
+   {
+    "v": "6.58.0",
+    "date": "1405/09/17",
+    "title": "Wheel scroll anywhere",
+    "items": [
+     "Mouse wheel scrolls the page content from the margins; Project files full width"
+    ]
+   },
    {
     "v": "6.57.0",
     "date": "1405/09/17",
@@ -1022,9 +1030,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.95.0",
+   "version": "3.96.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.96.0",
+     "date": "1405/09/17",
+     "title": "Mouse wheel anywhere; Project files full width",
+     "items": [
+      "The mouse wheel scrolls the open page from anywhere on the screen (side margins, header, side rail), not only over the scrolling box; maps and the 3D model keep their own wheel zoom",
+      "Upload › Project files: the card is full width again (it had shrunk to one column after the File report fix)"
+     ]
+    },
     {
      "v": "3.95.0",
      "date": "1405/09/17",
