@@ -83,22 +83,33 @@
   function css() {
     if (document.getElementById('vx3dCss')) return; var st = document.createElement('style'); st.id = 'vx3dCss';
     st.textContent = '.x3d .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.x3d .top select{padding:6px 10px;border-radius:10px}.x3d .top span{opacity:.75}' +
-      '.x3d iframe{width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:16px;background:#091321;display:block}' +
+      '.x3d iframe{width:100%;height:min(80vh,800px);min-height:520px;border:0;border-radius:var(--r-l,18px);background:transparent;display:block}' +
       '.x3d details{margin-top:10px}.x3d details li{margin:2px 0}';
     document.head.appendChild(st);
   }
 
+  /* the model page takes the dashboard's own colours (light or dark theme) */
+  function theme(fr) {
+    var d = fr.contentDocument; if (!d) return; var cs = getComputedStyle(document.documentElement), bs = getComputedStyle(document.body);
+    function v(n, f) { var x = cs.getPropertyValue(n).trim(); return x || f }
+    var ink = v('--ink', bs.color || '#1f2347'), mut = v('--muted', '#6b7280'), line = v('--line', 'rgba(31,35,71,.13)'), card = v('--card', 'rgba(255,255,255,.7)'), acc = v('--acc', v('--accent', '#6d4aff'));
+    var dark = document.documentElement.classList.contains('dark') || /^(#0|#1|rgb\(\s*[0-3]?\d,)/.test(v('--bg', ''));
+    var st = d.getElementById('vxTheme') || d.head.appendChild(d.createElement('style')); st.id = 'vxTheme';
+    st.textContent = 'body{background:transparent!important;color:' + ink + '!important;font-family:' + bs.fontFamily.replace(/'/g, '"') + '!important}*{font-family:inherit}header{display:none!important}main{height:100vh!important;grid-template-columns:260px 1fr!important}' +
+      'aside{background:' + card + '!important;border:1px solid ' + line + '!important;border-radius:18px;margin:0 10px 0 0}h3,small,#status,#modeHint,aside p,#refNote,#legend{color:' + mut + '!important}b{color:' + acc + '!important}#pct{color:' + acc + '!important}' +
+      'input,select,button{background:' + (dark ? 'rgba(255,255,255,.06)' : '#fff') + '!important;color:' + ink + '!important;border:1px solid ' + line + '!important;border-radius:10px!important}button:hover{filter:brightness(.97)}#referenceMode.active,#modelMode.active{background:' + acc + '!important;color:#fff!important;border-color:' + acc + '!important}' +
+      'input[type=range]{accent-color:' + acc + '}#view{background:' + (dark ? 'radial-gradient(ellipse at center,#172b40,#08111e 72%)' : 'radial-gradient(ellipse at center,rgba(255,255,255,.75),rgba(235,238,250,.35) 75%)') + '!important;border-radius:18px;border:1px solid ' + line + '}' +
+      '#info b{color:' + ink + '!important}#summary{color:' + ink + '}';
+  }
+
   function ui(el) {
     css(); var S = window.VX3D_SRC; if (!S) { el.innerHTML = '<div class="card"><p>Project data is not ready yet.</p></div>'; return }
-    var code = S.code(), L = S.list(), D = project(code);
-    var opts = L.map(function (x) { return '<option value="' + esc(x.c) + '"' + (x.c === code ? ' selected' : '') + '>' + esc(x.c + ' · ' + x.n) + '</option>' }).join('');
-    el.innerHTML = '<div class="card x3d"><div class="top"><h2 style="margin:0">3D model</h2><select id="x3dP" aria-label="Project">' + opts + '</select>' +
-      '<span dir="ltr">' + (D.total ? D.matched + ' of ' + D.total + ' activities placed · ' + D.live.length + ' in progress · ' + D.basement + ' basements, ' + D.upper + ' floors' : 'No schedule uploaded for this project yet') + '</span></div>' +
+    var code = S.code(), D = project(code);
+    el.innerHTML = '<div class="x3d">' +
       '<iframe id="x3dF" title="VERTEX X-Ray" src="xray.html?v=1" translate="no"></iframe>' +
       (D.other.length ? '<details><summary>' + D.other.length + ' activities not placed on the model</summary><ul>' + D.other.slice(0, 60).map(function (o) { return '<li>' + esc(o.n) + ' · ' + Math.round(o.p) + '%</li>' }).join('') + '</ul></details>' : '') + '</div>';
-    var sel = el.querySelector('#x3dP'); if (sel) sel.onchange = function () { S.set(sel.value); setTimeout(function () { ui(el) }, 80) };
     var fr = el.querySelector('#x3dF');
-    function feed() { try { var X = fr.contentWindow && fr.contentWindow.VertexXRay; if (!X) return false; X.loadProject({ upper: D.upper, basement: D.basement, progress: D.progress }); var s = fr.contentDocument.getElementById('status'); if (s) s.textContent = (S.name(code) || code) + ' · latest schedule'; return true } catch (e) { return false } }
+    function feed() { try { var X = fr.contentWindow && fr.contentWindow.VertexXRay; if (!X) return false; theme(fr); X.loadProject({ upper: D.upper, basement: D.basement, progress: D.progress }); var s = fr.contentDocument.getElementById('status'); if (s) s.textContent = (S.name(code) || code) + ' · latest schedule'; return true } catch (e) { return false } }
     fr.addEventListener('load', function () { if (!feed()) setTimeout(feed, 300) });
   }
 

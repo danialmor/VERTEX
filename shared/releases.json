@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.54.0",
+  "version": "6.55.0",
   "changelog": [
+   {
+    "v": "6.55.0",
+    "date": "1405/09/17",
+    "title": "Dashboard frames and 3D theme",
+    "items": [
+     "Single-panel dashboard pages use one frame; shorter number tiles; 3D model matches the theme"
+    ]
+   },
    {
     "v": "6.54.0",
     "date": "1405/09/16",
@@ -998,9 +1006,20 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.92.0",
+   "version": "3.93.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.93.0",
+     "date": "1405/09/17",
+     "title": "Cleaner dashboard pages and 3D tab",
+     "items": [
+      "Dashboard pages with one panel (SPI, Project timeline, Schedule details, Portfolio overview, 30 days) no longer show a second frame inside the page frame",
+      "Number tiles at the top of dashboard pages are shorter",
+      "Timeline card in the executive summary is only as tall as its content",
+      "3D model: top bar removed (the main project pill chooses the project) and the model now uses the site's colours, font and light or dark theme"
+     ]
+    },
     {
      "v": "3.92.0",
      "date": "1405/09/16",
