@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.55.0",
+  "version": "6.56.0",
   "changelog": [
+   {
+    "v": "6.56.0",
+    "date": "1405/09/17",
+    "title": "Upload page stable",
+    "items": [
+     "Upload page no longer redraws or mixes sub-tabs; Plugin sync history shown once"
+    ]
+   },
    {
     "v": "6.55.0",
     "date": "1405/09/17",
@@ -1006,9 +1014,20 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.93.1",
+   "version": "3.94.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.94.0",
+     "date": "1405/09/17",
+     "title": "Upload page stays still",
+     "items": [
+      "Upload: background saves no longer redraw the page; it redraws only when the Upload sub-tab itself is open, keeps its scroll position and waits while you type or choose a file",
+      "The MS Project (mpp) file list no longer pops into File report and other sub-tabs every minute; it stays on MPP files",
+      "File report: the file list and the report sit side by side again at 100% zoom (a guide-page rule was stretching the file list)",
+      "Plugin › Sync history: the list no longer appears twice"
+     ]
+    },
     {
      "v": "3.93.1",
      "date": "1405/09/17",
