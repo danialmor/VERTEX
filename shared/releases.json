@@ -1006,9 +1006,17 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.93.0",
+   "version": "3.93.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.93.1",
+     "date": "1405/09/17",
+     "title": "30 days tiles fixed",
+     "items": [
+      "30 days: the number tiles have their frame and spacing back; unselected tiles show as buttons again"
+     ]
+    },
     {
      "v": "3.93.0",
      "date": "1405/09/17",
