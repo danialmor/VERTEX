@@ -27,8 +27,14 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   function day() { return new Date().toISOString().slice(0, 10) }
   function week() { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 1) % 7); return d.toISOString().slice(0, 10) }
-  function asked() { try { return JSON.parse(localStorage.getItem('vxAsk:' + day()) || '{}') || {} } catch (e) { return {} } }
-  function mark(id) { var a = asked(); a[id] = 1; try { localStorage.setItem('vxAsk:' + day(), JSON.stringify(a)) } catch (e) { } }
+  /* VX-206: what V already asked each person is kept in the cloud per user (msp-asks-<user>), not only on this device — so questions are never repeated after a reload or on another device */
+  var ASKD = { d: '', m: {} }, askLoaded = false;
+  function askUser() { try { var u = (JSON.parse(localStorage.getItem('vxSess') || '{}') || {}).u || (JSON.parse(sessionStorage.getItem('vxSess') || '{}') || {}).u || ''; return String(u).toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) } catch (e) { return '' } }
+  function askDoc() { var u = askUser(); return u ? 'msp-asks-' + u : '' }
+  function asked() { var d = day(); if (ASKD.d !== d) { ASKD = { d: d, m: {} } } try { var l = JSON.parse(localStorage.getItem('vxAsk:' + d) || '{}') || {}; for (var k in l) ASKD.m[k] = 1 } catch (e) { } return ASKD.m }
+  function mark(id) { var a = asked(); a[id] = 1; try { localStorage.setItem('vxAsk:' + day(), JSON.stringify(a)) } catch (e) { } var C = window.VX_CLOUD, n = askDoc(); if (C && C.putDoc && n) { try { C.putDoc(n, { v: 1, t: Date.now(), d: ASKD.d, m: ASKD.m }).catch(function () { }) } catch (e) { } } }
+  function askPull() { var C = window.VX_CLOUD, n = askDoc(); if (!C || !C.getDoc || !n) { setTimeout(askPull, 1500); return } C.getDoc(n).then(function (j) { askLoaded = true; if (j && j.d === day() && j.m) { var a = asked(), ch = false; for (var k in j.m) if (!a[k]) { a[k] = 1; ch = true } if (ch) try { window.VXASK && VXASK.paint && VXASK.paint() } catch (e) { } } }).catch(function () { setTimeout(askPull, 3000) }) }
+  setTimeout(askPull, 300);
   function nm(t) { return String(t.n || '').replace(/\s+/g, ' ').trim() }
   function sess() { try { return JSON.parse(localStorage.getItem('vxSess') || sessionStorage.getItem('vxSess') || '{}') || {} } catch (e) { return {} } }
   function me() { var S = sess(), A = window.VXACC || {}; return { u: String(S.u || S.name || 'me'), n: S.name || S.u || '', title: String(A.title || (S.acc && S.acc.title) || S.role || ''), tname: String(A.name || (S.acc && S.acc.name) || '') } }
