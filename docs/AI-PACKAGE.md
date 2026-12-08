@@ -34,3 +34,7 @@
 ## Ecosystem-wide by design (2026-12-07)
 - Every AI pattern first used for one subscription (e.g. Sarzamin) is built generically for all subscriptions: questions, digest, baseline, corrections, team bank. Only data (e.g. the Sarzamin design matrix seed) is per subscription.
 - Proposed team questions are approved once per subscription by that subscription's admin (owner / dashboard admin); the ecosystem admin sees them too.
+
+## Data health (VX-205)
+- For questions about progress, zero values, files or versions, V receives `VXHEALTH.text()`: per schedule file the real numbers (activities, with progress, weighted actual, planned today, top-row %, earlier snapshots) and flags (0% top row, no progress column, weights not 100, progress falling between snapshots, structure jumps, file-name date vs snapshot, upload not confirmed on server).
+- V must name the file and the cause, not guess.
