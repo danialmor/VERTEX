@@ -1046,9 +1046,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.99.0",
+   "version": "3.99.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.99.1",
+     "date": "1405/09/17",
+     "title": "Uploads checked and confirmed",
+     "items": [
+      "Upload refuses a schedule whose file name does not start with the project code, or that has no activities, before anything is saved",
+      "After an upload, the page reads the server back and shows 'Saved online and confirmed', or a warning naming any project that did not arrive"
+     ]
+    },
     {
      "v": "3.99.0",
      "date": "1405/09/17",
