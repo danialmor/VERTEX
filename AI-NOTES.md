@@ -209,3 +209,5 @@ One-at-a-time AI questions in the start-page hero (desktop+phone) with question 
 Every release must add its entry to shared/releases.json → platforms.project-control.changelog (shown in the About tab) and bump the version. Danial noticed it had stopped.
 
 - VX-186 (1405/09/16): Project data tab (msp-bi/pdata.js, VX_PD.all) is the single register of projects. A project exists if it has project information (PINFO) or uploaded schedule data; metaList() filters to that. Every list must derive from metaList()/VX_PD.all().
+
+- VX-196 (1405/09/17): RULE — no project data on the device. msp-bi kvGet/kvSet are memory-only (MEMKV); head script deletes dashdb* IndexedDB and data localStorage keys on every load; html.vx-boot curtain until FILES are in (VXBOOT.lift). Only UI preferences, login and the encrypted admin vault stay local.

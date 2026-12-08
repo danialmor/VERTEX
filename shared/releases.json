@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.58.0",
+  "version": "6.59.0",
   "changelog": [
+   {
+    "v": "6.59.0",
+    "date": "1405/09/17",
+    "title": "Live data only",
+    "items": [
+     "Dashboard data is never stored on the device; one loading screen until real data is in"
+    ]
+   },
    {
     "v": "6.58.0",
     "date": "1405/09/17",
@@ -1030,9 +1038,19 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.96.0",
+   "version": "3.97.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.97.0",
+     "date": "1405/09/17",
+     "title": "Everything live from the cloud; one look on opening",
+     "items": [
+      "No data is kept on the device: the dashboard holds data only in memory while the page is open, and loads it fresh from the cloud every time",
+      "On every load, old data copies left on the device (local database and stored data) are deleted, so nothing remains after the browser is closed",
+      "While the cloud data loads, the page shows one loading circle instead of passing through the sample design and half-loaded layouts; it appears once the real data is drawn"
+     ]
+    },
     {
      "v": "3.96.0",
      "date": "1405/09/17",
