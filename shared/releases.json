@@ -1046,9 +1046,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.99.2",
+   "version": "3.99.3",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.99.3",
+     "date": "1405/09/17",
+     "title": "Schedules sent straight to the server",
+     "items": [
+      "Schedule files are written to the server immediately and directly (no 30-second queue, no 'same as before' skip); a server error is now shown instead of being lost",
+      "If the check after upload finds a difference, the second try starts after 1.5 s instead of 31 s"
+     ]
+    },
     {
      "v": "3.99.2",
      "date": "1405/09/17",

@@ -82,7 +82,7 @@
     var a = e.target.closest && e.target.closest('.top .av, #av, [data-vxprofile]'); if (!a || !tok()) return;
     e.preventDefault(); e.stopPropagation(); open();
   }, true);
-  if (!window.VX_CLOUD) { var sc = document.createElement('script'); sc.src = ROOT + 'shared/cloud.js?v=416'; document.head.appendChild(sc) }
+  if (!window.VX_CLOUD) { var sc = document.createElement('script'); sc.src = ROOT + 'shared/cloud.js?v=417'; document.head.appendChild(sc) }
   if (!window.VXAV) { var s = document.createElement('script'); s.src = ROOT + 'shared/avatar.js'; document.head.appendChild(s) }
   if (tok()) { var go = function () { api('GET').then(function (r) { var u = r.user || {}, p = r.profile || u.profile || {}; U = u; P = p; if (p.photo || p.avatar) paint({ photo: p.photo, avatar: p.avatar, name: u.name }) }).catch(function () { }) }; if (document.readyState === 'complete') setTimeout(go, 600); else addEventListener('load', function () { setTimeout(go, 600) }) }
   window.VXPROFILE = { open: open, close: close };
