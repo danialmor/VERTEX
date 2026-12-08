@@ -1062,9 +1062,17 @@
  },
  "platforms": {
   "project-control": {
-   "version": "4.1.0",
+   "version": "4.1.1",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "4.1.1",
+     "date": "1405/09/17",
+     "title": "One notification at a time",
+     "items": [
+      "The small online-save badge no longer sits on top of the main notification: while a notification is showing the badge hides, and after a page opens it shows for 4 seconds instead of 3 minutes"
+     ]
+    },
     {
      "v": "4.1.0",
      "date": "1405/09/17",
