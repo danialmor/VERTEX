@@ -1038,9 +1038,17 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.97.1",
+   "version": "3.97.2",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.97.2",
+     "date": "1405/09/17",
+     "title": "Home activities back",
+     "items": [
+      "Home: the activity list (in progress today, next 7 days, late) and the average progress are filled again — Home is now redrawn once the cloud data arrives (since 3.97.0 nothing is kept on the device, so the first drawing was empty)"
+     ]
+    },
     {
      "v": "3.97.1",
      "date": "1405/09/17",
