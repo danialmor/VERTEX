@@ -1,8 +1,16 @@
 {
  "updated": "2026-12-07",
  "ecosystem": {
-  "version": "6.56.0",
+  "version": "6.57.0",
   "changelog": [
+   {
+    "v": "6.57.0",
+    "date": "1405/09/17",
+    "title": "Timeline wider; theme edge",
+    "items": [
+     "Time % removed from Project review; pale right-edge strip fixed"
+    ]
+   },
    {
     "v": "6.56.0",
     "date": "1405/09/17",
@@ -1014,9 +1022,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.94.2",
+   "version": "3.95.0",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.95.0",
+     "date": "1405/09/17",
+     "title": "Project review: wider Timeline; theme edge",
+     "items": [
+      "Project review: the Time % panel is removed (it repeated the Timeline numbers) and the Timeline uses its space",
+      "Theme: no pale strip at the right edge of the dashboard (space was reserved for a scrollbar the page never shows)"
+     ]
+    },
     {
      "v": "3.94.2",
      "date": "1405/09/17",
