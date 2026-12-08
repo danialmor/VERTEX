@@ -1046,9 +1046,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.99.1",
+   "version": "3.99.2",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.99.2",
+     "date": "1405/09/17",
+     "title": "Uploaded schedules always reach the server",
+     "items": [
+      "An uploaded schedule is always sent to the server, even if this device thinks the same file is already there",
+      "After sending, the page reads each uploaded schedule back from the server and compares its date and number of activities; if different it sends again and checks again, then reports clearly whether it is saved"
+     ]
+    },
     {
      "v": "3.99.1",
      "date": "1405/09/17",
