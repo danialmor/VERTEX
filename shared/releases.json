@@ -1014,9 +1014,18 @@
  },
  "platforms": {
   "project-control": {
-   "version": "3.94.1",
+   "version": "3.94.2",
    "path": "msp-bi/",
    "changelog": [
+    {
+     "v": "3.94.2",
+     "date": "1405/09/17",
+     "title": "Plugin buttons match the theme",
+     "items": [
+      "Plugin: main buttons (Create a new project, Upload project, Open the dashboard) are now solid in the theme colour like the main tab pills, instead of a purple-to-pink gradient",
+      "Secondary buttons (Edit specifications and others) are outlined in the theme colour; both follow light and dark themes"
+     ]
+    },
     {
      "v": "3.94.1",
      "date": "1405/09/17",

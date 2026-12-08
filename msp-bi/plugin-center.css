@@ -223,3 +223,10 @@ html[data-theme=dark] .vxpc .vxpc-sub>button.on{background:var(--glass2)!importa
 /* PC-041: registration status on the card; secondary card text small and faint */
 #v-plugin .vxpl-step{margin:8px 0 0;font-size:12px;opacity:.8;min-height:16px}#v-plugin .vxpl-step[data-k=err]{color:#d92d20;opacity:1}#v-plugin .vxpl-step[data-k=ok]{color:#079455;opacity:1}#v-plugin .vxpl-card.busy{outline:2px dashed var(--brand,#2f78c4);outline-offset:2px}
 #v-plugin .vxpl-ttl small,#v-plugin .vxpl-ttl .vxpl-src{font-size:11px!important;opacity:.55!important;font-weight:400!important}
+
+/* VX-193: Plugin buttons follow the dashboard theme (solid brand colour like the main tab pills, outline secondary) */
+#v-plugin,.vxpl-identity{--pg:var(--brand,#7a4df5);--pg2:var(--brand,#7a4df5);--pgS:color-mix(in srgb,var(--brand,#7a4df5) 10%,transparent)}
+#v-plugin .vxpl-btn.pri,.vxpl-identity .vxpl-btn.pri{background:var(--brand,#7a4df5)!important;background-image:none!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px -10px color-mix(in srgb,var(--brand,#7a4df5) 80%,transparent)!important}
+#v-plugin .vxpl-btn.pri:hover,.vxpl-identity .vxpl-btn.pri:hover{filter:none;background:color-mix(in srgb,var(--brand,#7a4df5) 88%,#000)!important}
+#v-plugin .vxpl-btn.out,.vxpl-identity .vxpl-btn.out{background:var(--card,#fff)!important;color:var(--brand,#7a4df5)!important;border:1px solid color-mix(in srgb,var(--brand,#7a4df5) 40%,transparent)!important}
+#v-plugin .vxpl-btn.out:hover{background:color-mix(in srgb,var(--brand,#7a4df5) 8%,var(--card,#fff))!important}
