@@ -211,3 +211,5 @@ Every release must add its entry to shared/releases.json → platforms.project-c
 - VX-186 (1405/09/16): Project data tab (msp-bi/pdata.js, VX_PD.all) is the single register of projects. A project exists if it has project information (PINFO) or uploaded schedule data; metaList() filters to that. Every list must derive from metaList()/VX_PD.all().
 
 - VX-196 (1405/09/17): RULE — no project data on the device. msp-bi kvGet/kvSet are memory-only (MEMKV); head script deletes dashdb* IndexedDB and data localStorage keys on every load; html.vx-boot curtain until FILES are in (VXBOOT.lift). Only UI preferences, login and the encrypted admin vault stay local.
+
+- VX-199/200 (1405/09/17): RULE — never write msp-*.json (index/p-/pinfo/dim/delays) before storePull has read the cloud (GHS.rt) unless the cloud confirmed empty (GHS.empty); never save an empty index over a non-empty one. Incident 12:56: empty index.json + delays.json written to msp-t002 by an early storePush after VX-196 wiped ghHash; earlier copies are in KV doc:msp-t002-*.
