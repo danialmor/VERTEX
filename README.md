@@ -39,9 +39,17 @@ hub/tests/             آزمون‌های هاب
 .github/workflows/     گردش‌کارهای GitHub Actions، شامل همگام‌سازی AIDE
 ```
 
-## اجرای محلی برای آزمون
+## Local setup and tests
+
+Run these commands from the repository root.
+
+```sh
+HUB_DATA_DIR=/tmp/hubdata HUB_STATIC_DIR="$PWD" python3 hub/server.py init
+HUB_DATA_DIR=/tmp/hubdata HUB_STATIC_DIR="$PWD" python3 hub/server.py
 ```
-cd hub && HUB_DATA_DIR=/tmp/hubdata HUB_STATIC_DIR=.. python3 server.py init   # رمز اولیه‌ی admin
-HUB_DATA_DIR=/tmp/hubdata HUB_STATIC_DIR=.. python3 server.py                  # http://127.0.0.1:8787
+
+The second command starts the server at http://127.0.0.1:8787 and stays in the foreground. To run the tests, open another terminal at the repository root:
+
+```sh
 python3 hub/tests/test_hub.py && node hub/tests/sdk_test.js
 ```
