@@ -54,5 +54,16 @@
     "status": "Current candidates",
     "story": "02B-1 Chip Core, 02B-2 Chip Node, 02C-1 Data Flow and 02C-2 Data Hub. Final master icon is still undecided; original live VERTEX mark remains untouched.",
     "filename": "boards/08-chip-stream.jpg"
+  },
+  {
+    "id": "09-c1-data-flow",
+    "title": "C-1 Data Flow — six variants",
+    "status": "Tentative preference",
+    "story": "The owner selected 02C-1 Data Flow (diagonal blue circuit paths) for further study. Six variants varied the path shape, geometry and endpoints. C1-A uses angular paths; C1-C smooths the paths into curves and was the owner’s tentative favorite. C1-F uses a triangular hub. The owner deferred the final decision; the original master mark is unchanged. This is a candidate study, not deployment approval.",
+    "filename": "archive/2026-12-23-master-c1.png",
+    "date": "1405/10/02",
+    "candidate": "C1-C",
+    "approval": "pending",
+    "deployment": "unchanged"
   }
 ]
