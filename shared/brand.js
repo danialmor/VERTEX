@@ -19,7 +19,7 @@
     base: base,
     /* شماره‌ی رومی، شناسه (همان شناسه‌ی هاب)، نام و توضیح انگلیسی و فارسی، رنگ، آیکون، نشانی */
     platforms: [
-      ['I', 'project-control', 'Project Control', 'کنترل پروژه', 'Scheduling and project management', 'زمان‌بندی و مدیریت پروژه', '#e0262f', 'crane', 'msp-bi/'],
+      ['I', 'project-control', 'Project Control', 'کنترل پروژه', 'Scheduling and project management', 'زمان‌بندی و مدیریت پروژه', '#A970F6', 'crane', 'msp-bi/'],
       ['II', 'ai', 'AI', 'هوش مصنوعی', 'AI engine for the whole ecosystem', 'موتور هوش مصنوعی همه‌ی پلتفرم‌ها', '#f25a22', 'spark', 'ai/'],
       ['III', 'messenger', 'Messenger', 'مسنجر', 'Company communication', 'گفت‌وگوی درون‌سازمانی', '#f7941d', 'chat', 'messenger/'],
       ['IV', 'users-panel', 'User Control Panel', 'کنترل پنل کاربران', 'Accounts and permissions', 'حساب‌ها و دسترسی‌ها', '#fbb817', 'users', 'admin/'],
@@ -42,6 +42,7 @@
      B.mark('project-control', 40) → رشته‌ی SVG ؛ B.markURL(slug) → نشانی data برای favicon یا <img> */
   B.mark = function (slug, size, opt) {
     var p = typeof slug === 'object' ? slug : B.platform(slug); if (!p) return ''; size = size || 40; opt = opt || {};
+    if (p.slug === 'project-control') { var icon = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">Project Control · 02</title><defs><linearGradient id=\"v\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop stop-color=\"#292A32\"/><stop offset=\"1\" stop-color=\"#101117\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" x2=\".28\" y1=\"0\" y2=\"1\"><stop stop-color=\"#D9B6FF\"/><stop offset=\"1\" stop-color=\"#A970F6\"/></linearGradient></defs><path d=\"M12 26 H27 Q32 26 35 31 L50 59 L65 31 Q68 26 73 26 H88 L59 77 Q55 83 50 83 Q45 83 41 77 Z\" fill=\"url(#v)\" stroke=\"#555862\" stroke-width=\".28\"/><path d=\"M38.5 26 H61.5 Q65.1 26 63.8 29.5 L52.0 50.8 Q50 54.3 48 50.8 L36.2 29.5 Q34.9 26 38.5 26 Z\" fill=\"url(#c)\"/><text x=\"50\" y=\"35\" dy=\".32em\" font-family=\"system-ui,Arial,sans-serif\" font-size=\"9\" font-weight=\"650\" font-variant-numeric=\"tabular-nums\" text-anchor=\"middle\" fill=\"#08090B\">02</text></svg>"; return icon.replace('<svg ', '<svg width="' + size + '" height="' + size + '" '); }
     var c = p.color, id = 'vm' + p.n + Math.random().toString(36).slice(2, 6), L = p.n.length, fs = L >= 4 ? 21 : L === 3 ? 25 : L === 2 ? 30 : 34;
     var lum = (function (h) { h = h.replace('#', ''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 })(c), ink = lum > 0.62 ? '#1a1a1a' : '#ffffff';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '" role="img" aria-label="' + p.n + ' — ' + p.en + '"' + (opt.cls ? ' class="' + opt.cls + '"' : '') + '>' +

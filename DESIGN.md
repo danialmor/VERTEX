@@ -42,7 +42,7 @@ Order of authority: owner's explicit words in the current task → this file →
 
 | # | slug | colour |
 |---|---|---|
-| I | project-control | #e0262f |
+| I | project-control | #A970F6 |
 | II | ai (AI engine, ex-Training) | #f25a22 |
 | III | messenger | #f7941d |
 | IV | users-panel | #fbb817 |
@@ -195,4 +195,4 @@ Messenger dark mode retains soft navy and blue-gray surfaces rather than pure bl
 
 
 ## Home directory exception (owner approved 2026-12-23)
-The existing `home/index.html` is a compact Universe directory, not the promotional root landing. It lists the active ecosystem workspaces and first-party public GitHub Pages together, using the existing colored glass card design. The visible list uses sequential Latin digits; preserve each existing platform's internal Roman identifiers and standalone project's permanent numbered mark. Cards link to the workspace/site, with a separate GitHub link. Hide unpublished/private/forked projects; never expose private repository metadata via public static assets. Keep the existing top navigation and sign-in behavior; do not change the original VERTEX logo or root promotional landing.
+The existing `home/index.html` is a compact Universe directory, not the promotional root landing. It lists the active ecosystem workspaces and first-party public GitHub Pages together, using the existing colored glass card design. The visible list uses permanent Brand Studio icon IDs, not sequential display ordinals: standalone 01 and 03–10, Project Control 02 (owner reassigned from the inactive private repository), other original VERTEX platforms 11–21, while preserving internal platform Roman identifiers for compatibility. Each visible number equals the number inside the corresponding Home icon. Reserved IDs are never reused. Cards link to the workspace/site, with a separate GitHub link. Hide forks and unpublished workspaces, except an explicitly requested public repository-only card or anonymized reserved identity. Never expose private repository metadata via public static assets. Keep the existing top navigation and sign-in behavior; do not change the original VERTEX logo or root promotional landing.
