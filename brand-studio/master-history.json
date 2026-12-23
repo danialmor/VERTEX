@@ -1,0 +1,58 @@
+[
+  {
+    "id": "01-spectrum",
+    "title": "Spectrum prism",
+    "status": "Rejected",
+    "story": "Multicolor center proposed to represent every project. Owner rejected the rainbow as too busy and inconsistent with minimalism.",
+    "filename": "boards/01-spectrum.jpg"
+  },
+  {
+    "id": "02-blue-branch",
+    "title": "Electric-blue branch",
+    "status": "Exploration",
+    "story": "Owner proposed one point branching into technology paths. Electric blue evokes electric mobility and electronics, not necessarily AI by itself.",
+    "filename": "boards/02-blue-branch.jpg"
+  },
+  {
+    "id": "03-six-directions",
+    "title": "Six directions",
+    "status": "Exploration",
+    "story": "Branch, Circuit, Core, Triad, Outline and Prism. A common V silhouette without a project number.",
+    "filename": "boards/03-six-directions.jpg"
+  },
+  {
+    "id": "04-six-refined",
+    "title": "Second iteration",
+    "status": "Preference",
+    "story": "Owner preferred 02 Circuit. The alternatives remained available; no final logo selected.",
+    "filename": "boards/04-six-refined.jpg"
+  },
+  {
+    "id": "05-third-iteration",
+    "title": "Third iteration",
+    "status": "Revision requested",
+    "story": "Owner noted 01 and 06 had too little structural change. Further revisions must change geometry, not only shading.",
+    "filename": "boards/05-third-iteration.jpg"
+  },
+  {
+    "id": "06-prism-variants",
+    "title": "Prism variants",
+    "status": "Exploration",
+    "story": "06A Split, 06B Crystal, 06C Twin V and 06D Fractal. A and D remained visually close; B and C changed the form.",
+    "filename": "boards/06-prism-variants.jpg"
+  },
+  {
+    "id": "07-circuit-variants",
+    "title": "Circuit variants",
+    "status": "Revision requested",
+    "story": "02A Fork, 02B Chip, 02C Stream, 02D Network. Owner asked for B and C to be improved.",
+    "filename": "boards/07-circuit-variants.jpg"
+  },
+  {
+    "id": "08-chip-stream",
+    "title": "Chip and data-path refinements",
+    "status": "Current candidates",
+    "story": "02B-1 Chip Core, 02B-2 Chip Node, 02C-1 Data Flow and 02C-2 Data Hub. Final master icon is still undecided; original live VERTEX mark remains untouched.",
+    "filename": "boards/08-chip-stream.jpg"
+  }
+]
