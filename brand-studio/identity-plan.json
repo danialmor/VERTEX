@@ -1,0 +1,613 @@
+{
+  "schema": 1,
+  "approvedOn": "2026-12-23",
+  "stage": "Approved design; staged rollout pending verification",
+  "projects": [
+    {
+      "id": "01",
+      "name": "Project Control",
+      "slug": "project-control",
+      "group": "internal",
+      "activity": 452,
+      "color": "#FC4447",
+      "highlight": "#FC6264",
+      "site": "../msp-bi/"
+    },
+    {
+      "id": "02",
+      "name": "AIDE / Executive Desk",
+      "slug": "executive-desk",
+      "group": "internal",
+      "activity": 141,
+      "color": "#EF5E01",
+      "highlight": "#F2782A",
+      "site": "../aide/"
+    },
+    {
+      "id": "03",
+      "name": "AI",
+      "slug": "ai",
+      "group": "internal",
+      "activity": 97,
+      "color": "#D47800",
+      "highlight": "#DB8E29",
+      "site": "../msp-bi/?ai=1"
+    },
+    {
+      "id": "04",
+      "name": "User Control Panel",
+      "slug": "users-panel",
+      "group": "internal",
+      "activity": 219,
+      "color": "#BF8601",
+      "highlight": "#C9992A",
+      "site": "../admin/"
+    },
+    {
+      "id": "05",
+      "name": "File Manager",
+      "slug": "file-manager",
+      "group": "internal",
+      "activity": 118,
+      "color": "#AA9100",
+      "highlight": "#B8A329",
+      "site": "../files/"
+    },
+    {
+      "id": "06",
+      "name": "Trading",
+      "slug": "trading",
+      "group": "internal",
+      "activity": 98,
+      "color": "#909C00",
+      "highlight": "#A2AC29",
+      "site": "../trading/"
+    },
+    {
+      "id": "07",
+      "name": "Messenger",
+      "slug": "messenger",
+      "group": "internal",
+      "activity": 29,
+      "color": "#61A801",
+      "highlight": "#7AB62A",
+      "site": "../messenger/"
+    },
+    {
+      "id": "08",
+      "name": "Letters & Email",
+      "slug": "mail",
+      "group": "internal",
+      "activity": 20,
+      "color": "#00AF55",
+      "highlight": "#29BC70",
+      "site": "../vmail/"
+    },
+    {
+      "id": "09",
+      "name": "VERTEX Construction",
+      "slug": "construction",
+      "group": "external",
+      "activity": 604,
+      "color": "#01AB84",
+      "highlight": "#2AB898",
+      "site": "https://danialmor.github.io/VERTEX-Configurable-Construction/",
+      "github": "https://github.com/danialmor/VERTEX-Configurable-Construction"
+    },
+    {
+      "id": "10",
+      "name": "VERTEX Design Studio",
+      "slug": "design-studio",
+      "group": "external",
+      "activity": 143,
+      "color": "#02A89E",
+      "highlight": "#2AB6AE",
+      "site": "https://danialmor.github.io/VERTEX-HTML-Design-System/",
+      "github": "https://github.com/danialmor/VERTEX-HTML-Design-System"
+    },
+    {
+      "id": "11",
+      "name": "Dash Project 006",
+      "slug": "dash-006",
+      "group": "external",
+      "activity": 46,
+      "color": "#02A5B3",
+      "highlight": "#2AB3BF",
+      "site": "https://danialmor.github.io/Dash-Project-006/",
+      "github": "https://github.com/danialmor/Dash-Project-006"
+    },
+    {
+      "id": "12",
+      "name": "V-Earth",
+      "slug": "earth",
+      "group": "external",
+      "activity": 15,
+      "color": "#01A2C9",
+      "highlight": "#2AB1D2",
+      "site": "https://danialmor.github.io/V-Earth/",
+      "github": "https://github.com/danialmor/V-Earth"
+    },
+    {
+      "id": "13",
+      "name": "NEXA Material System",
+      "slug": "nexa-materials",
+      "group": "external",
+      "activity": 11,
+      "color": "#009BE6",
+      "highlight": "#29ABEA",
+      "site": "https://danialmor.github.io/nexa-material-system/",
+      "github": "https://github.com/danialmor/nexa-material-system"
+    },
+    {
+      "id": "14",
+      "name": "Theme",
+      "slug": "theme",
+      "group": "external",
+      "activity": 9,
+      "color": "#478FFF",
+      "highlight": "#64A1FF",
+      "site": "https://danialmor.github.io/theme/",
+      "github": "https://github.com/danialmor/theme"
+    },
+    {
+      "id": "15",
+      "name": "VERTEX Intelligence",
+      "slug": "intelligence",
+      "group": "external",
+      "activity": 5,
+      "color": "#7982FF",
+      "highlight": "#8E96FF",
+      "site": "https://danialmor.github.io/VERTEX-Intelligence/",
+      "github": "https://github.com/danialmor/VERTEX-Intelligence"
+    },
+    {
+      "id": "16",
+      "name": "NEXA Mini App",
+      "slug": "nexa-miniapp",
+      "group": "external",
+      "activity": 1,
+      "color": "#9E70FF",
+      "highlight": "#AE87FF",
+      "site": "https://danialmor.github.io/nexa-miniapp/",
+      "github": "https://github.com/danialmor/nexa-miniapp"
+    },
+    {
+      "id": "17",
+      "name": "Dash",
+      "slug": "dash",
+      "group": "external",
+      "activity": 1,
+      "color": "#C05EEF",
+      "highlight": "#CA78F2",
+      "site": "https://danialmor.github.io/Dash/",
+      "github": "https://github.com/danialmor/Dash"
+    }
+  ],
+  "palette": [
+    {
+      "id": "01",
+      "hue": 25,
+      "color": "#FC4447",
+      "highlight": "#FC6264",
+      "ring": "Core"
+    },
+    {
+      "id": "02",
+      "hue": 43,
+      "color": "#EF5E01",
+      "highlight": "#F2782A",
+      "ring": "Core"
+    },
+    {
+      "id": "03",
+      "hue": 61,
+      "color": "#D47800",
+      "highlight": "#DB8E29",
+      "ring": "Core"
+    },
+    {
+      "id": "04",
+      "hue": 79,
+      "color": "#BF8601",
+      "highlight": "#C9992A",
+      "ring": "Core"
+    },
+    {
+      "id": "05",
+      "hue": 97,
+      "color": "#AA9100",
+      "highlight": "#B8A329",
+      "ring": "Core"
+    },
+    {
+      "id": "06",
+      "hue": 115,
+      "color": "#909C00",
+      "highlight": "#A2AC29",
+      "ring": "Core"
+    },
+    {
+      "id": "07",
+      "hue": 133,
+      "color": "#61A801",
+      "highlight": "#7AB62A",
+      "ring": "Core"
+    },
+    {
+      "id": "08",
+      "hue": 151,
+      "color": "#00AF55",
+      "highlight": "#29BC70",
+      "ring": "Core"
+    },
+    {
+      "id": "09",
+      "hue": 169,
+      "color": "#01AB84",
+      "highlight": "#2AB898",
+      "ring": "Core"
+    },
+    {
+      "id": "10",
+      "hue": 187,
+      "color": "#02A89E",
+      "highlight": "#2AB6AE",
+      "ring": "Core"
+    },
+    {
+      "id": "11",
+      "hue": 205,
+      "color": "#02A5B3",
+      "highlight": "#2AB3BF",
+      "ring": "Core"
+    },
+    {
+      "id": "12",
+      "hue": 223,
+      "color": "#01A2C9",
+      "highlight": "#2AB1D2",
+      "ring": "Core"
+    },
+    {
+      "id": "13",
+      "hue": 241,
+      "color": "#009BE6",
+      "highlight": "#29ABEA",
+      "ring": "Core"
+    },
+    {
+      "id": "14",
+      "hue": 259,
+      "color": "#478FFF",
+      "highlight": "#64A1FF",
+      "ring": "Core"
+    },
+    {
+      "id": "15",
+      "hue": 277,
+      "color": "#7982FF",
+      "highlight": "#8E96FF",
+      "ring": "Core"
+    },
+    {
+      "id": "16",
+      "hue": 295,
+      "color": "#9E70FF",
+      "highlight": "#AE87FF",
+      "ring": "Core"
+    },
+    {
+      "id": "17",
+      "hue": 313,
+      "color": "#C05EEF",
+      "highlight": "#CA78F2",
+      "ring": "Core"
+    },
+    {
+      "id": "18",
+      "hue": 331,
+      "color": "#D951CE",
+      "highlight": "#DF6DD6",
+      "ring": "Core"
+    },
+    {
+      "id": "19",
+      "hue": 349,
+      "color": "#EC47A7",
+      "highlight": "#EF64B5",
+      "ring": "Core"
+    },
+    {
+      "id": "20",
+      "hue": 7,
+      "color": "#F8417B",
+      "highlight": "#F95F90",
+      "ring": "Core"
+    },
+    {
+      "id": "21",
+      "hue": 25,
+      "color": "#FD8F91",
+      "highlight": "#FDA1A3",
+      "ring": "Light"
+    },
+    {
+      "id": "22",
+      "hue": 43,
+      "color": "#F59E67",
+      "highlight": "#F7AE7F",
+      "ring": "Light"
+    },
+    {
+      "id": "23",
+      "hue": 61,
+      "color": "#E5AE66",
+      "highlight": "#E9BB7E",
+      "ring": "Light"
+    },
+    {
+      "id": "24",
+      "hue": 79,
+      "color": "#D9B667",
+      "highlight": "#DFC27F",
+      "ring": "Light"
+    },
+    {
+      "id": "25",
+      "hue": 97,
+      "color": "#CCBD66",
+      "highlight": "#D4C87E",
+      "ring": "Light"
+    },
+    {
+      "id": "26",
+      "hue": 115,
+      "color": "#BCC466",
+      "highlight": "#C7CD7E",
+      "ring": "Light"
+    },
+    {
+      "id": "27",
+      "hue": 133,
+      "color": "#A0CB67",
+      "highlight": "#AFD37F",
+      "ring": "Light"
+    },
+    {
+      "id": "28",
+      "hue": 151,
+      "color": "#66CF99",
+      "highlight": "#7ED7A9",
+      "ring": "Light"
+    },
+    {
+      "id": "29",
+      "hue": 169,
+      "color": "#67CDB5",
+      "highlight": "#7FD5C1",
+      "ring": "Light"
+    },
+    {
+      "id": "30",
+      "hue": 187,
+      "color": "#67CBC5",
+      "highlight": "#7FD3CE",
+      "ring": "Light"
+    },
+    {
+      "id": "31",
+      "hue": 205,
+      "color": "#67C9D1",
+      "highlight": "#7FD2D8",
+      "ring": "Light"
+    },
+    {
+      "id": "32",
+      "hue": 223,
+      "color": "#67C7DF",
+      "highlight": "#7FD0E4",
+      "ring": "Light"
+    },
+    {
+      "id": "33",
+      "hue": 241,
+      "color": "#66C3F0",
+      "highlight": "#7ECDF2",
+      "ring": "Light"
+    },
+    {
+      "id": "34",
+      "hue": 259,
+      "color": "#91BCFF",
+      "highlight": "#A3C7FF",
+      "ring": "Light"
+    },
+    {
+      "id": "35",
+      "hue": 277,
+      "color": "#AFB4FF",
+      "highlight": "#BCC0FF",
+      "ring": "Light"
+    },
+    {
+      "id": "36",
+      "hue": 295,
+      "color": "#C5A9FF",
+      "highlight": "#CEB7FF",
+      "ring": "Light"
+    },
+    {
+      "id": "37",
+      "hue": 313,
+      "color": "#D99EF5",
+      "highlight": "#DFAEF7",
+      "ring": "Light"
+    },
+    {
+      "id": "38",
+      "hue": 331,
+      "color": "#E897E2",
+      "highlight": "#ECA8E7",
+      "ring": "Light"
+    },
+    {
+      "id": "39",
+      "hue": 349,
+      "color": "#F491CA",
+      "highlight": "#F6A3D2",
+      "ring": "Light"
+    },
+    {
+      "id": "40",
+      "hue": 7,
+      "color": "#FB8DB0",
+      "highlight": "#FC9FBD",
+      "ring": "Light"
+    },
+    {
+      "id": "41",
+      "hue": 25,
+      "color": "#C37C76",
+      "highlight": "#CD918C",
+      "ring": "Muted"
+    },
+    {
+      "id": "42",
+      "hue": 43,
+      "color": "#C18065",
+      "highlight": "#CB947E",
+      "ring": "Muted"
+    },
+    {
+      "id": "43",
+      "hue": 61,
+      "color": "#BA8557",
+      "highlight": "#C59972",
+      "ring": "Muted"
+    },
+    {
+      "id": "44",
+      "hue": 79,
+      "color": "#B08C4F",
+      "highlight": "#BD9E6B",
+      "ring": "Muted"
+    },
+    {
+      "id": "45",
+      "hue": 97,
+      "color": "#A2924F",
+      "highlight": "#B1A36B",
+      "ring": "Muted"
+    },
+    {
+      "id": "46",
+      "hue": 115,
+      "color": "#909957",
+      "highlight": "#A2A972",
+      "ring": "Muted"
+    },
+    {
+      "id": "47",
+      "hue": 133,
+      "color": "#7C9E64",
+      "highlight": "#91AE7D",
+      "ring": "Muted"
+    },
+    {
+      "id": "48",
+      "hue": 151,
+      "color": "#68A276",
+      "highlight": "#80B18C",
+      "ring": "Muted"
+    },
+    {
+      "id": "49",
+      "hue": 169,
+      "color": "#54A489",
+      "highlight": "#6FB39C",
+      "ring": "Muted"
+    },
+    {
+      "id": "50",
+      "hue": 187,
+      "color": "#45A49B",
+      "highlight": "#63B3AB",
+      "ring": "Muted"
+    },
+    {
+      "id": "51",
+      "hue": 205,
+      "color": "#42A2AC",
+      "highlight": "#60B1B9",
+      "ring": "Muted"
+    },
+    {
+      "id": "52",
+      "hue": 223,
+      "color": "#4C9EBA",
+      "highlight": "#69AEC5",
+      "ring": "Muted"
+    },
+    {
+      "id": "53",
+      "hue": 241,
+      "color": "#5D99C4",
+      "highlight": "#77A9CD",
+      "ring": "Muted"
+    },
+    {
+      "id": "54",
+      "hue": 259,
+      "color": "#7193C9",
+      "highlight": "#88A4D2",
+      "ring": "Muted"
+    },
+    {
+      "id": "55",
+      "hue": 277,
+      "color": "#848DC9",
+      "highlight": "#989FD2",
+      "ring": "Muted"
+    },
+    {
+      "id": "56",
+      "hue": 295,
+      "color": "#9687C4",
+      "highlight": "#A79ACD",
+      "ring": "Muted"
+    },
+    {
+      "id": "57",
+      "hue": 313,
+      "color": "#A682BA",
+      "highlight": "#B496C5",
+      "ring": "Muted"
+    },
+    {
+      "id": "58",
+      "hue": 331,
+      "color": "#B27EAC",
+      "highlight": "#BE93B9",
+      "ring": "Muted"
+    },
+    {
+      "id": "59",
+      "hue": 349,
+      "color": "#BC7B9B",
+      "highlight": "#C790AB",
+      "ring": "Muted"
+    },
+    {
+      "id": "60",
+      "hue": 7,
+      "color": "#C27B89",
+      "highlight": "#CC909C",
+      "ring": "Muted"
+    }
+  ],
+  "notes": [
+    "17 assigned, 18–20 reserved, 21–40 lighter, 41–60 muted; future rings extend without reassigning identities.",
+    "Project Control, AIDE, AI are owner-selected first; other internal then standalone ranked by recorded development activity; dates break ties.",
+    "Main VERTEX brand excluded. Website theme overrides OS appearance. Browser and device shortcuts require separately verified handling."
+  ]
+}

@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.3",
+    "version": "6.62.4",
     "changelog": [
+      {
+        "v": "6.62.4",
+        "date": "1405/10/02",
+        "title": "Brand Studio design record",
+        "items": [
+          "Publish the approved 17-project identity plan, adaptive preview, 60-color system, design history and About; no project identity is migrated by this release."
+        ]
+      },
       {
         "v": "6.62.3",
         "date": "1405/10/02",
@@ -3570,6 +3578,25 @@
       "check": [
         "home/",
         "shared/project-registry.js"
+      ]
+    },
+    {
+      "code": "VX-062",
+      "name": "Brand Studio design record",
+      "platform": "ecosystem",
+      "since": "6.62.4",
+      "status": "live",
+      "desc": "Publish the approved 17-project identity plan, adaptive preview, 60-color system, design history and About; no project identity is migrated by this release.",
+      "files": [
+        "brand-studio/index.html",
+        "brand-studio/identity-plan.js",
+        "brand-studio/identity-plan.json",
+        "brand-studio/archive/2026-12-23.zip"
+      ],
+      "links": [],
+      "check": [
+        "brand-studio/",
+        "brand-studio/identity-plan.json"
       ]
     }
   ],
