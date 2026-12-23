@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#030817">
-<title>{brand} · Twelve Platforms, One Ecosystem</title>
+<title>{brand} · The Universe</title>
 <link rel="icon" data-brand="favicon" href="data:,">
-<script src="../shared/brand.js"></script><script src="../shared/track.js" data-site="site"></script><script src="../shared/auth.js?v=1796430007"></script>
+<script src="../shared/brand.js"></script><script src="../shared/project-registry.js"></script><script src="../shared/track.js" data-site="site"></script><script src="../shared/auth.js?v=1796430007"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{--bg:#030817;--ink:#f4f7ff;--muted:#a7b5d0;--cyan:#08d9ff;--blue:#168bff;--violet:#a855f7;--line:rgba(103,174,255,.24);--glass:rgba(8,24,54,.72);--body:Outfit,Vazirmatn,system-ui,sans-serif}
@@ -36,51 +36,38 @@ a{color:inherit;text-decoration:none}.top{height:76px;display:flex;align-items:c
 .orbit-node svg{width:4cqw;height:4cqw;flex-shrink:0}.orbit-node .tip{position:static;transform:none;opacity:1;white-space:normal;font:600 1.65cqw/1.1 var(--body);max-width:100%;overflow-wrap:anywhere}.orbit-node:hover,.orbit-node:focus-visible{background:#16345d;scale:1.07;outline:1px solid white}
 .pillar{border-color:#397dc9;box-shadow:inset 0 0 18px #168bff22,0 0 14px #a855f722}.nav a:first-child{color:white;border-bottom:1px solid #ffc400}
 @media(max-width:700px){.universe{border-radius:16px}.orbit-node{border-radius:7px}.core-inner small{margin-top:2px}}
+
+/* Compact, unified project directory — existing glass card design. */
+#platforms{padding-block:36px 24px}.section-title #universeTitle{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:0 0 10px}.section-title #universeTitle span{color:var(--ink);font-size:inherit;letter-spacing:inherit;text-transform:none}.section-title #universeCount{font-size:17px;letter-spacing:0;font-weight:500;margin:0 0 5px}.platforms>li{min-width:0}.project-tile .pc{height:auto;min-height:96px;grid-template-columns:48px minmax(0,1fr) 28px}.project-tile .pc b{overflow-wrap:anywhere}.project-tile .pc b i{font:700 14px var(--body);color:var(--c)}.project-tile .pc .state{font-size:10.5px;top:5px;letter-spacing:0}.project-tile .mark svg{display:block}.project-tile .repo-mark{background:#f6f7fb}.project-links{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-height:34px;padding-inline:6px}.project-links a{font-size:12px;color:var(--muted);min-height:34px;display:inline-flex;align-items:center}.project-links a:hover{color:var(--ink)}.project-links a:focus-visible,.pc:focus-visible{outline:3px solid #7fb6ff;outline-offset:2px}.bottom{margin:22px 0 12px;padding:16px 0 8px}.bottom p{display:none}.foot{padding:10px 0 18px}@media(max-width:700px){#platforms{padding-block:24px 12px}.project-tile .pc{grid-template-columns:36px minmax(0,1fr);min-height:90px;padding:10px 7px 17px;gap:7px}.project-tile .pc b{font-size:12px}.project-tile .pc small{font-size:10.5px}.project-tile .pc .state{top:auto;bottom:4px;font-size:9px}.project-tile .pc b i{font-size:12px}.project-links{gap:6px;justify-content:flex-start;padding-inline:2px}.project-links a{font-size:11px;min-height:36px}}
 </style></head>
 <body>
-<header class="top"><a class="brand" href="./"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f15aff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a855f7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc400%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E" alt="VERTEX logo"><b data-brand="name">VERTEX</b></a><nav class="nav"><a href="./">Home</a><a href="#platforms">Platforms</a><a href="#principles">Solutions</a><a href="#about">About</a></nav><div class="actions"><a class="signin" href="../admin/">SIGN IN&nbsp; ↗</a></div></header>
+<header class="top"><a class="brand" href="./"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f15aff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a855f7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc400%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E" alt="VERTEX logo"><b data-brand="name">VERTEX</b></a><nav class="nav"><a href="./">Home</a><a href="#platforms">Platforms</a><a href="#about">About</a></nav><div class="actions"><a class="signin" href="../admin/">SIGN IN&nbsp; ↗</a></div></header>
 <main class="wrap">
-<section class="hero">
- <div class="hero-copy"><span class="eyebrow">A connected digital universe</span><h1>TWELVE PLATFORMS.<br><span class="gradient">ONE ECOSYSTEM.</span></h1><p>A unified ecosystem of intelligent platforms to build, manage and grow your digital world. One identity, one secure data core, and one seamless flow across every platform.</p><div class="hero-cta"><a class="primary" href="#platforms">Explore the ecosystem&nbsp; →</a><a class="outline" href="../admin/">Enter your workspace</a></div></div>
- <div class="universe" aria-label="VERTEX ecosystem hub"><div class="planet"></div><div class="orbit"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="core"><div class="core-inner"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f15aff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a855f7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc400%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2019%20Q9%2014%2016%2014%20H84%20Q91%2014%2088%2020%20L54%2082%20Q50%2089%2046%2082%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E" alt="VERTEX logo"><b data-brand="name">VERTEX</b><small>CONNECTED CORE</small></div></div><div id="orbitNodes"></div></div>
-</section>
-<section class="pillars" id="principles">
- <article class="pillar" style="--c:#14cfff"><span class="symbol">◉</span><div><b>ONE IDENTITY</b><small>One sign-in and one personal identity across platforms.</small></div></article>
- <article class="pillar" style="--c:#b76cff"><span class="symbol">▤</span><div><b>ONE DATA CORE</b><small>Your data, securely organized and separated by subscription.</small></div></article>
- <article class="pillar" style="--c:#26e7c5"><span class="symbol">ϟ</span><div><b>ONE FLOW</b><small>Connected workflows keep every action and document in context.</small></div></article>
-</section>
-<section id="platforms"><div class="section-title"><span>THE VERTEX UNIVERSE</span><h2>OUR 12 PLATFORMS</h2><p>One connected ecosystem. Twelve specialized workspaces.</p></div><ul class="platforms" id="platformGrid" style="list-style:none;margin:0;padding:0"></ul></section>
+<section id="platforms"><div class="section-title"><h1 id="universeTitle">The <span data-brand="name">VERTEX</span> Universe</h1><h2 id="universeCount">Projects and platforms</h2><p>Open your workspace or visit its GitHub repository.</p></div><ul class="platforms" id="platformGrid" style="list-style:none;margin:0;padding:0"></ul></section>
 <section class="bottom" id="about"><strong><span data-brand="name">VERTEX</span> ECOSYSTEM</strong><p>SMARTER · MORE CONNECTED · BUILT TOGETHER</p><a class="outline" href="../admin/">SIGN IN TO VERTEX</a></section>
 <footer class="foot"><span data-brand="motto">WHERE EVERY LINE MEETS</span> · <span data-brand="name">VERTEX</span> © <span id="year"></span></footer>
 </main>
 <script>
 (function(){
 'use strict';
-var P=BRAND.platforms||[],grid=document.getElementById('platformGrid'),orbit=document.getElementById('orbitNodes');
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-P.forEach(function(p,i){
- var angle=(-90+i*30)*Math.PI/180,x=50+39*Math.cos(angle),y=50+38*Math.sin(angle);
- var n=document.createElement(p.href?'a':'button');if(p.href)n.href=p.href;else n.type='button';
- n.className='orbit-node';n.style.cssText='left:'+x+'%;top:'+y+'%;--c:'+p.color+';transform:translate(-50%,-50%)';n.innerHTML=BRAND.mark(p.slug,44);var numeral=document.createElement("span");numeral.textContent=p.n;n.appendChild(numeral);
- var tip=document.createElement('span');tip.className='tip';tip.textContent=p.en;n.appendChild(tip);n.setAttribute('aria-label',p.n+' — '+p.en);orbit.appendChild(n);
- var tag=p.href?'a':'div',mark=BRAND.mark(p.slug,44);
- grid.insertAdjacentHTML('beforeend','<li><'+tag+' class="pc'+(p.href?' live':'')+'"'+(p.href?' href="'+esc(p.href)+'"':'')+' style="--c:'+p.color+'"><span class="mark">'+mark+'</span><span><b><i>'+p.n+'</i> — '+esc(p.en)+'</b><small>'+esc(p.desc_en)+'</small></span><span class="arrow">↗</span><span class="state">'+(p.href?'LIVE':'PLANNED')+'</span></'+tag+'></li>');
+const P=(BRAND.platforms||[]).filter(p=>p.href),grid=document.getElementById('platformGrid');
+const refs={'project-control':'msp-bi','ai':'ai','messenger':'messenger','users-panel':'admin','executive-desk':'aide','mail':'vmail','file-manager':'files','trading':'trading'};
+const root='https://github.com/danialmor/VERTEX/tree/main/';
+const entries=P.map(p=>({name:p.en,description:p.desc_en,color:p.color,mark:BRAND.mark(p.slug,44),href:p.href,standalone:p.slug==='executive-desk'?'https://danialmor.github.io/aide/':null,github:p.slug==='executive-desk'?'https://github.com/danialmor/aide':root+refs[p.slug],platform:p,external:p.slug==='executive-desk'}));
+for(const p of (window.VXProjectRegistry||[]))entries.push({name:p.name,description:p.description,color:p.color,mark:p.svg,href:p.site,github:p.github,external:true,iconId:p.id});
+document.getElementById('universeCount').textContent=entries.length+' projects and platforms';
+const AU=window.VX_AUTH,ss=AU&&AU.STATIC?AU.session():null;
+entries.forEach((p,i)=>{
+ let li=document.createElement('li');li.className='project-tile';
+ let card=document.createElement('a');card.className='pc live';card.style.setProperty('--c',p.color);card.href=p.href;card.setAttribute('aria-label','Open '+p.name+' website');
+ if(p.platform&&AU&&AU.STATIC){if(!ss)card.href='../admin/?next='+encodeURIComponent(card.href);else if(!AU.allowed(p.platform.slug,ss)){card.removeAttribute('href');card.classList.add('vxno');card.setAttribute('aria-disabled','true');card.title='Access restricted'}}
+ let mark=document.createElement('span');mark.className='mark'+(p.iconId?' repo-mark':'');mark.innerHTML=p.mark;let body=document.createElement('span'),title=document.createElement('b'),num=document.createElement('i'),desc=document.createElement('small');
+ num.textContent=String(i+1).padStart(2,'0');title.append(num,document.createTextNode(' — '+p.name));desc.textContent=p.description;body.append(title,desc);let arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');let state=document.createElement('span');state.className='state';state.textContent=p.platform?'Platform':'Project';card.append(mark,body,arrow,state);li.append(card);
+ let links=document.createElement('div');links.className='project-links';let repo=document.createElement('a');repo.href=p.github;repo.target='_blank';repo.rel='noopener noreferrer';repo.textContent='GitHub ↗';repo.setAttribute('aria-label','Open '+p.name+' GitHub repository');links.append(repo);if(p.standalone){const a=document.createElement('a');a.href=p.standalone;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Standalone website ↗';links.append(a)}li.append(links);grid.append(li);
 });
 document.getElementById('year').textContent=new Date().getFullYear();
-var AU=window.VX_AUTH,ss=AU&&AU.STATIC?AU.session():null;
-if(AU&&AU.STATIC){
- var links=[].slice.call(document.querySelectorAll('#platformGrid a.pc,#orbitNodes a.orbit-node'));
- links.forEach(function(el){var href=el.getAttribute('href')||'',p=P.filter(function(x){return x.href&&(href===x.href||el.href===new URL(x.href,location.href).href)})[0];if(!p)return;
-  if(!ss)el.href='../admin/?next='+encodeURIComponent(el.href);
-  else if(!AU.allowed(p.slug,ss)){el.removeAttribute('href');el.classList.add('vxno');el.setAttribute('aria-disabled','true');el.title='Access restricted'}
- });
- var si=document.querySelector('.signin'),cta=document.querySelector('.hero-cta .outline');
- if(ss){if(si){si.textContent=ss.u+' · SIGN OUT';si.href='#';si.onclick=function(e){e.preventDefault();AU.logout()}}if(cta){cta.textContent='MY WORKSPACE';cta.href='#platforms'}
-  var denied=(location.search.match(/[?&]denied=([^&]+)/)||[])[1],msg=denied?'You do not have access to that platform.':'Signed in as '+ss.u+(ss.role==='admin'?' · Ecosystem administrator':' · '+(ss.sites||[]).length+' workspace(s)');
-  var s=document.getElementById('platforms');s.insertAdjacentHTML('afterend','<p class="vxwho'+(denied?' dn':'')+'">'+esc(msg)+'</p>');
- }
-}
-})();
+if(AU&&AU.STATIC&&ss){const si=document.querySelector('.signin');if(si){si.textContent=ss.u+' · SIGN OUT';si.href='#';si.onclick=e=>{e.preventDefault();AU.logout()}}const who=document.createElement('p');who.className='vxwho';who.textContent='Signed in as '+ss.u+(ss.role==='admin'?' · Ecosystem administrator':' · '+(ss.sites||[]).length+' workspace(s)');document.getElementById('platforms').insertAdjacentElement('afterend',who)}
+})()
 </script>
 <script>
 /* Homepage selection is centrally controlled from the ecosystem control panel. */

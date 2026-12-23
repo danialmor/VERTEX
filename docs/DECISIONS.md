@@ -34,3 +34,6 @@ Each entry: date · decision · reason. Do not reverse without the owner's appro
 Owner chose to keep uploaded Excel data (schedules, project information, delay reports with names) in `msp-bi/data/store/` of the public repo, after being told it is visible to everyone and hard to remove from history. Writes need a fine-grained token entered per device. Revisit when the hub server is live.
 
 - **2026-12-02** · Owner approved V3 as the root promotional landing. Focus on MSP-BI, field reporting, intelligence and future ecosystem. Preserve existing signed-in routing, the unified login, and noindex pending a separate public-indexing decision. Three-project free access is a planned offer, not an entitlement change in this release.
+
+
+- **2026-12-23** · Owner requested the existing `home/` become The VERTEX Universe: a unified numbered directory of available ecosystem workspaces and first-party public GitHub Pages. Remove the introductory hero/orbit and principles on this page; keep the root marketing landing, original VERTEX brand, platform access rules and stable identities. Directory display ordinals are distinct from existing Brand Studio icon IDs. Exclude private links, forks and repositories without a confirmed entry page. Use `shared/project-registry.js` for the public independent-project catalogue, to be integrated with Brand Studio.

@@ -192,3 +192,7 @@ The root `index.html` is the approved English-first long-scroll dark marketing p
 
 ## Messenger color exception (owner approved 2026-12-05)
 Messenger dark mode retains soft navy and blue-gray surfaces rather than pure black, including when the shared Theme project selects Obsidian or Onyx. Individual single-color outline icons may use coordinated semantic accent colors. This exception is limited to Messenger; other platforms retain the shared theme behavior.
+
+
+## Home directory exception (owner approved 2026-12-23)
+The existing `home/index.html` is a compact Universe directory, not the promotional root landing. It lists the active ecosystem workspaces and first-party public GitHub Pages together, using the existing colored glass card design. The visible list uses sequential Latin digits; preserve each existing platform's internal Roman identifiers and standalone project's permanent numbered mark. Cards link to the workspace/site, with a separate GitHub link. Hide unpublished/private/forked projects; never expose private repository metadata via public static assets. Keep the existing top navigation and sign-in behavior; do not change the original VERTEX logo or root promotional landing.
