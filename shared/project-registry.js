@@ -14,9 +14,9 @@
     "id": "03",
     "slug": "design-studio",
     "name": "VERTEX Design Studio",
-    "description": "Responsive HTML design system · repository available",
+    "description": "Responsive HTML design system",
     "github": "https://github.com/danialmor/VERTEX-HTML-Design-System",
-    "site": null,
+    "site": "https://danialmor.github.io/VERTEX-HTML-Design-System/",
     "color": "#FFBF00",
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">VERTEX-HTML-Design-System · 03</title><defs><linearGradient id=\"v\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop stop-color=\"#292A32\"/><stop offset=\"1\" stop-color=\"#101117\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" x2=\".28\" y1=\"0\" y2=\"1\"><stop stop-color=\"#FFE175\"/><stop offset=\"1\" stop-color=\"#FFBF00\"/></linearGradient></defs><path d=\"M12 26 H27 Q32 26 35 31 L50 59 L65 31 Q68 26 73 26 H88 L59 77 Q55 83 50 83 Q45 83 41 77 Z\" fill=\"url(#v)\" stroke=\"#555862\" stroke-width=\".28\"/><path d=\"M38.5 26 H61.5 Q65.1 26 63.8 29.5 L52.0 50.8 Q50 54.3 48 50.8 L36.2 29.5 Q34.9 26 38.5 26 Z\" fill=\"url(#c)\"/><text x=\"50\" y=\"35\" dy=\".32em\" font-family=\"system-ui,Arial,sans-serif\" font-size=\"9\" font-weight=\"650\" font-variant-numeric=\"tabular-nums\" text-anchor=\"middle\" fill=\"#08090B\">03</text></svg>\n"
   },
