@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.18",
+    "version": "6.62.19",
     "changelog": [
+      {
+        "v": "6.62.19",
+        "date": "1405/10/03",
+        "title": "Adaptive File Manager identity 05",
+        "items": [
+          "Apply approved File Manager 05 identity to its local sign-in, header, favicon and install metadata with dark and light variants; preserve authorization and other platforms."
+        ]
+      },
       {
         "v": "6.62.18",
         "date": "1405/10/03",
@@ -2257,9 +2265,17 @@
       ]
     },
     "file-manager": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "files/",
       "changelog": [
+        {
+          "v": "1.0.1",
+          "date": "1405/10/03",
+          "title": "Adaptive File Manager identity 05",
+          "items": [
+            "Apply approved File Manager 05 identity to its local sign-in, header, favicon and install metadata with dark and light variants; preserve authorization and other platforms."
+          ]
+        },
         {
           "v": "1.0.0",
           "date": "1405/08/26",
@@ -4057,6 +4073,39 @@
       "links": [],
       "check": [
         "shared/ai/ai.js"
+      ]
+    },
+    {
+      "code": "VX-074",
+      "name": "Adaptive File Manager identity",
+      "platform": "file-manager",
+      "since": "1.0.1",
+      "status": "live",
+      "desc": "Apply approved File Manager 05 identity to its local sign-in, header, favicon and install metadata with dark and light variants; preserve authorization and other platforms.",
+      "files": [
+        "shared/brand.js",
+        "shared/files-icon.js",
+        "files/index.html",
+        "files/manifest.webmanifest",
+        "files/branding/light.svg",
+        "files/branding/dark.svg",
+        "files/branding/fallback.svg",
+        "files/branding/icon-180.png",
+        "files/branding/icon-192.png",
+        "files/branding/icon-512.png"
+      ],
+      "links": [],
+      "check": [
+        "shared/brand.js",
+        "shared/files-icon.js",
+        "files/index.html",
+        "files/manifest.webmanifest",
+        "files/branding/light.svg",
+        "files/branding/dark.svg",
+        "files/branding/fallback.svg",
+        "files/branding/icon-180.png",
+        "files/branding/icon-192.png",
+        "files/branding/icon-512.png"
       ]
     }
   ],
