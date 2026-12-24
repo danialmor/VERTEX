@@ -128,3 +128,9 @@ the design decisions and anything that speeds up the next session.**
 - Dates audit: templates used fixed demo 'today' (Oct/Nov 2026). Now real today/now in Semana (now line real-time), Recurrencia, Estadia, Parangon, Rueda, Epoca, Franjas, Vencimientos (current month), Lunario (current month), Turno (+ browser time zone). Shamsi in templates (fa.js): conversion now runs before translation, case-insensitive, day ranges (4 – 6 Dec), Spanish 'de' forms, and split month/year headers. g2j verified against Intl for 2020–2031 (0 mismatches). Still Gregorian: day-number grids inside Lunario/Vencimientos/Rueda/Recurrencia/Parangon month grids, Epoca year view; Solape shows its sample .ics week; Itinerario/Convite are fixed sample plans.
 - Availability: preset buttons (Weekdays 10–12 & 14–16, Copy Monday → Fri, Clear all with confirm) moved to the page top bar beside Block dates; grid hint removed (now the heading's tooltip). Guide tooltips no longer attach to <main> (they piled up across pages).
 - Solape: hint footer hidden, frame tightened (fits 720px). CEO page: thin subtle scrollbar; none inside the Aide preview frame.
+
+
+## 2026-12-24 — Approved AIDE numbered identity 02
+- Use the approved orange #EF5E01 / #F2782A; graphite V on light and silver V on dark. Existing header mark remains the same menu control; a route-relative theme observer changes only its visual asset and the favicon. The static 180px Apple touch icon and 192px/512px maskable icons are dedicated to AIDE; iPad OS controls installed shortcut appearance and Favorites separately.
+- Added dedicated links in both standalone index and CEO view; manifest is linked only from the secretary entry and existing name/scope/start URL preserved. Account, SSO, data and calendar functions are unchanged. VERTEX mirror is copied by the existing workflow, not edited directly.
+- Source syntax and theme-state fixture tested; actual iPad visual confirmation remains pending.
