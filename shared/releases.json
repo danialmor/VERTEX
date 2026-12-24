@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.26",
+    "version": "6.62.27",
     "changelog": [
+      {
+        "v": "6.62.27",
+        "date": "1405/10/03",
+        "title": "Verified project identity rollout",
+        "items": [
+          "Record all 17 published project identities, 34 matching source assets and Pages receipts in Brand Studio. Keep the approved palette, reserved slots, mother logo and existing project access unchanged."
+        ]
+      },
       {
         "v": "6.62.26",
         "date": "1405/10/03",
@@ -4348,6 +4356,23 @@
       "links": [],
       "check": [
         "home/index.html"
+      ]
+    },
+    {
+      "code": "VX-082",
+      "name": "Numbered project identity rollout audit",
+      "platform": "ecosystem",
+      "since": "6.62.27",
+      "status": "live",
+      "desc": "Record all 17 published project identities, 34 matching source assets and Pages receipts in Brand Studio. Keep the approved palette, reserved slots, mother logo and existing project access unchanged.",
+      "files": [
+        "brand-studio/index.html",
+        "brand-studio/rollout-audit.html"
+      ],
+      "links": [],
+      "check": [
+        "brand-studio/index.html",
+        "brand-studio/rollout-audit.html"
       ]
     }
   ],
