@@ -1,8 +1,24 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.12",
+    "version": "6.62.14",
     "changelog": [
+      {
+        "v": "6.62.14",
+        "date": "1405/10/03",
+        "title": "VERTEX AI adaptive identity 03",
+        "items": [
+          "Use the dedicated AI 03 mark, header and tab title, favicon, manifest and touch icons while preserving the existing full assistant context."
+        ]
+      },
+      {
+        "v": "6.62.13",
+        "date": "1405/10/03",
+        "title": "Adaptive identity 02",
+        "items": [
+          "Apply approved AIDE orange icons in source and VERTEX mirror; preserve VERTEX integration hooks."
+        ]
+      },
       {
         "v": "6.62.12",
         "date": "1405/10/03",
@@ -2111,9 +2127,17 @@
       ]
     },
     "executive-desk": {
-      "version": "1.39.1",
+      "version": "1.39.2",
       "path": "aide/",
       "changelog": [
+        {
+          "v": "1.39.2",
+          "date": "1405/10/03",
+          "title": "Adaptive identity 02",
+          "items": [
+            "Apply approved AIDE orange icons in source and VERTEX mirror; preserve VERTEX integration hooks."
+          ]
+        },
         {
           "v": "1.39.1",
           "date": "1405/09/10",
@@ -2221,9 +2245,17 @@
       ]
     },
     "ai": {
-      "version": "1.5.3",
+      "version": "1.5.4",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.5.4",
+          "date": "1405/10/03",
+          "title": "VERTEX AI adaptive identity 03",
+          "items": [
+            "Use the dedicated AI 03 mark, header and tab title, favicon, manifest and touch icons while preserving the existing full assistant context."
+          ]
+        },
         {
           "v": "1.5.3",
           "date": "1405/10/03",
@@ -3824,6 +3856,60 @@
       "check": [
         ".github/workflows/sync-aide.yml",
         "tools/sync_aide_integration.py"
+      ]
+    },
+    {
+      "code": "AD-007",
+      "name": "Adaptive AIDE identity",
+      "platform": "executive-desk",
+      "since": "1.39.2",
+      "status": "live",
+      "desc": "Apply approved AIDE orange icons in source and VERTEX mirror; preserve VERTEX integration hooks.",
+      "files": [
+        "aide/icons/icon-theme.js",
+        "aide/icons/light.svg",
+        "aide/icons/dark.svg",
+        "aide/icons/icon-180.png",
+        "aide/manifest.webmanifest"
+      ],
+      "links": [],
+      "check": [
+        "aide/icons/icon-theme.js",
+        "aide/icons/light.svg",
+        "aide/icons/dark.svg",
+        "aide/icons/icon-180.png",
+        "aide/manifest.webmanifest"
+      ]
+    },
+    {
+      "code": "VX-069",
+      "name": "Adaptive VERTEX AI identity",
+      "platform": "ai",
+      "since": "1.5.4",
+      "status": "live",
+      "desc": "Use the dedicated AI 03 mark, header and tab title, favicon, manifest and touch icons while preserving the existing full assistant context.",
+      "files": [
+        "shared/brand.js",
+        "shared/ai-icon.js",
+        "ai/index.html",
+        "ai/manifest.webmanifest",
+        "ai/branding/light.svg",
+        "ai/branding/dark.svg",
+        "ai/branding/icon-180.png",
+        "ai/branding/icon-192.png",
+        "ai/branding/icon-512.png"
+      ],
+      "links": [],
+      "check": [
+        "shared/brand.js",
+        "shared/ai-icon.js",
+        "ai/index.html",
+        "ai/manifest.webmanifest",
+        "ai/branding/light.svg",
+        "ai/branding/dark.svg",
+        "ai/branding/icon-180.png",
+        "ai/branding/icon-192.png",
+        "ai/branding/icon-512.png"
       ]
     }
   ],

@@ -88,5 +88,13 @@
     pcScript.src = base + 'shared/project-icon.js?v=01-v1';
     document.head.appendChild(pcScript);
   }
+  // VX-069: dedicated AI 03 identity, including the legacy full assistant query.
+  var aiRoot = new URL('ai/',base);
+  if(location.origin===aiRoot.origin &&
+    ((location.pathname===aiRoot.pathname||location.pathname===aiRoot.pathname+'index.html')||
+    (location.pathname.startsWith(pcRoot.pathname)&&pcQuery.get('ai')==='1'&&!pcQuery.has('app')))){
+    var aiScript=document.createElement('script');
+    aiScript.src=base+'shared/ai-icon.js?v=03-v1';document.head.appendChild(aiScript);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();
