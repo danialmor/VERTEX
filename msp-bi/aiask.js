@@ -70,7 +70,7 @@
     var wk = week(), dn = Math.floor(Date.now() / D), pl = sc ? P.filter(function (p) { return p.code === sc }) : P.length <= 3 ? P : [0, 1, 2].map(function (i) { return P[(dn * 3 + i) % P.length] });   /* someone on many projects (e.g. design manager): 3 projects a day, rotating, each question names its project */
     /* VX-166 real and data-based: a weekly question is asked for a project only when that project's schedule makes it relevant; never without a project (except the dashboard suggestion) */
     TPL.forEach(function (t) { if (DOC.tpl[t.id] !== 'on') return; (t.id === 't-dash' ? [{ code: '', n: '' }] : pl.filter(function (p) { return p.code && need(t.id, p.code) })).forEach(function (p) { var id = 'w:' + t.id + ':' + (p.code || 'all') + ':' + wk, it = DOC.q[id]; if (done[id] || (it && it.ans && it.ans[M.u] != null)) return; out.push({ k: 'tpl', id: id, t: t, p: p }) }) });
-    out = out.concat(dataQ()); out = FOUND.map(function (x) { return { k: 'found', id: 'f:' + x.id, x: x } }).concat(out);
+    out = out.concat(dataQ()); out = FOUND.filter(function (x,i,a) { return foundEligible(x) && a.findIndex(function(y){return foundKey(y)===foundKey(x)})===i; }).map(function (x) { return { k: 'found', id: 'f:' + x.id, x: x } }).concat(out);
     return out.slice(0, 12);
   }
 
@@ -115,13 +115,17 @@
       + (free ? '<div class="aqf"><input class="aqin" placeholder="Or write your answer…" autocomplete="off" aria-label="Your answer"><button type="button" class="aqb pri" data-aqa="send">Send</button></div>' : '')
       + '<div class="aqx"><button type="button" class="aql" data-aqa="voice">🎙 Answer by voice</button><button type="button" class="aql" data-aqa="skip">Skip</button></div></div>';
   }
-  function slot() { var b = document.getElementById('vxai'); if (!b) return null; var w = b.querySelector('.welcome .aqone'), lg = b.querySelector('.welcome'), lo = b.querySelector('.aqone.inlog');
-    /* the start page is hidden (small panel on the dashboard, or a chat is open): show the same one-by-one card at the end of the conversation */
-    if (w && lg && lg.offsetParent) { if (lo) lo.remove(); return w }
-    var U = window.VXAI_UI, log = U && U.log(); if (!log) return w; if (!lo) { lo = document.createElement('div'); lo.className = 'aqone inlog'; lo.innerHTML = ''; log.appendChild(lo) } else if (lo !== log.lastElementChild && !lo.firstChild) log.appendChild(lo); return lo }
+  function slot() {
+    var b = document.getElementById('vxai'); if (!b) { currentFoundKey=''; return null; }
+    var lo=b.querySelector('.aqone.inlog'); if(lo)lo.remove();
+    var w=b.querySelector('.welcome .aqone'), lg=b.querySelector('.welcome');
+    var valid=b.classList.contains('open')&&!b.classList.contains('has')&&!b.querySelector('.log .m.u,.log .m.a')&&w&&lg&&lg.offsetParent;
+    if(!valid){currentFoundKey='';return null;}return w;
+  }
   function paint() {
-    var s = slot(); if (!s) return; var def = s.classList.contains('inlog') ? null : s.parentNode.querySelector('.aqdef'), x = Q[I];
+    var s = slot(); if (!s) return; var def = s.parentNode.querySelector('.aqdef'), x = Q[I];
     if (FLASH) { s.innerHTML = '<div class="aqc aqok">' + esc(FLASH) + '</div>'; if (def) def.hidden = true; return }
+    while(x && x.k==='found' && !foundEligible(x.x)) x=Q[++I]; if(x&&x.k==='found') foundShow(x.x); else currentFoundKey='';
     s.innerHTML = x ? card(x) : ''; if (def) def.hidden = !!x;
   }
   function next(msg) { FLASH = msg || ''; paint(); setTimeout(function () { FLASH = ''; I++; paint() }, msg ? 1100 : 0) }
@@ -137,7 +141,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('aqin')) { e.preventDefault(); sendFree(e.target.closest('.aqf')) } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-aqa]'); if (!b || !b.closest('.aqone')) return; var x = Q[I]; if (!x) return; e.preventDefault(); var k = b.dataset.aqa;
-    if (k === 'seen' || k === 'more') { var sn = {}; try { sn = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (er) { } sn[x.x.id] = 1; try { localStorage.setItem('vxFoundSeen', JSON.stringify(sn)) } catch (er) { } FOUND = FOUND.filter(function (y) { return y.id !== x.x.id }); if (k === 'more' && window.VXAI_UI) { var U = VXAI_UI, bx = U.box && U.box(); try { var ta = document.querySelector('#vxai form textarea'); if (ta) { ta.value = x.x.q; ta.form.requestSubmit() } } catch (er) { } } return next() }
+    if (k === 'seen' || k === 'more') { var sn = {}; try { sn = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (er) { } sn[x.x.id] = 1; try { localStorage.setItem('vxFoundSeen', JSON.stringify(sn)) } catch (er) { } FOUND = FOUND.filter(function (y) { return y.id !== x.x.id }); if (k === 'more' && window.VXAI_UI) { var U = VXAI_UI, bx = U.box && U.box(); try { var ta = document.querySelector('#vxai form textarea'); if (ta) { ta.value = x.x.q; ta.form.requestSubmit() } } catch (er) { } } currentFoundKey=''; Q.splice(I,1); N0=Q.length; paint(); return; }
     if (k === 'send') return sendFree(b.closest('.aqf'));
     if (k === 'skip') { mark(x.id); return next() }
     if (k === 'ok' || k === 'no-tpl') { return save(function (d) { d.tpl = d.tpl || {}; d.tpl[x.t.id] = k === 'ok' ? 'on' : 'off' }).then(function () { next(k === 'ok' ? '✓ Added — the team will be asked weekly' : 'Removed from the proposals') }) }
@@ -184,13 +188,20 @@
   /* ── VX-162 answers found later: questions a user asked that the AI could not answer (ai-log na:1) are retried with the full data;
      when the answer is found it is saved and shown to that same user in a green card: "V found the answer to your question". */
   var FOUND = [];
+  var currentFoundKey = '', presentedFound = new Set();
+  function foundScope() { var S = sess(); return encodeURIComponent(String(S.tc || '') + '|' + String(S.u || S.name || '')); }
+  function foundKey(x) { return foundScope() + ':' + String(x.id) + ':' + String(x.ft || x.t || 0); }
+  function foundPresented(x) { var key = foundKey(x); if (key === currentFoundKey) return false; if (presentedFound.has(key)) return true; try { var a = JSON.parse(localStorage.getItem('vxFoundPresented:' + foundScope()) || '[]'); return Array.isArray(a) && a.indexOf(key) >= 0; } catch (e) { return false; } }
+  function foundShow(x) { var key = foundKey(x); currentFoundKey = key; presentedFound.add(key); try { var sk = 'vxFoundPresented:' + foundScope(), a = JSON.parse(localStorage.getItem(sk) || '[]'); if (!Array.isArray(a)) a = []; if (a.indexOf(key) < 0) { a.push(key); localStorage.setItem(sk, JSON.stringify(a.slice(-200))); } } catch (e) { } }
+  function foundAck(x) { try { var a = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}'); return !!(a && Object.prototype.hasOwnProperty.call(a, x.id) && a[x.id]); } catch (e) { return false; } }
+  function foundEligible(x) { return x && x.u === me().u && x.na === 3 && x.fa && !foundAck(x) && !foundPresented(x); }
   function findPull() { var c = C(), M = me(); if (!c || !c.getDoc) return Promise.resolve();
     return c.getDoc('ai-log').then(function (d) { var L = (d && d.items) || [], seen = {}; try { seen = JSON.parse(localStorage.getItem('vxFoundSeen') || '{}') } catch (e) { }
       FOUND = L.filter(function (x) { return x.u === M.u && x.na === 3 && x.fa && !seen[x.id] });
       var todo = L.filter(function (x) { return x.u === M.u && x.na === 1 && Date.now() - x.t < 30 * D && !localStorage.getItem('vxFindTry:' + x.id + ':' + day()) }).slice(-2);
       todo.forEach(function (x) { try { localStorage.setItem('vxFindTry:' + x.id + ':' + day(), 1) } catch (e) { } if (!window.VXAI || !VXAI.ask || localStorage.getItem('vxAisNoAI') === '1') return;
         VXAI.ask(x.q, 'This question was asked earlier and could not be answered. Look again carefully through ALL the data below (every project, matching activities, baseline). If the data now answers it, answer briefly in the language of the question. If it still does not, reply exactly NOANSWER.', { max: 600 }).then(function (a) { a = String(a || '').trim(); if (!a || /NOANSWER|موجود نیست|not available|ثبت نشده/i.test(a)) return;
-          var c2 = C(); return c2.getDoc('ai-log').then(function (d2) { (d2.items || []).forEach(function (y) { if (y.id === x.id) { y.na = 3; y.fa = a.slice(0, 1500); y.ft = Date.now() } }); return c2.putDoc('ai-log', { t: Date.now(), items: d2.items }, d2.t || 0) }).then(function () { x.na = 3; x.fa = a; FOUND.push(x); Q.unshift({ k: 'found', id: 'f:' + x.id, x: x }); N0++; if (I > 0) I = 0; paint() }) }).catch(function () { }) }) }).catch(function () { }) }
+          var c2 = C(); return c2.getDoc('ai-log').then(function (d2) { (d2.items || []).forEach(function (y) { if (y.id === x.id) { y.na = 3; y.fa = a.slice(0, 1500); y.ft = x.ft = Date.now() } }); return c2.putDoc('ai-log', { t: Date.now(), items: d2.items }, d2.t || 0) }).then(function () { x.na = 3; x.fa = a; x.ft=x.ft||Date.now(); FOUND.push(x); Q=build(); I=0; N0=Q.length; paint() }) }).catch(function () { }) }) }).catch(function () { }) }
 
   /* ── VX-164 project digest: every project's schedule is read ONCE per data change (no AI needed) into a per-discipline summary,
      saved online (msp-ai-dig) and given to the AI with every question — so "which project is nearest to MEP / finishing / facade" is answerable. */
@@ -236,9 +247,9 @@
   setTimeout(function () { var b = window.VX_CTX; if (typeof b !== 'function') return; window.VX_CTX = function (q) { var a = ''; try { a = b(q) } catch (e) { } var w = ''; try { w = window.VXWX && VXWX.brief ? VXWX.brief() : '' } catch (e) { } var hx = ''; try { if (window.VXHEALTH && /(درصد|صفر|پیشرفت|مشکل|اشتباه|غلط|فایل|نسخه|چرا|percent|progress|zero|wrong|file|why|snapshot)/i.test(q || '')) hx = '\n' + VXHEALTH.text() } catch (e) { } var x2 = ''; try { x2 = hx + digText() + crossCtx(q) + baseNote() + fixText() } catch (e) { } return a + x2 + teamText() + w } }, 3500);
 
   /* start: whenever the AI page opens, load the queue */
-  function watch() { var bx = document.getElementById('vxai'); if (!bx) return setTimeout(watch, 1500); var was = bx.classList.contains('open'); if (was) refresh();
+  function watch() { var bx = document.getElementById('vxai'); if (!bx) return setTimeout(watch, 1500); var was = bx.classList.contains('open'), wasWelcome=was&&!bx.classList.contains('has'); if (was) refresh();
     new MutationObserver(function () { var s = slot(); if (s && !s.firstChild && (Q[I] || FLASH)) paint() }).observe(bx, { childList: true, subtree: true });
-    new MutationObserver(function () { var o = bx.classList.contains('open'); if (o && !was) refresh(); was = o }).observe(bx, { attributes: true, attributeFilter: ['class'] }) }
+    new MutationObserver(function () { var o=bx.classList.contains('open'), welcome=o&&!bx.classList.contains('has'); if(o&&!was) refresh(); else if(welcome&&!wasWelcome){Q=build();I=0;N0=Q.length;paint();} else if(!welcome) slot(); was=o;wasWelcome=welcome }).observe(bx, { attributes: true, attributeFilter: ['class'] }) }
   setTimeout(watch, 1500);
   var st = document.createElement('style'); st.textContent = '#vxai .aqone:empty{display:none}#vxai .aqone{width:100%;max-width:min(560px,100%);margin:6px 0 0;text-align:start;box-sizing:border-box;min-width:0}#vxai .aqone *{box-sizing:border-box}#vxai .welcome .aqone{margin-inline:0}#vxai .aqone.inlog{margin:10px auto}'
     + '#vxai .aqc{border:1px solid color-mix(in srgb,var(--tm-lav,#6b45d6) 40%,var(--line,#ddd));background:color-mix(in srgb,var(--tm-lav,#6b45d6) 6%,var(--card,#fff));border-radius:20px;padding:14px 16px;display:grid;gap:8px;animation:aqIn .25s ease-out}'

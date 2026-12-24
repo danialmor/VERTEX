@@ -514,7 +514,7 @@ html[dir=rtl] #vxai{direction:rtl}
   }
 
   const btn = box.querySelector('form button[type=submit]');
-  function send(q, regen) { if (window.VX_MOBILE) box.classList.remove('kbon'); if (window.VXAI_PREFIX && q && !regen) { q = window.VXAI_PREFIX + q; window.VXAI_PREFIX = '' }
+  function send(q, regen) { if (window.VXAI_PREFIX && q && !regen) { q = window.VXAI_PREFIX + q; window.VXAI_PREFIX = '' }
     q = (q || '').trim(); if (!q) return; lastQ = q;
     if (gen) return;
     const isOn = cfg.mode !== 'local';
@@ -702,7 +702,7 @@ html[dir=rtl] #vxai{direction:rtl}
     d.innerHTML = '<button type="button" data-t="copy" title="کپی">⧉ کپی</button><button type="button" data-t="regen" title="پاسخ دوباره">↻ دوباره</button>';
     d.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'copy') { try { navigator.clipboard.writeText(text); b.textContent = '✓ کپی شد'; setTimeout(() => b.textContent = '⧉ کپی', 1200) } catch (x) { } } else { const ch = chCur(); const lastU = ch && ch.m.slice().reverse().find(x => x.r === 'u'); if (lastU && !gen) { if (ch.m.length && ch.m[ch.m.length - 1].r === 'a') ch.m.pop(); hist = hist.filter((x, i, a) => !(i === a.length - 1 && x.role === 'assistant')); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop(); el.remove(); d.remove(); const um = [...log.querySelectorAll('.m.u')].pop(); if (um) um.remove(); send(lastU.c, 1) } } });
     el.after(d) }
-  function chShow(id) { CH.cur = id; setTimeout(skChip, 0); const ch = chCur(); log.querySelectorAll('.m,.rate,.tools').forEach(x => x.remove()); hist = []; if (ch) { ch.m.forEach(x => { const d = msg(x.r === 'u' ? 'u' : 'a', x.c); if (x.r === 'a') { d.innerHTML = md(x.c); tools(d, x.c) } }); hist = ch.m.slice(-4).map(x => ({ role: x.r === 'u' ? 'user' : 'assistant', content: x.c })) } box.classList.toggle('has', !!(ch && ch.m.length)); box.classList.remove('sopen'); chSide(); log.scrollTop = log.scrollHeight }
+  function chShow(id) { CH.cur = id; setTimeout(skChip, 0); const ch = chCur(); log.querySelectorAll('.m,.rate,.tools').forEach(x => x.remove()); hist = []; if (ch) { ch.m.forEach(x => { const d = msg(x.r === 'u' ? 'u' : 'a', x.c); if (x.r === 'a') { d.innerHTML = md(x.c); tools(d, x.c) } }); hist = ch.m.slice(-4).map(x => ({ role: x.r === 'u' ? 'user' : 'assistant', content: x.c })) } box.classList.toggle('has', !!(ch && ch.m.length)); if (!ch || !ch.m.length) box.classList.remove('kbon'); box.classList.remove('sopen'); chSide(); log.scrollTop = log.scrollHeight }
   // The explicit New Conversation action creates and selects a visible empty draft.
   // Never switch a pending response into another conversation.
   let chUserNav = false;
@@ -721,7 +721,7 @@ html[dir=rtl] #vxai{direction:rtl}
     } else CH.cur = '';
     log.querySelectorAll('.sys').forEach(x => x.remove());
     ta.value = '';
-    chShow(CH.cur); skChip(); ta.focus();
+    chShow(CH.cur); skChip(); const key = box.querySelector('.type-key'); if (key) key.focus();
     return true;
   }
   function grp(t) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const D = 864e5; return t >= +d0 ? 'امروز' : t >= +d0 - D ? 'دیروز' : t >= +d0 - 7 * D ? '۷ روز گذشته' : t >= +d0 - 30 * D ? '۳۰ روز گذشته' : 'قدیمی‌تر' }
@@ -889,12 +889,11 @@ html[dir=rtl] #vxai{direction:rtl}
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
   /* VX-131 phone: the Talk button replaces the message box; the keyboard opens only from "Type a message instead" */
   { const tb = document.createElement('div'); tb.className = 'talkbar';
-    tb.innerHTML = '<button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to V</b><small>Tap and speak — V listens and answers</small></span></button><button type="button" class="ty" data-go="ask">Type a message instead</button>';
+    tb.innerHTML = '<div class="talkrow"><button type="button" class="tk" data-go="talk"><span class="tki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Talk to V</b><small>Tap and speak — V listens and answers</small></span></button><button type="button" class="type-key" data-go="ask" aria-label="Type a message" title="Type a message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M7 13h.01M10.3 13h.01M13.7 13h.01M17 13h.01M8 16h8"/></svg></button></div>';
     const fm = box.querySelector('form'); fm.parentNode.insertBefore(tb, fm); box.classList.add('talkmode');
-    const kb = (on) => { box.classList.toggle('kbon', on); if (on) setTimeout(() => ta.focus(), 30); };
+    const kb = (on) => { box.classList.toggle('kbon', on); if (on) ta.focus(); };
     tb.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; if (g.dataset.go === 'talk') { if (box.classList.contains('kbon')) kb(false); mic.click() } else kb(true) });
     const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'kbback'; bk.title = 'Back to voice'; bk.setAttribute('aria-label', 'Back to voice'); bk.textContent = '🎙'; fm.insertBefore(bk, fm.firstChild); bk.addEventListener('click', () => kb(false));
-    fm.addEventListener('submit', () => setTimeout(() => kb(false), 50));
     /* VX-150 Mine button: phone → its own row above the Talk button; desktop → beside the message box and the Talk button */
     const mr = document.createElement('div'); mr.className = 'minerow'; mr.appendChild(mineB); tb.insertBefore(mr, tb.firstChild);
     if (!window.VX_MOBILE) { const m2 = mineB.cloneNode(true); m2.classList.add('mine2'); fm.insertBefore(m2, fm.firstChild); m2.addEventListener('click', () => mineB.click()); new MutationObserver(() => { m2.className = mineB.className + ' mine2'; m2.textContent = mineB.textContent; m2.hidden = mineB.hidden; m2.title = mineB.title }).observe(mineB, { attributes: true, childList: true });
@@ -915,10 +914,10 @@ html[dir=rtl] #vxai{direction:rtl}
     const rtl = getComputedStyle(c).direction === 'rtl', d = (rtl ? -1 : 1) * e.deltaY, max = c.scrollWidth - c.clientWidth, pos = Math.abs(c.scrollLeft);
     if ((e.deltaY > 0 && pos >= max - 1) || (e.deltaY < 0 && pos <= 1)) return; e.preventDefault(); c.scrollBy({ left: d, behavior: 'smooth' }) }, { passive: false });
   log.appendChild(wel); wel.addEventListener('click', e => {
-    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'demo') { location.href = AIROOT + 'msp-bi/?demo' } else if (g.dataset.go === 'talk') { box.querySelector('.mic').click() } else box.querySelector('textarea').focus(); return }
+    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'demo') { location.href = AIROOT + 'msp-bi/?demo' } else if (g.dataset.go === 'talk') { box.querySelector('.mic').click() } else { box.classList.add('kbon'); ta.focus(); } return }
     const c = e.target.closest('[data-c]'); if (c) { tCat = +c.dataset.c; return welDraw() }
     const b = e.target.closest('[data-t]'); if (!b) return; const t = TILES[tCat][2][+b.dataset.t];
-    if (t[5]) { const ta = box.querySelector('textarea'); ta.value = t[3]; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event('input')) } else send(t[3]);
+    if (t[5]) { box.classList.add('kbon'); const ta = box.querySelector('textarea'); ta.value = t[3]; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event('input')) } else send(t[3]);
   });
   box.querySelector('[data-x=clear]').addEventListener('click', () => chNew(true));
   chSide(); chPull();
@@ -952,7 +951,19 @@ html.vx-m #vxai header .dashb{display:none!important}
 #vxai.open .talkbar .ty{border:0;background:none;color:var(--muted,#7a8380);font:inherit;font-size:13px;padding:4px;text-decoration:underline;cursor:pointer;align-self:center}
 #vxai.open .talkbar .tk[data-st="on"]{background:#16a34a;box-shadow:0 10px 30px rgba(22,163,74,.45)}#vxai.open .talkbar .tk[data-st="on"] .tki{background:#fff;color:#16a34a}
 #vxai.open .talkbar .tk[data-st="off"]{background:#dc2626;box-shadow:0 10px 30px rgba(220,38,38,.4)}#vxai.open .talkbar .tk[data-st="off"] .tki{background:#fff;color:#dc2626}
-#vxai.talkmode:not(.kbon)>form{display:none!important}#vxai.talkmode.kbon .talkbar{display:none!important}
+html body #vxai.open.talkmode:not(.kbon):not(.has)>form{display:none!important}
+html body #vxai.open.talkmode.has>form{display:flex!important}
+html body #vxai.open.talkmode:is(.kbon,.has) .talkbar{display:none!important}
+html body #vxai.open.talkmode.has>form .kbback{display:none!important}
+#vxai .talkbar .talkrow{--key-size:66px;display:grid;grid-template-columns:minmax(0,1fr) var(--key-size);gap:10px;align-items:stretch}
+html.vx-m #vxai .talkbar .talkrow{--key-size:76px}
+#vxai .talkbar .talkrow .tk{min-width:0;box-sizing:border-box;min-height:var(--key-size)!important;height:var(--key-size);overflow:hidden}
+#vxai .talkbar .talkrow .tk>span:last-child{min-width:0}
+#vxai .talkbar .talkrow .tk small{line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#vxai .talkbar .type-key{width:var(--key-size);height:var(--key-size);box-sizing:border-box;border-radius:50%;border:1px solid var(--line,#bbb);background:var(--card,#fff);color:var(--ink,#14181a);cursor:pointer;display:grid;place-items:center;touch-action:manipulation;flex:none}
+#vxai .talkbar .type-key svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#vxai .talkbar .type-key:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
 #vxai>form .kbback{width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:rgba(127,127,127,.14);font-size:17px;cursor:pointer;align-self:center}
 html[data-theme=dark] #vxai.open .talkbar .tk[data-st="idle"],html[data-theme=dark] #vxai.open .talkbar .tk:not([data-st]){background:#f2f2f2;color:#111}
 #vxMineGlow{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .45s;border-radius:inherit;
