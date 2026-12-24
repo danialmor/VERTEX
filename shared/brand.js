@@ -103,5 +103,6 @@
   }
   var filesRoot=new URL('files/',base);if(location.origin===filesRoot.origin&&(location.pathname===filesRoot.pathname||location.pathname===filesRoot.pathname+'index.html')){var filesScript=document.createElement('script');filesScript.src=base+'shared/files-icon.js?v=05-v1';document.head.appendChild(filesScript)}
   var tradingRoot=new URL('trading/',base);if(location.origin===tradingRoot.origin&&(location.pathname===tradingRoot.pathname||location.pathname===tradingRoot.pathname+'index.html')){var tradingScript=document.createElement('script');tradingScript.src=base+'shared/trading-icon.js?v=06-v1';document.head.appendChild(tradingScript)}
+  var messengerRoot=new URL('messenger/',base);if(location.origin===messengerRoot.origin&&(location.pathname===messengerRoot.pathname||location.pathname===messengerRoot.pathname+'index.html')){var messengerScript=document.createElement('script');messengerScript.src=base+'shared/messenger-icon.js?v=07-v1';document.head.appendChild(messengerScript)}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();
