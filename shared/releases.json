@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.23",
+    "version": "6.62.24",
     "changelog": [
+      {
+        "v": "6.62.24",
+        "date": "1405/10/03",
+        "title": "Letters & Email 08 adaptive identity",
+        "items": [
+          "Apply the approved green numbered V to the Letters & Email entry and browser shortcut, with automatic light and dark variants. Mail services, sign-in, and navigation are unchanged."
+        ]
+      },
       {
         "v": "6.62.23",
         "date": "1405/10/03",
@@ -2263,9 +2271,17 @@
       ]
     },
     "mail": {
-      "version": "2.0.0",
+      "version": "2.0.1",
       "path": "vmail/",
       "changelog": [
+        {
+          "v": "2.0.1",
+          "date": "1405/10/03",
+          "title": "Letters & Email 08 adaptive identity",
+          "items": [
+            "Apply the approved green numbered V to the Letters & Email entry and browser shortcut, with automatic light and dark variants. Mail services, sign-in, and navigation are unchanged."
+          ]
+        },
         {
           "v": "2.0.0",
           "date": "1405/09/02",
@@ -4266,6 +4282,26 @@
         "messenger/branding/icon-180.png",
         "messenger/branding/icon-192.png",
         "messenger/branding/icon-512.png"
+      ]
+    },
+    {
+      "code": "VX-079",
+      "name": "Letters & Email 08 identity",
+      "platform": "mail",
+      "since": "2.0.1",
+      "status": "live",
+      "desc": "Apply the approved green numbered V to the Letters & Email entry and browser shortcut, with automatic light and dark variants. Mail services, sign-in, and navigation are unchanged.",
+      "files": [
+        "shared/mail-icon.js",
+        "shared/brand.js",
+        "vmail/index.html",
+        "vmail/manifest.webmanifest",
+        "vmail/branding/"
+      ],
+      "links": [],
+      "check": [
+        "133 synthetic route, theme, favicon, mark and gradient checks passed; same 3 PNG hashes independently verified.",
+        "Existing auth, server-pending status, navigation and mail records unchanged."
       ]
     }
   ],
