@@ -1,0 +1,16 @@
+# Intelligence · managed ACL fixture
+
+**Scope:** isolated feature branch, no production routes, no live records, no new production grants. The existing unauthenticated public lab and current protected AI are unchanged.
+
+Project Control is authoritative for schedules and project identities. Existing dashboard documentation and the [Construction project identity contract](https://github.com/danialmor/VERTEX-Configurable-Construction/blob/main/PROJECT-IDENTITY.md) distinguish exact 3–6-digit DimProject code strings from local model IDs and technical plugin UUIDs. Leading zeros are significant for matching, numerically equivalent aliases cannot coexist within a tenant, and names/file names must never silently establish identity. Existing plugin uniqueness can be browser-scoped; a real server-owned mapping still needs review. These fixture tables use reserved synthetic project IDs and explicit mappings only.
+
+- A verified active subscription owner must also possess a separate server-issued management authority for this tenant. There is no broad site/admin role bypass, implicit grant, or self-grant. All identifiers are resolved within the authenticated tenant.
+- Grant authorizes a single exact (tenant, target user, canonical project, read operation) only if target is active and eligible, mapping exists and is active, and synthetic source evidence meets the same-date rule. No writes to Project Control. Revoke may remove a stale grant for an inactive or otherwise ineligible user in the same tenant, including when source or mapping is unavailable; it cannot affect another tenant.
+- Mutations and audit are transacted, repeat requests idempotent, failures roll back. The fixture's mapping identity fields are immutable. Retirement/deletion purges corresponding grants; reactivation requires explicit re-grant. Managed read checks the mapping before source access even if a legacy stale ACL row is deliberately inserted. The mapping and manager authority are seeded only in tests, not via a management API; production provisioning/mapping audit is not yet implemented. Original phase-one read fixture remains unexposed, not a production fallback.
+- Actual adapter integration remains disabled. A reviewed production schema and grant authority provisioning lifecycle are still required, then transport tests on test data, real mapping migration review, rate limits, parity and owner-approved rollout.
+
+The existing Hub runtime, AI and production databases are not modified by importing or testing the fixture. Run only against ephemeral databases.
+
+## Actual validation, 2026-12-24
+
+`python3 hub/tests/test_intelligence_fixture_admin.py -v` **11 tests pass** using the actual Hub and an ephemeral SQLite database; concurrent duplicate grant/revoke, same project+DimProject in two tenants, explicit owner authority, self/foreign/expired/insufficient rights, exact leading zero and numeric alias rejection, canonical UUID protection, withdrawn mappings and no fallback, audit rollback and nested transaction tests. SQL trace confirms absent mapping blocks before a progress SELECT. `python3 hub/tests/test_intelligence_fixture.py -q` **11 previous tests pass** after adding only the optional internal mapping guard. Main and `hub/server.py` remain untouched. Prior baseline tenant panel mismatch remains outside this feature.

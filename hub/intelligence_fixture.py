@@ -51,7 +51,7 @@ def safe_date(s):
 def valid_metric(v):
     return v is None or type(v) in (float,int) and math.isfinite(v) and 0<=v<=100
 
-def _read(hub,authorization,body,meta):
+def _read(hub,authorization,body,meta,mapping_guard=None):
     if not isinstance(authorization,str) or not authorization.startswith('Bearer ') or not authorization[7:].strip() or len(authorization)>8192:
         return deny(401,'authentication-required')
     u=hub.verify(authorization[7:])
@@ -91,6 +91,7 @@ def _read(hub,authorization,body,meta):
     rows=[]
     for pid in ids:
         if not isinstance(pid,str) or not PID.fullmatch(pid): return deny(503,'connector-unavailable')
+        if mapping_guard is not None and not mapping_guard(hub,tid,pid): return deny(404,'project-unavailable')
         r=hub.one('SELECT project_id,name,planned,actual,revision,as_of,planned_as_of,actual_as_of FROM intelligence_fixture_progress WHERE tenant_id=? AND project_id=?',(tid,pid))
         if not r:return deny(404,'project-unavailable')
         if (not r['name'] or len(r['name'])>160 or not r['revision'] or len(r['revision'])>80 or not safe_date(r['as_of']) or r['planned_as_of']!=r['as_of'] or r['actual_as_of']!=r['as_of'] or not valid_metric(r['planned']) or not valid_metric(r['actual'])):
