@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.6",
+    "version": "6.62.7",
     "changelog": [
+      {
+        "v": "6.62.7",
+        "date": "1405/10/02",
+        "title": "Adaptive identity 01",
+        "items": [
+          "Apply the approved red Project Control icon in light and dark modes, including dedicated favicon and home-screen assets; leave the other platforms and Home unchanged."
+        ]
+      },
       {
         "v": "6.62.6",
         "date": "1405/10/02",
@@ -1110,9 +1118,17 @@
   },
   "platforms": {
     "project-control": {
-      "version": "4.1.1",
+      "version": "4.1.2",
       "path": "msp-bi/",
       "changelog": [
+        {
+          "v": "4.1.2",
+          "date": "1405/10/02",
+          "title": "Adaptive identity 01",
+          "items": [
+            "Apply the approved red Project Control icon in light and dark modes, including dedicated favicon and home-screen assets; leave the other platforms and Home unchanged."
+          ]
+        },
         {
           "v": "4.1.1",
           "date": "1405/09/17",
@@ -3632,6 +3648,33 @@
       "check": [
         "brand-studio/master-history.html",
         "brand-studio/master-history-media.js"
+      ]
+    },
+    {
+      "code": "PC-042",
+      "name": "Adaptive Project Control identity",
+      "platform": "project-control",
+      "since": "4.1.2",
+      "status": "live",
+      "desc": "Apply the approved red Project Control icon in light and dark modes, including dedicated favicon and home-screen assets; leave the other platforms and Home unchanged.",
+      "files": [
+        "shared/brand.js",
+        "shared/project-icon.js",
+        "msp-bi/branding/light.svg",
+        "msp-bi/branding/dark.svg",
+        "msp-bi/icon-180.png",
+        "msp-bi/icon-512.png",
+        "msp-bi/manifest.webmanifest"
+      ],
+      "links": [],
+      "check": [
+        "shared/brand.js",
+        "shared/project-icon.js",
+        "msp-bi/branding/light.svg",
+        "msp-bi/branding/dark.svg",
+        "msp-bi/icon-180.png",
+        "msp-bi/icon-512.png",
+        "msp-bi/manifest.webmanifest"
       ]
     }
   ],

@@ -3,9 +3,407 @@
  "n": "I",
  "name": "Project Control",
  "path": "msp-bi/",
- "version": "3.74.4",
- "generated": "2026-12-02",
+ "version": "4.1.2",
+ "generated": "2026-12-23",
  "changelog": [
+  {
+   "v": "4.1.2",
+   "date": "1405/10/02",
+   "title": "Adaptive identity 01",
+   "items": [
+    "Apply the approved red Project Control icon in light and dark modes, including dedicated favicon and home-screen assets; leave the other platforms and Home unchanged."
+   ]
+  },
+  {
+   "v": "4.1.1",
+   "date": "1405/09/17",
+   "title": "One notification at a time",
+   "items": [
+    "The small online-save badge no longer sits on top of the main notification: while a notification is showing the badge hides, and after a page opens it shows for 4 seconds instead of 3 minutes"
+   ]
+  },
+  {
+   "v": "4.1.0",
+   "date": "1405/09/17",
+   "title": "V learns",
+   "items": [
+    "V works from a built-in project-control playbook: weighted progress, SPI/CPI and forecasts, critical path and float, delay analysis (excusable, concurrent, time impact), look-ahead, baseline slips, data-quality checks first, required weekly rate to finish, recovery options, and a management answer shape (answer, evidence, cause, impact on finish, actions with owner)",
+    "Every answer a person marks 👍 is saved as a verified example for the company (msp-ai-gold) and reused for similar questions",
+    "For each 👍 answer V also writes once a short method without names or numbers; methods are shared by all subscriptions (vx-ai-methods) so V improves everywhere while each company's data stays its own"
+   ]
+  },
+  {
+   "v": "4.0.1",
+   "date": "1405/09/17",
+   "title": "V no longer repeats its questions",
+   "items": [
+    "What V already asked each person today is saved in the cloud per user, so the same series of questions is not asked again after reopening the page or on another device (since 3.97.0 the device memory was cleared on every load)"
+   ]
+  },
+  {
+   "v": "4.0.0",
+   "date": "1405/09/17",
+   "title": "No false 0% from MS Project files; V checks data health",
+   "items": [
+    "When an MS Project export leaves the top project row at 0% while its activities have progress (seen in Sepahsalar), the dashboard uses the activities' weighted progress everywhere, so no screen shows a false 0%",
+    "V (AI) now receives a data-health check of every schedule file when asked about progress, zero values, files or versions: real numbers per file and snapshot, and flags such as a 0% top row, no progress column, weights not adding to 100, progress falling between snapshots, structure jumps, a file-name date that differs from the snapshot, and uploads not yet confirmed on the server"
+   ]
+  },
+  {
+   "v": "3.99.3",
+   "date": "1405/09/17",
+   "title": "Schedules sent straight to the server",
+   "items": [
+    "Schedule files are written to the server immediately and directly (no 30-second queue, no 'same as before' skip); a server error is now shown instead of bg lost",
+    "If the check after upload finds a difference, the second try starts after 1.5 s instead of 31 s"
+   ]
+  },
+  {
+   "v": "3.99.2",
+   "date": "1405/09/17",
+   "title": "Uploaded schedules always reach the server",
+   "items": [
+    "An uploaded schedule is always sent to the server, even if this device thinks the same file is already there",
+    "After sending, the page reads each uploaded schedule back from the server and compares its date and number of activities; if different it sends again and checks again, then reports clearly wher it is saved"
+   ]
+  },
+  {
+   "v": "3.99.1",
+   "date": "1405/09/17",
+   "title": "Uploads checked and confirmed",
+   "items": [
+    "Upload refuses a schedule whose file name does not start with the project code, or that has no activities, before anything is saved",
+    "After an upload, the page reads the server back and shows 'Saved online and confirmed', or a warning naming any project that did not arrive"
+   ]
+  },
+  {
+   "v": "3.99.0",
+   "date": "1405/09/17",
+   "title": "Delete a project's schedule from Upload",
+   "items": [
+    "Upload: each project tile has 'Delete schedule' next to 'Upload new version'; it removes every schedule version of that project from the subscription's cloud, so a fresh Excel can be uploaded clean",
+    "Project information is kept; only people with the project files permission (and admins) can delete; the page asks for confirmation first"
+   ]
+  },
+  {
+   "v": "3.98.0",
+   "date": "1405/09/17",
+   "title": "Safer cloud saving; faster loading; loading sign",
+   "items": [
+    "Safety: a page can no longer save the project list or delays to the cloud before it has read the cloud data, and an empty project list can never replace a full one",
+    "Faster: while the cloud connection is starting, the page retries reading within a second instead of waiting 8, 16 and 24 seconds",
+    "Home: a small 'Loading from the server…' sign shows next to Upcoming activities until the data has arrived"
+   ]
+  },
+  {
+   "v": "3.97.2",
+   "date": "1405/09/17",
+   "title": "Home activities back",
+   "items": [
+    "Home: the activity list (in progress today, next 7 days, late) and the average progress are filled again — Home is now redrawn once the cloud data arrives (since 3.97.0 nothing is kept on the device, so the first drawing was empty)"
+   ]
+  },
+  {
+   "v": "3.97.1",
+   "date": "1405/09/17",
+   "title": "Plugin header steady",
+   "items": [
+    "Plugin: switching sub-tabs no longer moves the tab row or the main card; the header bar keeps one height on every sub-tab",
+    "Create a new project button is smaller, the same size as the other header buttons"
+   ]
+  },
+  {
+   "v": "3.97.0",
+   "date": "1405/09/17",
+   "title": "Everything live from the cloud; one look on opening",
+   "items": [
+    "No data is kept on the device: the dashboard holds data only in memory while the page is open, and loads it fresh from the cloud every time",
+    "On every load, old data copies left on the device (local database and stored data) are deleted, so nothing remains after the browser is closed",
+    "While the cloud data loads, the page shows one loading circle instead of passing through the sample design and half-loaded layouts; it appears once the real data is drawn"
+   ]
+  },
+  {
+   "v": "3.96.0",
+   "date": "1405/09/17",
+   "title": "Mouse wheel anywhere; Project files full width",
+   "items": [
+    "The mouse wheel scrolls the open page from anywhere on the screen (side margins, header, side rail), not only over the scrolling box; maps and the 3D model keep their own wheel zoom",
+    "Upload › Project files: the card is full width again (it had shrunk to one column after the File report fix)"
+   ]
+  },
+  {
+   "v": "3.95.0",
+   "date": "1405/09/17",
+   "title": "Project review: wider Timeline; theme edge",
+   "items": [
+    "Project review: the Time % panel is removed (it repeated the Timeline numbers) and the Timeline uses its space",
+    "Theme: no pale strip at the right edge of the dashboard (space was reserved for a scrollbar the page never shows)"
+   ]
+  },
+  {
+   "v": "3.94.2",
+   "date": "1405/09/17",
+   "title": "Plugin buttons match the theme",
+   "items": [
+    "Plugin: main buttons (Create a new project, Upload project, Open the dashboard) are now solid in the theme colour like the main tab pills, instead of a purple-to-pink gradient",
+    "Secondary buttons (Edit specifications and others) are outlined in the theme colour; both follow light and dark themes"
+   ]
+  },
+  {
+   "v": "3.94.1",
+   "date": "1405/09/17",
+   "title": "AI Planner settings strip easier to see",
+   "items": [
+    "AI Planner: the folded Plan settings strip is tinted with the theme colour, its label and arrow are in the accent colour, and tapping anywhere on it opens it"
+   ]
+  },
+  {
+   "v": "3.94.0",
+   "date": "1405/09/17",
+   "title": "Upload page stays still",
+   "items": [
+    "Upload: background saves no longer redraw the page; it redraws only when the Upload sub-tab itself is open, keeps its scroll position and waits while you type or choose a file",
+    "The MS Project (mpp) file list no longer pops into File report and other sub-tabs every minute; it stays on MPP files",
+    "File report: the file list and the report sit side by side again at 100% zoom (a guide-page rule was stretching the file list)",
+    "Plugin › Sync history: the list no longer appears twice"
+   ]
+  },
+  {
+   "v": "3.93.1",
+   "date": "1405/09/17",
+   "title": "30 days tiles fixed",
+   "items": [
+    "30 days: the number tiles have their frame and spacing back; unselected tiles show as buttons again"
+   ]
+  },
+  {
+   "v": "3.93.0",
+   "date": "1405/09/17",
+   "title": "Cleaner dashboard pages and 3D tab",
+   "items": [
+    "Dashboard pages with one panel (SPI, Project timeline, Schedule details, Portfolio overview, 30 days) no longer show a second frame inside the page frame",
+    "Number tiles at the top of dashboard pages are shorter",
+    "Timeline card in the executive summary is only as tall as its content",
+    "3D model: top bar removed (the main project pill chooses the project) and the model now uses the site's colours, font and light or dark theme"
+   ]
+  },
+  {
+   "v": "3.92.0",
+   "date": "1405/09/16",
+   "title": "3D model (VERTEX X-Ray)",
+   "items": [
+    "Intelligence › 3D model shows the VERTEX X-Ray: the reference building render with live progress markers per system, and a dynamic X-ray model you can turn, explode and filter by layer",
+    "Progress comes from the selected project's latest schedule: each activity is matched to one of 39 building activities by name, and to its floor when the name says it",
+    "Floors and basements are read from the activity names; activities that can't be placed are listed under the model"
+   ]
+  },
+  {
+   "v": "3.91.0",
+   "date": "1405/09/16",
+   "title": "Phone records saved online",
+   "items": [
+    "Daily reports, concrete pours and meetings recorded on the phone are now saved online for the subscription and appear on every device (before: only on that phone)",
+    "A delay registered from the phone's report page is now sent online to the project manager (before: it stayed on the phone)",
+    "Saving keeps trying if the cloud is still starting"
+   ]
+  },
+  {
+   "v": "3.90.0",
+   "date": "1405/09/16",
+   "title": "Delays for project managers; supervisor and PM pages; voice repeat fixed",
+   "items": [
+    "Project managers, project control, site supervisors and site engineers can always register delays and progress",
+    "These titles open both the supervisor page and the project-manager page (own page first), even with one project",
+    "Talking to V no longer writes the same sentence again and again (Android phones listen in short turns instead)"
+   ]
+  },
+  {
+   "v": "3.89.0",
+   "date": "1405/09/16",
+   "title": "Project data is the centre of all projects",
+   "items": [
+    "Project data now lists every registered project: with a schedule, information only (marked no schedule yet) and archived (marked archived)",
+    "Every project list in the dashboard (archive, pickers, tiles) comes from the same register: project information or uploaded schedules",
+    "Projects that only appeared in the old DimProject file, with no information and no schedule, no longer show anywhere",
+    "Info-only and archived projects open from Project data to view or edit their information"
+   ]
+  },
+  {
+   "v": "3.88.0",
+   "date": "1405/09/16",
+   "title": "Upload files from the project tiles",
+   "items": [
+    "Upload › Project files: tapping a project tile opens that project's files with a drop box to upload drawings, PDFs and any document",
+    "‹ All projects goes back to the tiles",
+    "Dashboard header and About now show the new VERTEX logo"
+   ]
+  },
+  {
+   "v": "3.87.0",
+   "date": "1405/09/16",
+   "title": "Site supervisor Home never empty; logo on navy",
+   "items": [
+    "A supervisor whose project has no schedule yet now sees their own project on Home, with Daily report and Register a delay, instead of an empty page",
+    "Job titles with a space (e.g. Site supervisor) no longer stop the page from loading",
+    "VERTEX logo redrawn as a sharp vector on a navy background for app icons, opening screen, browser tab and brand mark"
+   ]
+  },
+  {
+   "v": "3.86.0",
+   "date": "1405/09/16",
+   "title": "New VERTEX logo everywhere",
+   "items": [
+    "App icon, home-screen icon, opening screen and browser-tab icon now use the new silver and gold VERTEX logo",
+    "Installed app name is VERTEX; opening screen background is white to match the logo",
+    "Site brand logo (header, control panel) uses the new mark"
+   ]
+  },
+  {
+   "v": "3.85.0",
+   "date": "1405/09/16",
+   "title": "Upload redesigned with tiles",
+   "items": [
+    "Summary tiles: projects, versions on the server, up to date, need a new version",
+    "One tile per project: versions, last upload, age, status (Up to date / Due / Late / No data) and an Upload button",
+    "Project files card uses the full width",
+    "Project files: with All projects, a tile per project to open its files"
+   ]
+  },
+  {
+   "v": "3.84.2",
+   "date": "1405/09/16",
+   "title": "Weather map shows the selected projects",
+   "items": [
+    "One project selected: its pin and name on the weather map",
+    "All projects: every project's pin and name, pushed apart and joined by a line when close; above the weather layers"
+   ]
+  },
+  {
+   "v": "3.84.1",
+   "date": "1405/09/16",
+   "title": "No flash of the old design on opening",
+   "items": [
+    "Pages stay hidden for the moment the Theme needs to paint (at most 2.5 s), then appear directly in the chosen design — all pages, phone and desktop",
+    "Theme CSS starts loading immediately"
+   ]
+  },
+  {
+   "v": "3.84.0",
+   "date": "1405/09/16",
+   "title": "The assistant is now called V",
+   "items": [
+    "Name V in the header, start page, Talk button («Talk to V»), question cards («V asks») and answers; V calls itself V",
+    "Default name in the control panel's AI settings is V"
+   ]
+  },
+  {
+   "v": "3.83.1",
+   "date": "1405/09/16",
+   "title": "Map list fixes; team questions for subscription admins",
+   "items": [
+    "Map project list no longer jumps to the top while scrolling (inner scroll kept when frames resize) — fixed for every framed list",
+    "Status change: pick a status, then press Apply; Cancel or tapping outside changes nothing",
+    "Proposed team questions are sent once to each subscription's admin, not only the ecosystem admin"
+   ]
+  },
+  {
+   "v": "3.83.0",
+   "date": "1405/09/16",
+   "title": "Map: project status, names and faster placing",
+   "items": [
+    "Project list grouped as In progress (red), Upcoming (yellow), Completed (green); tap the dot to choose a status from a menu",
+    "⚙ adds a map-only project; ✕ removes it",
+    "Every project's name on the map, nearby names pushed apart and joined to their pin by a line; with All projects all names are filled in their status colour",
+    "Setting a location moves only that pin (no full map reload); new permission «Project locations (map)»",
+    "Fixed: washed-out map, right-click placing error, locations overwriting each other"
+   ]
+  },
+  {
+   "v": "3.82.0",
+   "date": "1405/09/16",
+   "title": "Planning › Design status",
+   "items": [
+    "The design matrix from the Apps Script dashboard (projects × architecture / structure / electrical / mechanical, executive and approved) with its data",
+    "Click a cell to change status; add or remove rows and columns; saved per subscription"
+   ]
+  },
+  {
+   "v": "3.81.0",
+   "date": "1405/09/16",
+   "title": "Phone fixes",
+   "items": [
+    "Phone layout stays in landscape",
+    "Page scrolls again (body was blocking the wheel and touch)",
+    "Typing in the AI tab no longer jumps to Home",
+    "Voice keeps listening through pauses, up to 3 minutes",
+    "Site supervisor header without the extra project line"
+   ]
+  },
+  {
+   "v": "3.80.0",
+   "date": "1405/09/16",
+   "title": "One central AI for the whole ecosystem",
+   "items": [
+    "The AI page runs inside the dashboard with all data, actions, questions and weather — same as the phone AI tab",
+    "Every page with the AI shares one layer: questions, team answers, corrections, project digest, baseline",
+    "Each project's schedule is read once into a per-discipline digest (structure, MEP, finishing, facade…) so questions like «nearest project for MEP» are answered",
+    "First Excel file of every project kept as its baseline",
+    "Unanswered questions retried; the asker gets a green «I found the answer» card",
+    "User corrections saved and confirmed by other project people (site supervisor > PM > deputy)"
+   ]
+  },
+  {
+   "v": "3.79.0",
+   "date": "1405/09/16",
+   "title": "AI questions, one at a time",
+   "items": [
+    "Questions in the start box, one after another, each with its project label",
+    "Asked only when the project's data makes them relevant; 3 projects a day for people on many projects",
+    "Admin approves proposed questions; «Ask the team» sends unknown questions to the project people",
+    "New question card and composer design on desktop; Mine button with screen glow; Dashboard button"
+   ]
+  },
+  {
+   "v": "3.78.0",
+   "date": "1405/09/16",
+   "title": "Subscriptions and international use",
+   "items": [
+    "Each subscription has its own page in the control panel",
+    "Calendar per subscription: Jalali or Gregorian",
+    "AI log and verified answers kept per subscription",
+    "Online storage moved to Cloudflare D1 (100,000 saves a day); fewer, merged saves"
+   ]
+  },
+  {
+   "v": "3.77.0",
+   "date": "1405/09/15",
+   "title": "Intelligence: weather and map",
+   "items": [
+    "Weather tab like MSN: layered map (rain, wind, temperature…), timeline, ready tiles, follows the selected project",
+    "Map with red pulsing pins, project boundaries, admin editing, right-click to place",
+    "Tabs reordered: AI screen, Weather, Map, Mine, AI plans, AI Planner"
+   ]
+  },
+  {
+   "v": "3.76.0",
+   "date": "1405/09/15",
+   "title": "Translator and tabs",
+   "items": [
+    "Leaked list numbers removed from translations",
+    "Intelligence and Plugin tab names translated; Plugin sub-tab names fixed; upload guide full width",
+    "Project rows in the tree use the project colours from Settings"
+   ]
+  },
+  {
+   "v": "3.74.5",
+   "date": "1405/09/12",
+   "title": "رفع مشکل ثبت پروژه در افزونه و تب آموزش",
+   "items": [
+    "مشخصات واردشده حفظ می‌شود و ذخیره با تلاش دوباره و تأیید سرور انجام می‌شود",
+    "وضعیت مرحله‌به‌مرحله‌ی ثبت روی کارت",
+    "تب آموزش افزونه"
+   ]
+  },
   {
    "v": "3.74.4",
    "date": "1405/09/11",

@@ -79,5 +79,14 @@
   B.saveCfg = function (cfg) { cfg.t = Date.now(); try { localStorage.setItem('vxBrandCfg', JSON.stringify(cfg)) } catch (e) { } B.cfg = cfg; B.applyCfg(cfg); return fetch(B.CLOUD + '/doc/brand-cfg', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) }).then(function (r) { if (!r.ok) throw new Error('cloud ' + r.status); return true }) };
   try { fetch(B.CLOUD + '/doc/brand-cfg', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (c) { if (!c || !c.t || (cfg0 && cfg0.t === c.t)) return; try { localStorage.setItem('vxBrandCfg', JSON.stringify(c)) } catch (e) { } B.cfg = c; B.applyCfg(c); B.apply(); try { if (!sessionStorage.getItem('vxBrandR' + c.t)) { sessionStorage.setItem('vxBrandR' + c.t, '1'); location.reload() } } catch (e) { } }).catch(function () { }) } catch (e) { }
   window.BRAND = B;
+  // PC-042: activate the approved Project Control identity only on its own route.
+  var pcRoot = new URL('msp-bi/',base);
+  var pcQuery = new URLSearchParams(location.search);
+  if(location.origin===pcRoot.origin && location.pathname.startsWith(pcRoot.pathname) &&
+      pcQuery.get('ai')!=='1' && !pcQuery.has('app')) {
+    var pcScript = document.createElement('script');
+    pcScript.src = base + 'shared/project-icon.js?v=01-v1';
+    document.head.appendChild(pcScript);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();
