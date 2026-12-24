@@ -37,3 +37,7 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 - Free-tier catalogue + live check moved to `shared/ai/freetier-core.js` (window.VXFREE), used by this tab and by admin/freetier.js.
 - One AI everywhere (1405/09/14): ai.js loads tabs.js + freetier-core.js itself when the assistant goes full screen, so the dashboard's full view and ai/ are the same page. ai/index.html no longer loads its own imagine.css or tabs. Assistant mode (online/local) is never stored on the device (vxaiCfg keeps no `mode`); it comes from ai-config, or VX_AI_LOCAL on the control panel only. Every page loads the same engine version (ai.js?v=433).
 - Every AI button (rail ✦, dock AI tab, Project Control AI buttons, floating button) opens VERTEX/ai/ (1405/09/14). Other pages' questions go as ?q= and are asked on the AI page; VXAI.ask (in-page answers) unchanged.
+
+
+## VX-064 — AI language direction (2026-12-24)
+The assistant now follows the root document direction set by the shared translator (LTR by default, RTL for Persian/Arabic). The conversation sidebar opens and closes on the correct inline side on desktop and phone, including the mirrored toggle and message corners. Code blocks remain LTR. No AI provider, chat data, access or project context logic changed. The full standalone entry and data/action parity remain a separate migration.

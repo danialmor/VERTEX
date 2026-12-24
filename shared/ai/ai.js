@@ -15,7 +15,8 @@
 @keyframes vxspin{to{transform:rotate(360deg)}}@keyframes vxpulse{50%{box-shadow:0 0 0 6px rgba(214,71,59,.18)}}
 .rail .vxai svg{width:20px;height:20px}
 #vxai{position:fixed;left:16px;bottom:70px;z-index:9999;width:min(340px,calc(100vw - 32px));height:min(480px,calc(100vh - 100px));display:none;flex-direction:column;
- background:var(--card,#fff);color:var(--ink,#14181a);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.16);overflow:hidden;font:inherit;font-size:12px;direction:rtl;border:1px solid rgba(127,127,127,.14)}
+ background:var(--card,#fff);color:var(--ink,#14181a);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.16);overflow:hidden;font:inherit;font-size:12px;direction:ltr;border:1px solid rgba(127,127,127,.14)}
+html[dir=rtl] #vxai{direction:rtl}
 #vxai.open{display:flex}
 #vxai .side,#vxai .sideb{display:none}
 #vxai.full{flex-direction:column;padding-inline-start:290px}
@@ -49,9 +50,9 @@
 #vxai .side .skf div{display:flex;gap:6px}#vxai .side .skf button{flex:1;padding:7px;border-radius:10px;border:1px solid rgba(127,127,127,.25);background:none;color:inherit;font:inherit;cursor:pointer}#vxai .side .skf button.p{background:#f25a22;border-color:#f25a22;color:#fff}
 #vxai .skchip{font-size:11.5px;padding:3px 10px;border-radius:999px;background:rgba(242,90,34,.14);color:#f25a22;margin-inline-start:6px;white-space:nowrap}
 #vxai .sidetab{display:none}
-@media (min-width:821px){#vxai.full{transition:padding-inline-start .28s cubic-bezier(.2,.8,.2,1)}#vxai.full .side{transition:transform .28s cubic-bezier(.2,.8,.2,1)}#vxai.full.sideoff{padding-inline-start:0}#vxai.full.sideoff .side{transform:translateX(100%);pointer-events:none}#vxai.full .sideb{display:inline-grid}
-#vxai.full .sidetab{display:grid;place-items:center;position:absolute;top:50%;inset-inline-start:290px;width:18px;height:56px;margin-top:-28px;border:1px solid rgba(127,127,127,.22);border-inline-start:0;border-radius:12px 0 0 12px;background:var(--card,#fff);color:inherit;cursor:pointer;z-index:4;padding:0;transition:inset-inline-start .28s cubic-bezier(.2,.8,.2,1)}
-#vxai.full.sideoff .sidetab{inset-inline-start:0}#vxai .sidetab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s}#vxai.full.sideoff .sidetab svg{transform:rotate(180deg)}
+@media (min-width:821px){#vxai.full{transition:padding-inline-start .28s cubic-bezier(.2,.8,.2,1)}#vxai.full .side{transition:transform .28s cubic-bezier(.2,.8,.2,1)}#vxai.full.sideoff{padding-inline-start:0}#vxai.full.sideoff .side{transform:translateX(-100%);pointer-events:none}html[dir=rtl] #vxai.full.sideoff .side{transform:translateX(100%)}#vxai.full .sideb{display:inline-grid}
+#vxai.full .sidetab{display:grid;place-items:center;position:absolute;top:50%;inset-inline-start:290px;width:18px;height:56px;margin-top:-28px;border:1px solid rgba(127,127,127,.22);border-inline-start:0;border-radius:0;border-start-end-radius:12px;border-end-end-radius:12px;background:var(--card,#fff);color:inherit;cursor:pointer;z-index:4;padding:0;transition:inset-inline-start .28s cubic-bezier(.2,.8,.2,1)}
+#vxai.full.sideoff .sidetab{inset-inline-start:0}#vxai .sidetab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s}#vxai.full .sidetab svg{transform:scaleX(-1)}#vxai.full.sideoff .sidetab svg{transform:scaleX(-1) rotate(180deg)}html[dir=rtl] #vxai.full .sidetab svg{transform:none}html[dir=rtl] #vxai.full.sideoff .sidetab svg{transform:rotate(180deg)}
 #vxai .sidetab:focus-visible{outline:3px solid #7fb6ff;outline-offset:2px}}
 @media (prefers-reduced-motion:reduce){#vxai.full,#vxai.full .side,#vxai .sidetab,#vxai .sidetab svg{transition:none!important}}
 #vxai .side .it>button.mo,#vxai .side .fh>button.mo{width:26px!important;height:26px!important;border:0;background:none;color:inherit;border-radius:8px;display:grid;place-items:center;opacity:0;cursor:pointer;flex:none;padding:0}
@@ -84,7 +85,7 @@
 #vxai.full .welcome .cards button:hover{background:rgba(127,127,127,.07)}
 #vxai.full.has .welcome{display:none}
 #vxai.full .chips{display:none}
-@media (max-width:820px){#vxai.full{padding-inline-start:0}#vxai.full .sideb{display:inline-block;border:0;background:none;font-size:18px;cursor:pointer;color:inherit}#vxai.full .side{transform:translateX(100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25);width:min(290px,85vw)}#vxai.full.sopen .side{transform:none}#vxai.full .welcome .cards{grid-template-columns:1fr}}
+@media (max-width:820px){#vxai.full{padding-inline-start:0}#vxai.full .sideb{display:inline-block;border:0;background:none;font-size:18px;cursor:pointer;color:inherit}#vxai.full .side{transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25);width:min(290px,85vw)}html[dir=rtl] #vxai.full .side{transform:translateX(100%)}#vxai.full.sopen .side,html[dir=rtl] #vxai.full.sopen .side{transform:none}#vxai.full .welcome .cards{grid-template-columns:1fr}}
 
 #vxai.full{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;font-size:14px;z-index:10000}#vxai.full .log{padding:18px max(18px,calc((100vw - 860px)/2))}#vxai.full form{padding-inline:max(12px,calc((100vw - 860px)/2))}#vxai.full .chips{padding-inline:max(12px,calc((100vw - 860px)/2))}
 
@@ -97,8 +98,8 @@
 #vxai header button[hidden]{display:none}
 #vxai .log{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.7}
 #vxai .m{max-width:86%;padding:6px 9px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
-#vxai .u{align-self:flex-start;background:#e9f3ee;color:#14181a;border-bottom-right-radius:4px}
-#vxai .a{align-self:flex-end;background:rgba(127,127,127,.08);border-bottom-left-radius:4px}
+#vxai .u{align-self:flex-start;background:#e9f3ee;color:#14181a;border-end-start-radius:4px}
+#vxai .a{align-self:flex-end;background:rgba(127,127,127,.08);border-end-end-radius:4px}
 #vxai .sys{align-self:center;font-size:10.5px;color:var(--muted,#7a8380);text-align:center;max-width:90%}
 #vxai .bar{height:4px;border-radius:9px;background:rgba(127,127,127,.15);overflow:hidden;margin:5px 0}#vxai .bar i{display:block;height:100%;width:0;background:#1b6f52;transition:width .3s}
 #vxai form{display:flex;gap:5px;align-items:flex-end;padding:8px;border-top:1px solid rgba(127,127,127,.12)}

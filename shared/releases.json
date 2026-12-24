@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.7",
+    "version": "6.62.8",
     "changelog": [
+      {
+        "v": "6.62.8",
+        "date": "1405/10/03",
+        "title": "AI language direction",
+        "items": [
+          "Align the assistant layout, conversation sidebar, toggle and message shapes with the selected language. Preserve chat history, permissions and project data."
+        ]
+      },
       {
         "v": "6.62.7",
         "date": "1405/10/02",
@@ -2181,9 +2189,17 @@
       ]
     },
     "ai": {
-      "version": "1.5.0",
+      "version": "1.5.1",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.5.1",
+          "date": "1405/10/03",
+          "title": "AI language direction",
+          "items": [
+            "Align the assistant layout, conversation sidebar, toggle and message shapes with the selected language. Preserve chat history, permissions and project data."
+          ]
+        },
         {
           "v": "1.5.0",
           "date": "1405/09/14",
@@ -3675,6 +3691,22 @@
         "msp-bi/icon-180.png",
         "msp-bi/icon-512.png",
         "msp-bi/manifest.webmanifest"
+      ]
+    },
+    {
+      "code": "VX-064",
+      "name": "AI language direction",
+      "platform": "ai",
+      "since": "1.5.1",
+      "status": "live",
+      "desc": "Align the assistant layout, conversation sidebar, toggle and message shapes with the selected language. Preserve chat history, permissions and project data.",
+      "files": [
+        "shared/ai/ai.js",
+        "ai/PLATFORM.md"
+      ],
+      "links": [],
+      "check": [
+        "shared/ai/ai.js"
       ]
     }
   ],
