@@ -7,22 +7,23 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a0d14">
 <title>VERTEX AI</title>
-<script src="../shared/brand.js"></script>
-<script src="../shared/cloud.js?v=417"></script>
-<script src="../shared/demo.js?v=433"></script>
-<script src="../shared/auth.js?v=1796430007"></script>
-<script src="../shared/track.js" data-site="ai"></script>
-<script>(function(){try{if(!localStorage.getItem('hub.token')&&!localStorage.getItem('vxSess'))location.replace('../admin/?next='+encodeURIComponent(location.href))}catch(e){}})();window.VXAI_PAGE=true;/* VX-161 one AI: the AI page is the dashboard's AI (all data + actions); ?solo=1 keeps this light page for people without dashboard access */try{if(!/[?&]solo=1\b/.test(location.search)&&!window.VX_MOBILE){var q=location.search.replace(/^\?/,'');location.replace('../msp-bi/?ai=1'+(q?'&'+q:''))}}catch(e){}</script>
-<style>:root{--card:#111827;--ink:#e8edf6}html[data-theme=light]{--card:#fff;--ink:#14181a}html,body{margin:0;height:100%;background:#0a0d14;color:#e8edf6;font-family:Vazirmatn,system-ui,sans-serif}html[data-theme=light],html[data-theme=light] body{background:#f6f7fb;color:#141821}.vx-wait{position:fixed;inset:0;display:grid;place-items:center;color:#9aa7bd}</style>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="branding/dark.svg?brand=03-v1" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="branding/icon-180.png?brand=03-v1">
 <link rel="manifest" href="manifest.webmanifest?brand=03-v1">
+<style>
+:root{color-scheme:dark;--shell-bg:#0a0d14;--shell-ink:#e8edf6}
+html[data-theme=light]{color-scheme:light;--shell-bg:#f6f7fb;--shell-ink:#141821}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--shell-bg);color:var(--shell-ink);font:14px/1.5 system-ui,sans-serif}
+#vxaiRenderer{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--shell-bg)}
+/* Conceal without collapsing its viewport; the existing renderer measures innerWidth. */
+#vxaiRenderer[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#vxaiEntryWait[hidden],#vxaiEntryHelp[hidden]{display:none!important}
+#vxaiEntryWait{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;box-sizing:border-box}
+#vxaiEntryHelp a{color:inherit;text-decoration:underline}
+</style>
 </head>
 <body>
-<div class="vx-wait">Preparing the assistant…</div>
-<link rel="stylesheet" href="../shared/ai/term.css?v=4"><script src="../shared/prefs.js?v=4"></script><script src="../shared/ai/ai.js?v=459"></script><script src="../msp-bi/aiask.js?v=14" defer></script>
-
-<script src="../shared/latin-digits.js?v=1"></script>
+<div id="vxaiEntryWait" role="status"><div><p id="vxaiEntryStatus">Preparing VERTEX AI…</p><p id="vxaiEntryHelp" hidden><a id="vxaiEntryRetry" href="">Retry</a> · <a id="vxaiEntryFallback" href="../msp-bi/?ai=1">Open existing assistant</a></p></div></div>
+<script src="entry.js?rev=independent-01"></script>
 </body>
 </html>

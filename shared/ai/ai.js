@@ -120,7 +120,7 @@ html[dir=rtl] #vxai{direction:rtl}
   document.body.appendChild(fab);
 
   const box = document.createElement('div'); box.id = 'vxai';
-  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>V</b><span class="skchip" hidden></span><small id="vxaiSt"></small></div><button type="button" data-x="dash" class="dashb" title="Back to the dashboard" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button><div class="hb"><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>V</b><span class="skchip" hidden></span><small id="vxaiSt"></small></div><button type="button" data-x="dash" class="dashb" title="Back to the dashboard" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button><div class="hb"><button type="button" data-x="theme" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg></button><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
 <div class="set" id="vxaiSet" hidden><label>موتور <select data-k="mode"><option value="coarena">آنلاین · Coarena (رایگان، قوی)</option><option value="local">محلی · Qwen 0.5B (بدون اینترنت)</option></select></label>
 <div class="on1 kst" id="vxaiKst">کلید API: …</div>
 <label class="on1 adm" hidden>کلید جدید (مدیر) <input data-k="key" type="password" placeholder="coa_…" autocomplete="off"><button type="button" data-x="savekey">ذخیره روی سرور</button></label>
@@ -960,6 +960,39 @@ html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40
     rgb = rgb.map(v => (v + (1 - a) * base) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
     return (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) >= .18 ? 'light' : 'dark';
   }
+  // The AI header uses the same display settings as the dashboard, not a second theme preference.
+  function requestAITheme(next, host, root) {
+    if (next !== 'light' && next !== 'dark') return;
+    if (host.DS && typeof host.applyDS === 'function') {
+      host.DS.theme = next;
+      try { host.applyDS(); } catch (e) {}
+      if (root.dataset.theme !== next) root.dataset.theme = next;
+      if (typeof host.refreshView === 'function') try { host.refreshView(); } catch (e) {}
+    } else root.dataset.theme = next; // shared/auth.js and the Theme bridge observe the root.
+  }
+  const aiThemeB = box.querySelector('[data-x=theme]');
+  const aiThemeSun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg>';
+  const aiThemeMoon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>';
+  let aiThemePainted = '', aiThemeRequested = '', aiThemeRequestAt = 0;
+  function paintAITheme(tone) {
+    if (tone === aiThemeRequested) aiThemeRequested = '';
+    if (tone === aiThemePainted) return;
+    aiThemePainted = tone;
+    const dark = tone === 'dark', label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    aiThemeB.innerHTML = dark ? aiThemeSun : aiThemeMoon;
+    aiThemeB.setAttribute('aria-label', label); aiThemeB.title = label;
+    aiThemeB.setAttribute('aria-pressed', String(dark));
+  }
+  aiThemeB.addEventListener('click', () => {
+    const root = document.documentElement;
+    // Use the painted AI surface if the global theme and AI surface disagree.
+    // For rapid repeated taps during an asynchronous repaint, use the just-requested mode.
+    const actual = toolbarTone(box.querySelector('header'), root.dataset.theme === 'dark' ? 'dark' : 'light');
+    const current = aiThemeRequested && Date.now() - aiThemeRequestAt < 400 ? aiThemeRequested : actual;
+    const next = current === 'dark' ? 'light' : 'dark';
+    aiThemeRequested = next; aiThemeRequestAt = Date.now();
+    requestAITheme(next, window, root);
+  });
   {
     const style = document.createElement('style'); style.textContent = `
 html #vxai[data-toolbar-tone="light"] header button:not([hidden]){background:transparent!important;color:#000!important;border:1px solid #000!important;opacity:1!important;box-shadow:none!important}
@@ -972,7 +1005,7 @@ html #vxai header button[hidden]{display:none!important}
     let pending = false;
     const schedule = () => {
       if (pending) return; pending = true;
-      requestAnimationFrame(() => { pending = false; box.dataset.toolbarTone = toolbarTone(box.querySelector('header'), document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); });
+      requestAnimationFrame(() => { pending = false; const tone = toolbarTone(box.querySelector('header'), document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); box.dataset.toolbarTone = tone; paintAITheme(tone); });
     };
     const observer = new MutationObserver(schedule);
     [document.documentElement, document.body, box, box.querySelector('header')].filter(Boolean).forEach(n => observer.observe(n, {attributes:true,attributeFilter:['data-theme','class','style']}));
