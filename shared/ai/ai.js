@@ -503,7 +503,7 @@ html[dir=rtl] #vxai{direction:rtl}
   try { if (localStorage.getItem('vxaiFull') === '1') setFull(true) } catch (e) {}
   if (/^#ai$/.test(location.hash)) setTimeout(() => { setFull(true); if (!box.classList.contains('open')) toggle(); }, 800);
   loadKB(); loadSnap(); loadLearn();
-  box.querySelector('[data-x=clear]').addEventListener('click', () => { hist = []; log.querySelectorAll('.m,.rate').forEach(x => x.remove()); const ch = box.querySelector('.chips'); if (ch) ch.style.display = ''; });
+  // The reset action is wired below, after the guarded conversation controller.
 
   // ── voice: speak the question (Web Speech recognition) and optionally hear the answer (speech synthesis)
   const mic = box.querySelector('.mic'), ttsB = box.querySelector('[data-x=tts]');
@@ -511,7 +511,7 @@ html[dir=rtl] #vxai{direction:rtl}
   let rec = null, recOn = false, tts = false;
   try { tts = localStorage.getItem('vxaiTts') === '1'; } catch (e) {}
   if (!('speechSynthesis' in window)) ttsB.hidden = true;
-  const ttsPaint = () => { ttsB.classList.toggle('on', tts); ttsB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/>' + (tts ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M17 9l4 6M21 9l-4 6"/>') + '</svg>'; ttsB.title = tts ? 'خواندن پاسخ: روشن' : 'خواندن پاسخ: خاموش'; };
+  const ttsPaint = () => { ttsB.classList.toggle('on', tts); ttsB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/>' + (tts ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M17 9l4 6M21 9l-4 6"/>') + '</svg>'; ttsB.title = tts ? 'خواندن پاسخ: روشن' : 'خواندن پاسخ: خاموش'; ttsB.setAttribute('aria-pressed', String(tts)); };
   ttsPaint();
   /* VX-135 Mine switch: while it is on (its own colour), every answer is kept on the user's private page «Mine» */
   let mineOn = false; try { mineOn = localStorage.getItem('vxMineOn') === '1' } catch (e) {}
@@ -742,9 +742,16 @@ html[dir=rtl] #vxai{direction:rtl}
     if (a === 'del') { if (!confirm('این گفتگو حذف شود؟')) return; CH.list = CH.list.filter(c => c.id !== id); if (CH.cur === id) chNew(); chSave(); return chSide() }
     if (a === 'delall') { if (!confirm('همه‌ی گفتگوها حذف شوند؟')) return; CH.list = []; chNew(); chSave(); chSide() } });
   side.addEventListener('input', e => { if (e.target.dataset.a === 'q') { chQ = e.target.value; clearTimeout(side.t); side.t = setTimeout(() => { chSide(); const i = side.querySelector('input[data-a=q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }, 200) } });
-  box.querySelector('[data-x=side]').addEventListener('click', () => { if (matchMedia('(max-width:820px)').matches) box.classList.toggle('sopen'); else { box.classList.toggle('sideoff'); try { localStorage.setItem('vxaiSideOff', box.classList.contains('sideoff') ? '1' : '0') } catch (e) { } } });
+  function sidebarAccessibility() {
+    const expanded = matchMedia('(max-width:820px)').matches ? box.classList.contains('sopen') : !box.classList.contains('sideoff');
+    ['side', 'side2'].forEach(k => { const b = box.querySelector('[data-x=' + k + ']'); if (b) { b.setAttribute('aria-controls', side.id); b.setAttribute('aria-expanded', String(expanded)); } });
+  }
+  box.querySelector('[data-x=side]').addEventListener('click', () => { if (matchMedia('(max-width:820px)').matches) box.classList.toggle('sopen'); else { box.classList.toggle('sideoff'); try { localStorage.setItem('vxaiSideOff', box.classList.contains('sideoff') ? '1' : '0') } catch (e) { } } sidebarAccessibility(); });
   try { if (localStorage.getItem('vxaiSideOff') === '1') box.classList.add('sideoff') } catch (e) { }
   box.querySelector('[data-x=side2]').addEventListener('click', () => box.querySelector('[data-x=side]').click());
+  sidebarAccessibility();
+  new MutationObserver(sidebarAccessibility).observe(box, {attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize', sidebarAccessibility, {passive:true});
   side.addEventListener('submit', e => { const f = e.target.closest('.skf'); if (!f) return; e.preventDefault(); const n = f.n.value.trim(), pr = f.p.value.trim(); if (!n || !pr) return; SK.push({ id: 's' + Date.now().toString(36), n, ic: f.ic.value.trim(), p: pr.slice(0, 4000) }); skForm = false; chSide(); skSave().catch(() => alert('ذخیره در فضای ابری نشد')) });
   skLoad();
   const TCSS = document.createElement('style'); TCSS.textContent = `
@@ -879,7 +886,7 @@ html[dir=rtl] #vxai{direction:rtl}
     const b = e.target.closest('[data-t]'); if (!b) return; const t = TILES[tCat][2][+b.dataset.t];
     if (t[5]) { const ta = box.querySelector('textarea'); ta.value = t[3]; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event('input')) } else send(t[3]);
   });
-  box.querySelector('[data-x=clear]').addEventListener('click', chNew);
+  box.querySelector('[data-x=clear]').addEventListener('click', () => chNew(true));
   chSide(); chPull();
   window.__vxChat = { add: chAdd, md, tools };
   // standalone AI platform (ai/) and the hand-off from the floating panel: every chat lives in the same archive
@@ -931,6 +938,48 @@ html:not(.vx-m) #vxai.open>form .mic svg{width:18px;height:18px}
 html:not(.vx-m) #vxai.open>form .kbback,html:not(.vx-m) #vxai.open>form .lng,html:not(.vx-m) #vxai.open>form .mic,html:not(.vx-m) #vxai.open>form button[type=submit]{border-radius:50%!important}html:not(.vx-m) #vxai.open>form textarea{padding:9px 6px 8px!important}
 html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:var(--text,#111);color:var(--card,#fff);font-size:18px;font-weight:700;cursor:pointer}
 `; document.head.appendChild(st) }
+  // The displayed header may be light even when the host platform's theme is dark.
+  // Read its painted surface instead of inheriting the global icon button tone.
+  function toolbarTone(surface, fallback) {
+    // Composite translucent computed rgba/rgb colors from the header toward the root.
+    let a = 0, rgb = [0, 0, 0];
+    for (let node = surface; node && a < .999; node = node.parentElement) {
+      const css = getComputedStyle(node).backgroundColor;
+      const m = css.match(/^rgba?\(([^)]+)\)$/i);
+      if (!m) continue;
+      const parts = m[1].trim().split(/[,\s/]+/);
+      if (parts.length < 3) continue;
+      const channels = parts.slice(0, 3).map(v => parseFloat(v) * (v.endsWith('%') ? 2.55 : 1));
+      const alpha = parts.length > 3 ? parseFloat(parts[3]) * (parts[3].endsWith('%') ? .01 : 1) : 1;
+      if (!Number.isFinite(alpha) || channels.some(v => !Number.isFinite(v))) continue;
+      const weight = (1 - a) * Math.max(0, Math.min(1, alpha));
+      rgb = rgb.map((v, i) => v + weight * Math.max(0, Math.min(255, channels[i])));
+      a += weight;
+    }
+    const base = fallback === 'dark' ? 0 : 255;
+    rgb = rgb.map(v => (v + (1 - a) * base) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+    return (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) >= .18 ? 'light' : 'dark';
+  }
+  {
+    const style = document.createElement('style'); style.textContent = `
+html #vxai[data-toolbar-tone="light"] header button:not([hidden]){background:transparent!important;color:#000!important;border:1px solid #000!important;opacity:1!important;box-shadow:none!important}
+html #vxai[data-toolbar-tone="dark"] header button:not([hidden]){background:transparent!important;color:#fff!important;border:1px solid #fff!important;opacity:1!important;box-shadow:none!important}
+html #vxai[data-toolbar-tone="light"] header button:not([hidden]):is(:hover,.on){background:rgba(0,0,0,.10)!important}
+html #vxai[data-toolbar-tone="dark"] header button:not([hidden]):is(:hover,.on){background:rgba(255,255,255,.15)!important}
+html #vxai[data-toolbar-tone] header button:not([hidden]) svg{color:inherit!important;stroke:currentColor!important}
+html #vxai header button[hidden]{display:none!important}
+`; document.head.appendChild(style);
+    let pending = false;
+    const schedule = () => {
+      if (pending) return; pending = true;
+      requestAnimationFrame(() => { pending = false; box.dataset.toolbarTone = toolbarTone(box.querySelector('header'), document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); });
+    };
+    const observer = new MutationObserver(schedule);
+    [document.documentElement, document.body, box, box.querySelector('header')].filter(Boolean).forEach(n => observer.observe(n, {attributes:true,attributeFilter:['data-theme','class','style']}));
+    window.addEventListener('resize', schedule, {passive:true});
+    document.addEventListener('load', e => { if (e.target && e.target.tagName === 'LINK') schedule(); }, true);
+    schedule(); setTimeout(schedule, 600); setTimeout(schedule, 1500);
+  }
   box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'msp-bi/?ai=1' + (CH.cur ? '&c=' + encodeURIComponent(CH.cur) : '') });
   if (window.VXAI_PAGE) {
     document.documentElement.classList.add('vxai-page'); setFull(true); if (!box.classList.contains('open')) toggle();
