@@ -9,7 +9,7 @@ import threading
 import time
 from intelligence_fixture import _read, deny, OPS
 from intelligence_fixture_admin import mapping_guard
-from intelligence_fixture_http import RateLimiter
+from intelligence_fixture_provider_audit import append, quota_allows, record
 
 MOCKS = frozenset(('mock-primary', 'mock-secondary', 'mock-fallback'))
 
@@ -30,7 +30,8 @@ class _Envelope:
     rows: tuple
     mappings: tuple
 
-def _snapshot(hub, auth, body):
+def _snapshot(hub, auth, body, correlation, phase, attempt=0, provider=None,
+              original=None, quota=None, deadline=None):
     """Read and bind authority/evidence in one audited transaction, never serialize envelope."""
     if hub.cfg.get('test_mode') is not True:
         return None, deny(503, 'connector-unavailable')
@@ -50,8 +51,20 @@ def _snapshot(hub, auth, body):
                     'SELECT dim_code,technical_uuid FROM intelligence_fixture_mapping WHERE tenant_id=? AND project_id=?',
                     (meta['tenant_id'], r.projectId)) for r in evidence))
                 env = _Envelope(meta['actor_id'], meta['tenant_id'], out['operation'], evidence, mappings)
+            snapshot='req-'+secrets.token_urlsafe(18)
+            now=time.time()
             hub.db.execute('INSERT INTO intelligence_fixture_audit VALUES(?,?,?,?,?,?)',
-                ('req-'+secrets.token_urlsafe(18),time.time(),meta['actor_id'],meta['tenant_id'],meta['operation'],out['status']))
+                (snapshot,now,meta['actor_id'],meta['tenant_id'],meta['operation'],out['status']))
+            if env is not None:
+                if original is not None and env!=original:
+                    out=deny(409,'authority-or-evidence-changed');env=None
+                elif deadline is not None and time.monotonic()>=deadline:
+                    out=deny(503,'provider-unavailable');env=None
+                elif quota is not None and not quota_allows(hub,meta,*quota,now):
+                    out=deny(429,'rate-limited');env=None
+            detail='authorized' if env else 'denied'
+            # Bind decision to the exact authority snapshot in the same commit.
+            append(hub,correlation,phase,attempt,provider,meta,snapshot,out['status'],detail,now)
             hub.db.execute('COMMIT')
             return env, None if env else out
         except Exception:
@@ -78,7 +91,9 @@ class FixtureRouter:
         self.hub=hub
         self.providers=MappingProxyType(dict(providers))
         self.policies=MappingProxyType(checked)
-        self.rate=RateLimiter(limit,window,max_keys)
+        if type(limit) is not int or limit<1 or type(max_keys) is not int or max_keys<1 or not 0<window<float('inf'):
+            raise ValueError('invalid durable quota')
+        self.quota=(limit,window,max_keys)
         self.slots=threading.BoundedSemaphore(max_workers)
         self.timeout=timeout
         self.total=total
@@ -86,7 +101,7 @@ class FixtureRouter:
     def _invoke(self, provider, envelope, deadline):
         remaining=min(self.timeout,deadline-time.monotonic())
         if remaining<=0 or not self.slots.acquire(blocking=False):
-            return None
+            return 'not-dispatched'
         results=Queue(maxsize=1)
         cancelled=threading.Event()
         # Only minimum evidence and operation cross the mock boundary. No identity,
@@ -95,9 +110,9 @@ class FixtureRouter:
         def run():
             try:
                 reply=self.providers[provider](payload,cancelled)
-                value=reply if type(reply) is str and reply in ('ok','unavailable') else None
+                value=reply if type(reply) is str and reply in ('ok','unavailable') else 'invalid-reply'
             except Exception:
-                value=None
+                value='mock-error'
             finally:
                 self.slots.release()
             results.put_nowait(value)
@@ -106,45 +121,52 @@ class FixtureRouter:
             threading.Thread(target=run, daemon=True).start()
         except Exception:
             self.slots.release()
-            return None
+            return 'not-dispatched'
         try:
             value=results.get(timeout=max(0,min(deadline,started+remaining)-time.monotonic()))
             if time.monotonic()>=min(deadline,started+remaining):
                 cancelled.set()
-                return None
+                return 'timeout'
             return value
         except Empty:
             # A mock may ignore cancellation; it retains its worker slot until exit.
             # Never start a fallback after an uncertain or timed-out result.
             cancelled.set()
-            return None
+            return 'timeout'
 
     def route(self, authorization, body):
         correlation='route-'+secrets.token_urlsafe(18)
-        def fail(out=None):
-            return {**(out or deny(503,'provider-unavailable')),'correlationId':correlation}
-        # Hold a server-owned, immutable request copy across checks.
+        original=None
+        def fail(out=None, attempt=0, provider=None):
+            error=out or deny(503,'provider-unavailable')
+            if not record(self.hub,correlation,'terminal',attempt,provider,original,error['status'],'denied'):
+                error=deny(503,'connector-unavailable')
+            return {**error,'correlationId':correlation}
         if type(body) is not dict or set(body)-{'operation','projectId'} or any(type(v) is not str for v in body.values()):
             return fail(deny(400,'invalid-request'))
         request=dict(body)
         deadline=time.monotonic()+self.total
-        original, error=_snapshot(self.hub,authorization,request)
+        original,error=_snapshot(self.hub,authorization,request,correlation,'authorize',
+                                 quota=self.quota,deadline=deadline)
         if error:return fail(error)
-        if not self.rate.allow((original.tenant,original.actor)):
-            return fail(deny(429,'rate-limited'))
         route=self.policies.get((original.tenant,original.operation))
         if not route:return fail(deny(503,'provider-not-configured'))
-        for index,provider in enumerate(route):
-            fresh,error=_snapshot(self.hub,authorization,request)
-            if error:return fail(error)
-            if fresh!=original:return fail(deny(409,'authority-or-evidence-changed'))
+        for index,provider in enumerate(route,1):
+            fresh,error=_snapshot(self.hub,authorization,request,correlation,'dispatch',
+                                  index,provider,original,deadline=deadline)
+            if error:return fail(error,index,provider)
             reply=self._invoke(provider,fresh,deadline)
-            if reply=='unavailable' and index+1<len(route):continue
-            if reply!='ok':return fail()
-            final,error=_snapshot(self.hub,authorization,request)
-            if error:return fail(error)
-            if final!=original:return fail(deny(409,'authority-or-evidence-changed'))
-            if time.monotonic()>=deadline:return fail()
+            status=200 if reply=='ok' else 503
+            if not record(self.hub,correlation,'outcome',index,provider,original,status,reply):
+                return fail(deny(503,'connector-unavailable'),index,provider)
+            if reply=='unavailable' and index<len(route):continue
+            if reply!='ok':return fail(None,index,provider)
+            # This single transaction is the release audit AND final authorization.
+            final,error=_snapshot(self.hub,authorization,request,correlation,'release',
+                                  index,provider,original,deadline=deadline)
+            if error:return fail(error,index,provider)
+            # A very late commit is still conservatively denied.
+            if time.monotonic()>=deadline:return fail(None,index,provider)
             return {'ok':True,'status':200,'mode':'synthetic','provider':provider,
-                    'operation':original.operation,'attempts':index+1,'correlationId':correlation}
+                    'operation':original.operation,'attempts':index,'correlationId':correlation}
         return fail()

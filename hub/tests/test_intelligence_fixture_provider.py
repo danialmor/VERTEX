@@ -1,15 +1,19 @@
 """Real ephemeral Hub authorization with trusted injected mock providers only."""
 import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 import threading
 import time
 import unittest
 from dataclasses import asdict
 import test_intelligence_fixture_admin as setup
 from intelligence_fixture_provider import FixtureRouter
+from intelligence_fixture_provider_audit import install_provider_schema
 
 class ProviderTest(unittest.TestCase):
     def setUp(self):
         setup.AdminLifecycleTest.setUp(self)
+        install_provider_schema(self.h)
         self.calls=[]
         self.body={'operation':'project.progress','projectId':'SAMPLE-A1'}
         self.policies={(1,'project.progress'):('mock-primary','mock-fallback'),
@@ -130,6 +134,99 @@ class ProviderTest(unittest.TestCase):
         self.assertTrue(self.route(r)['ok']);self.assertEqual(self.route(r)['status'],429)
         self.assertTrue(self.route(r,2,body={'operation':'project.progress','projectId':'SAMPLE-B1'})['ok'])
         self.assertEqual(len(self.calls),2)
+    def events(self,correlation=None):
+        sql='SELECT * FROM intelligence_fixture_provider_event'
+        if correlation is not None:
+            return [dict(r) for r in self.d.execute(sql+' WHERE correlation_id=? ORDER BY seq',(correlation,))]
+        return [dict(r) for r in self.d.execute(sql+' ORDER BY seq')]
+    def test_correlated_fallback_ledger(self):
+        r=self.router(primary=lambda p,c:'unavailable')
+        result=self.route(r)
+        events=self.events(result['correlationId'])
+        self.assertEqual([x['phase'] for x in events],['authorize','dispatch','outcome','dispatch','outcome','release'])
+        self.assertEqual([x['attempt'] for x in events],[0,1,1,2,2,2])
+        self.assertEqual([x['detail'] for x in events],['authorized','authorized','unavailable','authorized','ok','authorized'])
+        for event in events:
+            self.assertEqual((event['tenant_id'],event['actor_id']),(1,1))
+            if event['phase'] in ('authorize','dispatch','release'):
+                snap=self.h.one('SELECT * FROM intelligence_fixture_audit WHERE correlation_id=?',(event['snapshot_id'],))
+                self.assertEqual((snap['tenant_id'],snap['actor_id'],snap['operation'],snap['status']),(1,1,'project.progress',200))
+            else:self.assertIsNone(event['snapshot_id'])
+        serial=json.dumps(events)
+        for excluded in ('SAMPLE-A1','Synthetic fixture','demo-1','2026-01-15',self.auth(1)):
+            self.assertNotIn(excluded,serial)
+        self.assertNotIn('actor_id',result);self.assertNotIn('tenant_id',result)
+        with self.assertRaises(sqlite3.IntegrityError):self.d.execute("UPDATE intelligence_fixture_provider_event SET status=200")
+        with self.assertRaises(sqlite3.IntegrityError):self.d.execute("DELETE FROM intelligence_fixture_provider_event")
+    def test_durable_quota_across_routers_and_fallback(self):
+        r=self.router(primary=lambda p,c:'unavailable',limit=1)
+        self.assertTrue(self.route(r)['ok'])
+        self.assertEqual(self.route(self.router(limit=1))['status'],429)
+        self.assertEqual(len([x for x in self.events() if x['phase']=='authorize' and x['status']==200]),1)
+        self.assertTrue(self.route(self.router(limit=1),2,body={'operation':'project.progress','projectId':'SAMPLE-B1'})['ok'])
+    def test_concurrent_durable_admission(self):
+        routers=[self.router(primary=lambda p,c:'unavailable',limit=2) for _ in range(6)]
+        with ThreadPoolExecutor(max_workers=6) as exe:
+            results=list(exe.map(self.route,routers))
+        self.assertEqual(sum(r['status']==200 for r in results),2)
+        self.assertEqual(sum(r['status']==429 for r in results),4)
+        self.assertEqual(len(self.calls),2)
+        self.assertEqual(len([x for x in self.events() if x['phase']=='dispatch' and x['status']==200]),4)
+    def test_quota_on_reopened_hub(self):
+        from server import Hub
+        self.assertTrue(self.route(self.router(limit=1))['ok'])
+        second=Hub(dict(self.h.cfg))
+        try:
+            r=FixtureRouter(second,{'mock-primary':lambda p,c:'ok'},
+                            {(1,'project.progress'):('mock-primary',)},limit=1)
+            self.assertEqual(self.route(r)['status'],429)
+        finally:second.db.close()
+    def test_ledger_fail_before_dispatch_and_release(self):
+        for phase in ('authorize','dispatch'):
+            self.d.execute("CREATE TRIGGER broken_ledger BEFORE INSERT ON intelligence_fixture_provider_event WHEN NEW.phase='"+phase+"' BEGIN SELECT RAISE(ABORT,'test'); END")
+            self.assertEqual(self.route(self.router())['status'],503)
+            self.assertEqual(self.calls,[])
+            self.d.execute('DROP TRIGGER broken_ledger')
+        self.d.execute("CREATE TRIGGER broken_ledger BEFORE INSERT ON intelligence_fixture_provider_event WHEN NEW.phase='release' BEGIN SELECT RAISE(ABORT,'test'); END")
+        result=self.route(self.router());self.assertEqual(result['status'],503);self.assertEqual(len(self.calls),1)
+        self.assertEqual(self.events(result['correlationId'])[-1]['phase'],'terminal')
+        self.assertFalse(any(x['phase']=='release' for x in self.events(result['correlationId'])))
+    def test_ledger_fail_after_unavailable_stops_fallback(self):
+        self.d.execute("CREATE TRIGGER broken_outcome BEFORE INSERT ON intelligence_fixture_provider_event WHEN NEW.phase='outcome' BEGIN SELECT RAISE(ABORT,'test'); END")
+        result=self.route(self.router(primary=lambda p,c:'unavailable'))
+        self.assertEqual(result['status'],503);self.assertEqual(self.calls,[])
+        self.assertEqual([x['phase'] for x in self.events(result['correlationId'])],['authorize','dispatch','terminal'])
+    def test_denial_release_is_correlated(self):
+        def revoke(p,c):
+            self.manage(action='revoke',pid='SAMPLE-A1')
+            return 'ok'
+        result=self.route(self.router(primary=revoke))
+        events=self.events(result['correlationId'])
+        self.assertEqual(result['status'],404)
+        self.assertEqual([x['phase'] for x in events],['authorize','dispatch','outcome','release','terminal'])
+        self.assertEqual(events[-2]['status'],404)
+        self.assertEqual(self.h.one('SELECT status FROM intelligence_fixture_audit WHERE correlation_id=?',(events[-2]['snapshot_id'],))['status'],404)
+    def test_quota_window_and_key_cap(self):
+        r=self.router(limit=1,window=.2,max_keys=1)
+        self.assertTrue(self.route(r)['ok'])
+        body={'operation':'project.progress','projectId':'SAMPLE-B1'}
+        self.assertEqual(self.route(r,2,body=body)['status'],429)
+        time.sleep(.25)
+        self.assertTrue(self.route(r,2,body=body)['ok'])
+    def test_timeout_outcome_and_no_replay(self):
+        released=threading.Event()
+        def slow(p,c):
+            c.wait(.5)
+            released.set()
+            return 'unavailable'
+        r=self.router(primary=slow,timeout=.02,total=.2)
+        result=self.route(r)
+        self.assertEqual(result['status'],503)
+        self.assertTrue(released.wait(.5))
+        events=self.events(result['correlationId'])
+        self.assertEqual([x['phase'] for x in events],['authorize','dispatch','outcome','terminal'])
+        self.assertEqual(events[-2]['detail'],'timeout')
+        self.assertEqual(self.calls,[])
     def test_audit_failure_and_disabled(self):
         r=self.router();self.d.execute('DROP TABLE intelligence_fixture_audit')
         self.assertEqual(self.route(r)['status'],503);self.assertEqual(self.calls,[])
