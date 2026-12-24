@@ -92,6 +92,11 @@ html[dir=rtl] #vxai{direction:rtl}
 #vxai header{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid rgba(127,127,127,.12)}
 #vxai header>svg{color:#1b6f52;flex:none}
 #vxai header b{font-size:12.5px;font-weight:700}#vxai header small{color:var(--muted,#7a8380);font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+#vxai header .vxai-ver{display:inline-block;margin-inline-start:6px;color:var(--muted,#565d65)!important;font-size:10px;font-weight:600;white-space:nowrap;unicode-bidi:isolate;font-variant-numeric:tabular-nums}#vxai header .vxai-ver[hidden]{display:none!important}
+#vxai header .vxai-ver{text-decoration:underline;text-underline-offset:2px;cursor:pointer}#vxai header .vxai-ver:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#vxai .vxai-release-dialog{box-sizing:border-box;width:min(480px,calc(100vw - 32px));max-height:min(75vh,620px);overflow:auto;border:1px solid var(--line,#bbb);border-radius:16px;background:var(--card,#fff)!important;color:var(--ink,#14181a)!important;padding:20px;box-shadow:0 12px 50px #0005;text-align:start;font:inherit}
+#vxai .vxai-release-dialog::backdrop{background:rgba(0,0,0,.5)}#vxai .vxai-release-dialog h2{margin:0 0 12px;font-size:18px}#vxai .vxai-release-dialog h3{margin:14px 0 4px;font-size:14px}#vxai .vxai-release-dialog p{margin:4px 0;color:var(--muted,#565d65)}#vxai .vxai-release-dialog ul{padding-inline-start:20px;margin:6px 0 12px}#vxai .vxai-release-dialog .release-close{float:inline-end;padding:6px 12px;background:var(--card,#fff);color:var(--ink,#14181a);border:1px solid var(--line,#bbb);border-radius:8px;cursor:pointer}
+
 #vxai header .hb{margin-inline-start:auto;display:flex;gap:2px}
 #vxai header button{background:none;border:0;color:var(--muted,#7a8380);border-radius:8px;width:26px;height:26px;padding:0;cursor:pointer;font:inherit;font-size:13px;display:grid;place-items:center}
 #vxai header button:hover{background:rgba(127,127,127,.12);color:inherit}#vxai header button.on{color:#1b6f52}
@@ -120,7 +125,7 @@ html[dir=rtl] #vxai{direction:rtl}
   document.body.appendChild(fab);
 
   const box = document.createElement('div'); box.id = 'vxai';
-  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>V</b><span class="skchip" hidden></span><small id="vxaiSt"></small></div><button type="button" data-x="dash" class="dashb" title="Back to the dashboard" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button><div class="hb"><button type="button" data-x="theme" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg></button><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+  box.innerHTML = `<aside class="side" id="vxaiSide"></aside><button type="button" class="sidetab" data-x="side2" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><header><button type="button" data-x="side" class="sideb" title="گفتگوها" aria-label="گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>${ICON.replace('<svg', '<svg style="width:17px;height:17px"')}<div><b>V</b><a class="vxai-ver" dir="ltr" translate="no" data-notr href="#vxaiReleaseHistory" aria-haspopup="dialog" hidden></a><span class="skchip" hidden></span><small id="vxaiSt"></small></div><button type="button" data-x="dash" class="dashb" title="Back to the dashboard" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button><div class="hb"><button type="button" data-x="theme" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg></button><button type="button" data-x="set" title="تنظیمات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-x="page" title="باز کردن در پلتفرم هوش مصنوعی" aria-label="پلتفرم هوش مصنوعی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button><button type="button" data-x="full" title="صفحه‌ی کامل دستیار" aria-label="صفحه‌ی کامل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" data-x="tts" title="خواندن پاسخ با صدا" aria-label="خواندن پاسخ با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" data-x="clear" title="پاک کردن گفتگو" aria-label="پاک کردن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button><button type="button" data-x="close" title="بستن" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
 <div class="set" id="vxaiSet" hidden><label>موتور <select data-k="mode"><option value="coarena">آنلاین · Coarena (رایگان، قوی)</option><option value="local">محلی · Qwen 0.5B (بدون اینترنت)</option></select></label>
 <div class="on1 kst" id="vxaiKst">کلید API: …</div>
 <label class="on1 adm" hidden>کلید جدید (مدیر) <input data-k="key" type="password" placeholder="coa_…" autocomplete="off"><button type="button" data-x="savekey">ذخیره روی سرور</button></label>
@@ -130,6 +135,35 @@ html[dir=rtl] #vxai{direction:rtl}
 <div class="chips"><button type="button">خلاصه‌ی وضعیت پروژه‌ها</button><button type="button">کدام پروژه بیشترین تأخیر را دارد؟</button></div>
 <form><textarea placeholder="Message…" rows="1"></textarea><button type="button" class="lng" title="زبان گفتار" aria-label="زبان گفتار">فا</button><button type="button" class="mic" title="گفتن با صدا" aria-label="گفتن با صدا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" title="ارسال" aria-label="ارسال">↑</button></form>`;
   document.body.appendChild(box);
+  // The same protected renderer is used by /ai/ and direct ?ai=1.
+  if (window.VXAI_PAGE || new URLSearchParams(location.search).get('ai') === '1' || /\/ai\/(?:index\.html)?$/.test(location.pathname)) {
+    const label = box.querySelector('.vxai-ver');
+    const releaseURL = new URL('../releases.json', BASE);
+    releaseURL.searchParams.set('c', String(Math.floor(Date.now()/60000)));
+    fetch(releaseURL.href, {cache:'no-store', credentials:'same-origin'}).then(r => r.ok ? r.json() : null).then(j => {
+      const v = j && j.platforms && j.platforms.ai && j.platforms.ai.version;
+      if (typeof v !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v)) return;
+      label.textContent = 'v' + v;
+      label.title = 'VERTEX AI version ' + v;
+      label.hidden = false;
+      const p = j.platforms.ai;
+      const dialog = document.createElement('dialog');
+      dialog.id = 'vxaiReleaseHistory'; dialog.className = 'vxai-release-dialog'; dialog.dir = 'ltr'; dialog.setAttribute('aria-labelledby','vxaiReleaseHeading');
+      const el = (tag, content, parent = dialog) => {const node = document.createElement(tag);node.textContent = content;parent.appendChild(node);return node};
+      const close = el('button','Close'); close.type = 'button'; close.className = 'release-close';
+      const heading = el('h2','VERTEX AI · v' + v); heading.id = 'vxaiReleaseHeading';
+      el('p','Release history');
+      const entries = Array.isArray(p.changelog) ? p.changelog : [];
+      entries.forEach(entry => {if (!entry || typeof entry.v !== 'string') return; el('h3','v' + entry.v + (entry.title ? ' · ' + entry.title : '')); if (entry.date) el('p',String(entry.date)); const list = el('ul',''); (Array.isArray(entry.items) ? entry.items : []).forEach(item => {if(typeof item==='string') el('li',item,list)});});
+      if (!entries.length) el('p','No release notes available.');
+      box.appendChild(dialog);
+      function dismiss(){if(typeof dialog.close === 'function') dialog.close();else {dialog.removeAttribute('open');label.focus()}}
+      close.addEventListener('click',dismiss);dialog.addEventListener('close',()=>label.focus());
+      dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss()}});
+      label.addEventListener('click',e=>{e.preventDefault();if(dialog.open)return;if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');close.focus()});
+
+    }).catch(() => {});
+  }
 
   function addRail() {
     const rail = document.querySelector('.rail'); if (!rail || rail.querySelector('.vxai')) return;
