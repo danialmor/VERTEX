@@ -1044,6 +1044,26 @@ html #vxai[data-toolbar-tone="dark"] header button:not([hidden]){background:tran
 html #vxai[data-toolbar-tone="light"] header button:not([hidden]):is(:hover,.on){background:rgba(0,0,0,.10)!important}
 html #vxai[data-toolbar-tone="dark"] header button:not([hidden]):is(:hover,.on){background:rgba(255,255,255,.15)!important}
 html #vxai[data-toolbar-tone] header button:not([hidden]) svg{color:inherit!important;stroke:currentColor!important}
+/* Correct the Imagine skin's light-only surfaces in AI dark mode. */
+html body #vxai[data-ai-theme="dark"].open{--il:#414147;--ig:#232327}
+html body #vxai[data-ai-theme="dark"].open .side input,html body #vxai[data-ai-theme="dark"].open textarea{background:#232327!important;color:#f5f5f7!important;border-color:#62626a!important}
+html body #vxai[data-ai-theme="dark"].open :is(input,textarea)::placeholder{color:#b7b7bf!important;opacity:1!important}
+html body #vxai[data-ai-theme="dark"].open .side .nw{background:#303037!important;color:#f5f5f7!important;border:1px solid #62626a!important}
+html body #vxai[data-ai-theme="dark"].open .side .it:is(.on,:hover){background:#303037!important}
+html body #vxai[data-ai-theme="dark"].open .welcome :is(.trust b,.trust small,.chk,.chk span){color:#e1e1e5!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .trust .orb{background:#232327!important;color:#f5f5f7!important;box-shadow:0 0 0 2px #62626a,14px 0 0 0 #414147,28px 0 0 0 #303037!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .cta button{background:#303037!important;color:#f5f5f7!important;border:1px solid #62626a!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .cta button.ol{background:#18181b!important;color:#f5f5f7!important;border:1px solid #62626a!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .vxf{background:#18181b!important;color:#f5f5f7!important;border-color:#414147!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .fbar{border-color:#414147!important;color:#f5f5f7!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .fl,html body #vxai[data-ai-theme="dark"].open .welcome .fl svg{color:#f5f5f7!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .svc span{background:#303037!important;color:#f5f5f7!important;border:1px solid #414147}
+html body #vxai[data-ai-theme="dark"].open .welcome .cards .ic{background:#303037!important;color:#f5f5f7!important;box-shadow:none!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .cards b{color:#f5f5f7!important}
+html body #vxai[data-ai-theme="dark"].open .welcome .cards .nw{background:#303037!important;color:#f5f5f7!important;border:1px solid #62626a}
+html body #vxai[data-ai-theme="dark"].open .talkbar .tk:is([data-st="idle"],:not([data-st])){background:#232327!important;color:#f5f5f7!important;border:1px solid #414147!important}
+html body #vxai[data-ai-theme="dark"].open .talkbar .tk:is([data-st="idle"],:not([data-st])) :is(b,small){color:#f5f5f7!important;opacity:1!important}
+html body #vxai[data-ai-theme="dark"].open header>svg{color:#f5f5f7!important}
 html body #vxai[data-ai-theme] header button[hidden]{display:none!important}
 `; document.head.appendChild(style);
     let pending = false;

@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.17",
+    "version": "6.62.18",
     "changelog": [
+      {
+        "v": "6.62.18",
+        "date": "1405/10/03",
+        "title": "Complete dark AI surfaces",
+        "items": [
+          "Replace remaining white Imagine welcome panel, search, provider badges and Talk to V with readable dark surfaces. Preserve light mode and conversation behavior."
+        ]
+      },
       {
         "v": "6.62.17",
         "date": "1405/10/03",
@@ -2277,9 +2285,17 @@
       ]
     },
     "ai": {
-      "version": "1.5.6",
+      "version": "1.5.7",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.5.7",
+          "date": "1405/10/03",
+          "title": "Complete dark AI surfaces",
+          "items": [
+            "Replace remaining white Imagine welcome panel, search, provider badges and Talk to V with readable dark surfaces. Preserve light mode and conversation behavior."
+          ]
+        },
         {
           "v": "1.5.6",
           "date": "1405/10/03",
@@ -4020,6 +4036,21 @@
       "since": "1.5.6",
       "status": "live",
       "desc": "Make the single AI theme control repaint the entire assistant immediately; preserve site preference, conversations and authorization.",
+      "files": [
+        "shared/ai/ai.js"
+      ],
+      "links": [],
+      "check": [
+        "shared/ai/ai.js"
+      ]
+    },
+    {
+      "code": "VX-073",
+      "name": "Complete dark AI surfaces",
+      "platform": "ai",
+      "since": "1.5.7",
+      "status": "live",
+      "desc": "Replace remaining white Imagine welcome panel, search, provider badges and Talk to V with readable dark surfaces. Preserve light mode and conversation behavior.",
       "files": [
         "shared/ai/ai.js"
       ],
