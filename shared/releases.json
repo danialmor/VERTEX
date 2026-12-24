@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.21",
+    "version": "6.62.22",
     "changelog": [
+      {
+        "v": "6.62.22",
+        "date": "1405/10/03",
+        "title": "Adaptive Trading identity 06",
+        "items": [
+          "Apply the approved Trading 06 icon to the header, hero and browser/install metadata without changing trading behavior or access."
+        ]
+      },
       {
         "v": "6.62.21",
         "date": "1405/10/03",
@@ -2303,9 +2311,17 @@
       ]
     },
     "trading": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "trading/",
       "changelog": [
+        {
+          "v": "1.0.1",
+          "date": "1405/10/03",
+          "title": "Adaptive Trading identity 06",
+          "items": [
+            "Apply the approved Trading 06 icon to the header, hero and browser/install metadata without changing trading behavior or access."
+          ]
+        },
         {
           "v": "1.0.0",
           "date": "1405/08/28",
@@ -4170,6 +4186,39 @@
       "check": [
         "shared/ai/ai.js",
         "msp-bi/aiask.js"
+      ]
+    },
+    {
+      "code": "VX-077",
+      "name": "Adaptive Trading identity",
+      "platform": "trading",
+      "since": "1.0.1",
+      "status": "live",
+      "desc": "Apply the approved Trading 06 icon to the header, hero and browser/install metadata without changing trading behavior or access.",
+      "files": [
+        "shared/brand.js",
+        "shared/trading-icon.js",
+        "trading/index.html",
+        "trading/manifest.webmanifest",
+        "trading/branding/light.svg",
+        "trading/branding/dark.svg",
+        "trading/branding/fallback.svg",
+        "trading/branding/icon-180.png",
+        "trading/branding/icon-192.png",
+        "trading/branding/icon-512.png"
+      ],
+      "links": [],
+      "check": [
+        "shared/brand.js",
+        "shared/trading-icon.js",
+        "trading/index.html",
+        "trading/manifest.webmanifest",
+        "trading/branding/light.svg",
+        "trading/branding/dark.svg",
+        "trading/branding/fallback.svg",
+        "trading/branding/icon-180.png",
+        "trading/branding/icon-192.png",
+        "trading/branding/icon-512.png"
       ]
     }
   ],

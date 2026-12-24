@@ -102,5 +102,6 @@
     var adminScript=document.createElement('script');adminScript.src=base+'shared/admin-icon.js?v=04-v1';document.head.appendChild(adminScript);
   }
   var filesRoot=new URL('files/',base);if(location.origin===filesRoot.origin&&(location.pathname===filesRoot.pathname||location.pathname===filesRoot.pathname+'index.html')){var filesScript=document.createElement('script');filesScript.src=base+'shared/files-icon.js?v=05-v1';document.head.appendChild(filesScript)}
+  var tradingRoot=new URL('trading/',base);if(location.origin===tradingRoot.origin&&(location.pathname===tradingRoot.pathname||location.pathname===tradingRoot.pathname+'index.html')){var tradingScript=document.createElement('script');tradingScript.src=base+'shared/trading-icon.js?v=06-v1';document.head.appendChild(tradingScript)}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();
