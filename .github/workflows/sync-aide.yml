@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-aide.yml'
+      - 'tools/sync_aide_integration.py'
 permissions:
   contents: write
 concurrency:
@@ -26,10 +30,14 @@ jobs:
           SRC_SHA=$(git -C aide-src rev-parse HEAD)
           OLD_SHA=$(cat vertex/aide/.aide-source 2>/dev/null | head -1 || true)
           if [ "$SRC_SHA" = "$OLD_SHA" ]; then echo "Aide unchanged ($SRC_SHA)"; echo "changed=false" >> $GITHUB_OUTPUT; exit 0; fi
-          # keep VERTEX-only files (connection page) and replace everything else with the Aide copy
-          mkdir -p keep && cp vertex/aide/connect.html keep/ 2>/dev/null || true
+          # Preserve the existing VERTEX-only connection and integration wiring before replacing the copy.
+          mkdir -p keep/js
+          for f in connect.html index.html js/ai-bridge.js js/team.js; do
+            if [ -f "vertex/aide/$f" ]; then cp "vertex/aide/$f" "keep/$f"; fi
+          done
           rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'cloudflare' --exclude 'wrangler.toml' --exclude '*.zip' aide-src/ vertex/aide/
-          cp keep/* vertex/aide/ 2>/dev/null || true
+          python3 vertex/tools/sync_aide_integration.py vertex/aide keep
+          if [ -f keep/connect.html ]; then cp keep/connect.html vertex/aide/connect.html; fi
           printf '%s\n%s\n' "$SRC_SHA" "$(date -u +%FT%TZ)" > vertex/aide/.aide-source
           echo "changed=true" >> $GITHUB_OUTPUT
           echo "sha=${SRC_SHA:0:7}" >> $GITHUB_OUTPUT
