@@ -41,3 +41,7 @@ Slug `ai`, colour #f25a22, icon `spark`, page `ai/` (hub module `ai`, site `ai`)
 
 ## VX-064 — AI language direction (2026-12-24)
 The assistant now follows the root document direction set by the shared translator (LTR by default, RTL for Persian/Arabic). The conversation sidebar opens and closes on the correct inline side on desktop and phone, including the mirrored toggle and message corners. Code blocks remain LTR. No AI provider, chat data, access or project context logic changed. The full standalone entry and data/action parity remain a separate migration.
+
+
+## VX-065 — Explicit new conversation (2026-12-24)
+New Conversation creates and selects a visible empty draft immediately, reuses the active empty draft on repeat clicks, clears the composer/search, and titles the draft from its first message. Old chats remain intact. Remove only the previous conversation URL parameter, preserving the AI route and other parameters; delayed cloud retrieval cannot restore the old selected conversation after explicit navigation. Block new/open navigation while a reply is generating to avoid associating the answer with the wrong conversation. Existing account and cloud storage are unchanged.

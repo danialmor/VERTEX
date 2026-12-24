@@ -669,7 +669,27 @@ html[dir=rtl] #vxai{direction:rtl}
     d.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'copy') { try { navigator.clipboard.writeText(text); b.textContent = '✓ کپی شد'; setTimeout(() => b.textContent = '⧉ کپی', 1200) } catch (x) { } } else { const ch = chCur(); const lastU = ch && ch.m.slice().reverse().find(x => x.r === 'u'); if (lastU && !gen) { if (ch.m.length && ch.m[ch.m.length - 1].r === 'a') ch.m.pop(); hist = hist.filter((x, i, a) => !(i === a.length - 1 && x.role === 'assistant')); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop(); el.remove(); d.remove(); const um = [...log.querySelectorAll('.m.u')].pop(); if (um) um.remove(); send(lastU.c, 1) } } });
     el.after(d) }
   function chShow(id) { CH.cur = id; setTimeout(skChip, 0); const ch = chCur(); log.querySelectorAll('.m,.rate,.tools').forEach(x => x.remove()); hist = []; if (ch) { ch.m.forEach(x => { const d = msg(x.r === 'u' ? 'u' : 'a', x.c); if (x.r === 'a') { d.innerHTML = md(x.c); tools(d, x.c) } }); hist = ch.m.slice(-4).map(x => ({ role: x.r === 'u' ? 'user' : 'assistant', content: x.c })) } box.classList.toggle('has', !!(ch && ch.m.length)); box.classList.remove('sopen'); chSide(); log.scrollTop = log.scrollHeight }
-  function chNew() { SKP = ''; CH.cur = ''; chShow(''); skChip(); ta.focus() }
+  // The explicit New Conversation action creates and selects a visible empty draft.
+  // Never switch a pending response into another conversation.
+  let chUserNav = false;
+  function chNew(create) {
+    if (gen) { sys('Finish or stop the current response before starting a new conversation.'); return false; }
+    SKP = ''; PENDF = ''; chUserNav = true; clearTimeout(side.t); chQ = '';
+    if (create === true) {
+      let draft = chCur();
+      if (!draft || draft.m.length || draft.sk || draft.f) {
+        draft = { id: nid(), title: '', t: Date.now(), m: [] };
+        CH.list.unshift(draft);
+      }
+      CH.cur = draft.id;
+      chSave();
+      try { const u = new URL(location.href); u.searchParams.delete('c'); history.replaceState(null, '', u.href); } catch (e) {}
+    } else CH.cur = '';
+    log.querySelectorAll('.sys').forEach(x => x.remove());
+    ta.value = '';
+    chShow(CH.cur); skChip(); ta.focus();
+    return true;
+  }
   function grp(t) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const D = 864e5; return t >= +d0 ? 'امروز' : t >= +d0 - D ? 'دیروز' : t >= +d0 - 7 * D ? '۷ روز گذشته' : t >= +d0 - 30 * D ? '۳۰ روز گذشته' : 'قدیمی‌تر' }
   function skHtml() { const cur = skCur(), adm = isAdm();
     return '<div class="sec' + (skOpen ? '' : ' cl0') + '"><button type="button" class="sh" data-a="sk-t" aria-expanded="' + skOpen + '"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>قابلیت‌ها <small style="opacity:.6;font-weight:400">' + SK.length + '</small></button>' + (adm ? '<button type="button" class="ad" data-a="sk-new" title="قابلیت تازه" aria-label="قابلیت تازه">+</button>' : '') + '</div>'
@@ -678,7 +698,7 @@ html[dir=rtl] #vxai{direction:rtl}
       + SK.map(k => '<button type="button" class="sk' + (cur && cur.id === k.id ? ' on' : '') + '" data-a="sk-use" data-k="' + esc2(k.id) + '" title="' + esc2(k.p.slice(0, 160)) + '"><i>' + esc2(k.ic || k.n.slice(0, 1)) + '</i><span>' + esc2(k.n) + '</span>' + (adm ? '<b class="x" data-a="sk-del" data-k="' + esc2(k.id) + '" title="حذف">×</b>' : '') + '</button>').join('')
       + (!SK.length && !skForm ? '<div class="gp">' + (adm ? 'با + اولین قابلیت را بسازید.' : 'هنوز قابلیتی تعریف نشده.') + '</div>' : '') + '</div>' }
   const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>';
-  function row(c) { return '<div class="it' + (c.id === CH.cur ? ' on' : '') + '" data-c="' + c.id + '"><button type="button" class="t" data-a="open" title="' + esc2(c.title || 'گفتگو') + '">' + (c.pin ? '<span class="pn">•</span>' : '') + esc2(c.title || 'گفتگوی بی‌نام') + '</button><button type="button" class="mo" data-a="menu" title="گزینه‌ها" aria-label="گزینه‌ها">' + DOTS + '</button></div>' }
+  function row(c) { return '<div class="it' + (c.id === CH.cur ? ' on' : '') + '" data-c="' + c.id + '"><button type="button" class="t" data-a="open" title="' + esc2(c.title || 'گفتگو') + '">' + (c.pin ? '<span class="pn">•</span>' : '') + esc2(c.title || 'New conversation') + '</button><button type="button" class="mo" data-a="menu" title="گزینه‌ها" aria-label="گزینه‌ها">' + DOTS + '</button></div>' }
   let fdOpen = true; try { fdOpen = localStorage.getItem('vxaiFdOpen') !== '0' } catch (e) { }
   function fdHtml(L) { const F = CH.folders || [];
     return '<div class="sec' + (fdOpen ? '' : ' cl0') + '"><button type="button" class="sh" data-a="fd-t" aria-expanded="' + fdOpen + '"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>پروژه‌ها <small style="opacity:.6;font-weight:400">' + F.length + '</small></button><button type="button" class="ad" data-a="fd-new" title="پروژه‌ی تازه" aria-label="پروژه‌ی تازه">+</button></div>'
@@ -715,7 +735,7 @@ html[dir=rtl] #vxai{direction:rtl}
     if (a === 'sk-cancel') { skForm = false; return chSide() }
     if (a === 'sk-del') { e.stopPropagation(); const k = SK.find(x => x.id === b.dataset.k); if (k && confirm('حذف قابلیت «' + k.n + '»؟')) { SK = SK.filter(x => x !== k); skSave().catch(() => alert('ذخیره نشد')); chSide() } return }
     if (a === 'sk-use') { const id2 = b.dataset.k; CH.cur = ''; chShow(''); SKP = id2; skChip(); chSide(); ta.focus(); if (matchMedia('(max-width:820px)').matches) box.classList.remove('sopen'); return }
-    if (a === 'new') return chNew(); if (a === 'open') return chShow(id);
+    if (a === 'new') return chNew(true); if (a === 'open') { if (gen) { sys('Finish or stop the current response before switching conversations.'); return; } chUserNav = true; return chShow(id); }
     if (a === 'pin') { ch.pin = !ch.pin; ch.t = Date.now(); CH.list.sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || y.t - x.t); chSave(); return chSide() }
     if (a === 'ren') { const n = prompt('نام گفتگو:', ch.title || ''); if (n != null) { ch.title = n.trim().slice(0, 60); ch.t = Date.now(); chSave(); chSide() } return }
     if (a === 'exp') { const t = '# ' + (ch.title || 'گفتگو') + '\n\n' + ch.m.map(x => (x.r === 'u' ? '**شما:** ' : '**دستیار:** ') + x.c).join('\n\n'); const bl = new Blob([t], { type: 'text/markdown' }), u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = (ch.title || 'chat').replace(/[\\/:*?"<>|]/g, '_') + '.md'; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove() }, 1000); return }
@@ -915,7 +935,7 @@ html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40
   if (window.VXAI_PAGE) {
     document.documentElement.classList.add('vxai-page'); setFull(true); if (!box.classList.contains('open')) toggle();
     ['close', 'full', 'page'].forEach(k => { const x = box.querySelector('[data-x=' + k + ']'); if (x) x.hidden = true }); fab.style.display = 'none';
-    const q0 = new URLSearchParams(location.search).get('q'); if (q0) { history.replaceState(null, '', location.pathname); setTimeout(() => send(q0), 900) } const c0 = new URLSearchParams(location.search).get('c'); const go = () => { if (c0 && CH.list.find(c => c.id === c0)) chShow(c0); chSide() }; go(); setTimeout(() => { chPull && chPull(); setTimeout(go, 800) }, 300);
+    const q0 = new URLSearchParams(location.search).get('q'); if (q0) { history.replaceState(null, '', location.pathname); setTimeout(() => send(q0), 900) } const c0 = new URLSearchParams(location.search).get('c'); const go = () => { if (!chUserNav && c0 && CH.list.find(c => c.id === c0)) chShow(c0); chSide() }; go(); setTimeout(() => { chPull && chPull(); setTimeout(go, 800) }, 300);
   }
   /* for the AI platform tabs (shared/ai/tabs.js): the live route with its memory, and one question to one chosen service */
   const svcList = () => { const C = chain(); return route(C).map((p, i) => { const r = RT[p.id] || {}; return { id: p.id, name: p.name, base: p.base, model: p.model, owner: p.tier === 'owner', rank: i + 1, ms: r.n ? r.ms : null, n: r.n || 0, fail: r.fail || 0, until: r.until > Date.now() ? r.until : 0, today: r.day === utcDay() ? (r.cnt || 0) : 0, rpd: p.rpd || 0 } }) };
