@@ -973,9 +973,8 @@ html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40
   const aiThemeB = box.querySelector('[data-x=theme]');
   const aiThemeSun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg>';
   const aiThemeMoon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>';
-  let aiThemePainted = '', aiThemeRequested = '', aiThemeRequestAt = 0;
+  let aiThemePainted = '';
   function paintAITheme(tone) {
-    if (tone === aiThemeRequested) aiThemeRequested = '';
     if (tone === aiThemePainted) return;
     aiThemePainted = tone;
     const dark = tone === 'dark', label = dark ? 'Switch to light mode' : 'Switch to dark mode';
@@ -983,35 +982,80 @@ html:not(.vx-m) #vxai.open>form button[type=submit]{order:6;width:40px;height:40
     aiThemeB.setAttribute('aria-label', label); aiThemeB.title = label;
     aiThemeB.setAttribute('aria-pressed', String(dark));
   }
+  // The actual AI canvas must not depend on '--t-surface' from a stale Theme engine.
+  // Keep the host preference canonical, but paint the renderer locally and immediately.
+  function applyAITheme(tone) {
+    if (tone !== 'dark' && tone !== 'light') return;
+    if (box.dataset.aiTheme !== tone) box.dataset.aiTheme = tone;
+    if (box.dataset.toolbarTone !== tone) box.dataset.toolbarTone = tone;
+    paintAITheme(tone);
+  }
+  function syncAITheme() {
+    const root = document.documentElement;
+    const mode = root.dataset.theme;
+    applyAITheme(mode === 'dark' || mode === 'light' ? mode :
+      (box.dataset.aiTheme || toolbarTone(box.querySelector('header'), 'light')));
+  }
   aiThemeB.addEventListener('click', () => {
     const root = document.documentElement;
-    // Use the painted AI surface if the global theme and AI surface disagree.
-    // For rapid repeated taps during an asynchronous repaint, use the just-requested mode.
-    const actual = toolbarTone(box.querySelector('header'), root.dataset.theme === 'dark' ? 'dark' : 'light');
-    const current = aiThemeRequested && Date.now() - aiThemeRequestAt < 400 ? aiThemeRequested : actual;
-    const next = current === 'dark' ? 'light' : 'dark';
-    aiThemeRequested = next; aiThemeRequestAt = Date.now();
+    const next = (box.dataset.aiTheme || root.dataset.theme) === 'dark' ? 'light' : 'dark';
+    applyAITheme(next); // paint before waiting for dashboard/Theme adapter.
     requestAITheme(next, window, root);
   });
   {
     const style = document.createElement('style'); style.textContent = `
+/* Scoped AI light/dark palette: never inherit a mismatched or unloaded Theme engine.
+   This also overrides phone UI tokens (which may be controlled by a stale .dark class).
+   No dashboard page, data source, archive or auth state is changed. */
+html body #vxai[data-ai-theme="light"]{
+  color-scheme:light;--bg:#fff;--bg1:#fff;--bg2:#fff;--bg3:#f5f5f7;--card:#fff;--card2:#f5f5f7;--ink:#14181a;--ink2:#343a40;--text:#14181a;--muted:#565d65;--faint:#626a72;--line:#c8cbd0;--line2:#aeb3ba;--glass:#f5f5f7;--glass2:#f5f5f7;--primary:#14181a;--on-primary:#fff;
+  --m-bg:#fff;--m-card:#fff;--m-ink:#14181a;--m-mut:#565d65;--m-line:#c8cbd0;--m-soft:#ededf0;--m-act:#14181a;--m-on:#fff;--m-sh:0 2px 6px rgba(0,0,0,.08);--tm-lav:#6242c4;--ai-user:#e9f3ee;--ai-user-ink:#14181a
+}
+html body #vxai[data-ai-theme="dark"]{
+  color-scheme:dark;--bg:#101012;--bg1:#101012;--bg2:#101012;--bg3:#1c1c20;--card:#18181b;--card2:#232327;--ink:#f5f5f7;--ink2:#e1e1e5;--text:#f5f5f7;--muted:#b7b7bf;--faint:#a5a5ae;--line:#414147;--line2:#66666e;--glass:#232327;--glass2:#232327;--primary:#f5f5f7;--on-primary:#14181a;
+  --m-bg:#101012;--m-card:#18181b;--m-ink:#f5f5f7;--m-mut:#b7b7bf;--m-line:#414147;--m-soft:#232327;--m-act:#f5f5f7;--m-on:#14181a;--m-sh:0 2px 6px rgba(0,0,0,.35);--tm-lav:#b2a1ff;--ai-user:#243d35;--ai-user-ink:#f5f5f7
+}
+/* Explicit surfaces win over late global/mobile stylesheet loads. */
+html body #vxai[data-ai-theme].open{background:var(--bg)!important;color:var(--ink)!important}
+html body #vxai[data-ai-theme].open>header,html body #vxai[data-ai-theme].open>.log{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body #vxai[data-ai-theme].open>.side{background:var(--card2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body #vxai[data-ai-theme].open>form{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body #vxai[data-ai-theme].open textarea,html body #vxai[data-ai-theme].open input{color:var(--ink)!important}
+html body #vxai[data-ai-theme].open .m.u{background:var(--ai-user)!important;color:var(--ai-user-ink)!important}
+/* Welcome canvas and capability tiles follow the same local palette.
+   Keep the existing per-capability accents and the Talk state colors. */
+html body #vxai[data-ai-theme].open .welcome,html body #vxai[data-ai-theme].open .welcome .vxh{color:var(--ink)!important}
+html body #vxai[data-ai-theme].open .welcome h2{background:none!important;color:var(--ink)!important}
+html body #vxai[data-ai-theme].open .welcome .sub,html body #vxai[data-ai-theme].open .welcome .cards small{color:var(--muted)!important}
+html body #vxai[data-ai-theme].open .welcome .cats button{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body #vxai[data-ai-theme].open .welcome .cats button.on{background:var(--ink)!important;color:var(--card)!important;border-color:var(--ink)!important}
+html body #vxai[data-ai-theme].open .welcome .cards button{background:var(--card)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--c,#7a5cd6) 14%,var(--card)),var(--card) 70%)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body #vxai[data-ai-theme].open .talkbar .tk:is([data-st="idle"],:not([data-st])){background:var(--ink)!important;color:var(--bg)!important}
+html body #vxai[data-ai-theme].open .talkbar .ty{color:var(--muted)!important}
+html body #vxai[data-ai-theme].open header button:not([hidden]),html body #vxai[data-ai-theme].open header button:not([hidden]) :is(span,svg,path,circle){
+  color:var(--ai-toolbar-ink)!important
+}
+html body #vxai[data-ai-theme="light"]{--ai-toolbar-ink:#000}
+html body #vxai[data-ai-theme="dark"]{--ai-toolbar-ink:#fff}
+html body #vxai[data-ai-theme].open header button:not([hidden]){background:transparent!important;border:1px solid var(--ai-toolbar-ink)!important;box-shadow:none!important;opacity:1!important}
+html body #vxai[data-ai-theme].open header button:not([hidden]):is(:hover,.on){background:color-mix(in srgb,var(--ai-toolbar-ink) 12%,transparent)!important}
 html #vxai[data-toolbar-tone="light"] header button:not([hidden]){background:transparent!important;color:#000!important;border:1px solid #000!important;opacity:1!important;box-shadow:none!important}
 html #vxai[data-toolbar-tone="dark"] header button:not([hidden]){background:transparent!important;color:#fff!important;border:1px solid #fff!important;opacity:1!important;box-shadow:none!important}
 html #vxai[data-toolbar-tone="light"] header button:not([hidden]):is(:hover,.on){background:rgba(0,0,0,.10)!important}
 html #vxai[data-toolbar-tone="dark"] header button:not([hidden]):is(:hover,.on){background:rgba(255,255,255,.15)!important}
 html #vxai[data-toolbar-tone] header button:not([hidden]) svg{color:inherit!important;stroke:currentColor!important}
-html #vxai header button[hidden]{display:none!important}
+html body #vxai[data-ai-theme] header button[hidden]{display:none!important}
 `; document.head.appendChild(style);
     let pending = false;
     const schedule = () => {
       if (pending) return; pending = true;
-      requestAnimationFrame(() => { pending = false; const tone = toolbarTone(box.querySelector('header'), document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); box.dataset.toolbarTone = tone; paintAITheme(tone); });
+      requestAnimationFrame(() => { pending = false; syncAITheme(); });
     };
     const observer = new MutationObserver(schedule);
     [document.documentElement, document.body, box, box.querySelector('header')].filter(Boolean).forEach(n => observer.observe(n, {attributes:true,attributeFilter:['data-theme','class','style']}));
     window.addEventListener('resize', schedule, {passive:true});
     document.addEventListener('load', e => { if (e.target && e.target.tagName === 'LINK') schedule(); }, true);
-    schedule(); setTimeout(schedule, 600); setTimeout(schedule, 1500);
+    syncAITheme(); schedule(); setTimeout(schedule, 600); setTimeout(schedule, 1500);
   }
   box.querySelector('[data-x=page]').addEventListener('click', () => { chSave(); location.href = AIROOT + 'msp-bi/?ai=1' + (CH.cur ? '&c=' + encodeURIComponent(CH.cur) : '') });
   if (window.VXAI_PAGE) {

@@ -96,5 +96,10 @@
     var aiScript=document.createElement('script');
     aiScript.src=base+'shared/ai-icon.js?v=03-v1';document.head.appendChild(aiScript);
   }
+  // VX-071: Control Panel 04 only while the existing authenticated panel is visible.
+  var adminRoot=new URL('admin/',base);
+  if(location.origin===adminRoot.origin&&(location.pathname===adminRoot.pathname||location.pathname===adminRoot.pathname+'index.html')){
+    var adminScript=document.createElement('script');adminScript.src=base+'shared/admin-icon.js?v=04-v1';document.head.appendChild(adminScript);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.apply() }); else B.apply();
 })();

@@ -1,8 +1,24 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.15",
+    "version": "6.62.17",
     "changelog": [
+      {
+        "v": "6.62.17",
+        "date": "1405/10/03",
+        "title": "AI theme surface repair",
+        "items": [
+          "Make the single AI theme control repaint the entire assistant immediately; preserve site preference, conversations and authorization."
+        ]
+      },
+      {
+        "v": "6.62.16",
+        "date": "1405/10/03",
+        "title": "Adaptive identity 04",
+        "items": [
+          "Apply the approved 04 amber control-panel identity while preserving the shared VERTEX sign-in, user permissions and root brand."
+        ]
+      },
       {
         "v": "6.62.15",
         "date": "1405/10/03",
@@ -1995,9 +2011,17 @@
       ]
     },
     "users-panel": {
-      "version": "3.6.0",
+      "version": "3.6.1",
       "path": "admin/",
       "changelog": [
+        {
+          "v": "3.6.1",
+          "date": "1405/10/03",
+          "title": "Adaptive identity 04",
+          "items": [
+            "Apply the approved 04 amber control-panel identity while preserving the shared VERTEX sign-in, user permissions and root brand."
+          ]
+        },
         {
           "v": "3.6.0",
           "date": "1405/09/10",
@@ -2253,9 +2277,17 @@
       ]
     },
     "ai": {
-      "version": "1.5.5",
+      "version": "1.5.6",
       "path": "ai/",
       "changelog": [
+        {
+          "v": "1.5.6",
+          "date": "1405/10/03",
+          "title": "AI theme surface repair",
+          "items": [
+            "Make the single AI theme control repaint the entire assistant immediately; preserve site preference, conversations and authorization."
+          ]
+        },
         {
           "v": "1.5.5",
           "date": "1405/10/03",
@@ -3947,6 +3979,52 @@
         "ai/index.html",
         "ai/entry.js",
         "ai/solo.html",
+        "shared/ai/ai.js"
+      ]
+    },
+    {
+      "code": "VX-071",
+      "name": "Adaptive User Control Panel identity",
+      "platform": "users-panel",
+      "since": "3.6.1",
+      "status": "live",
+      "desc": "Apply the approved 04 amber control-panel identity while preserving the shared VERTEX sign-in, user permissions and root brand.",
+      "files": [
+        "shared/brand.js",
+        "shared/admin-icon.js",
+        "admin/manifest.webmanifest",
+        "admin/branding/light.svg",
+        "admin/branding/dark.svg",
+        "admin/branding/icon-180.png",
+        "admin/branding/icon-192.png",
+        "admin/branding/icon-512.png",
+        "admin/PLATFORM.md"
+      ],
+      "links": [],
+      "check": [
+        "shared/brand.js",
+        "shared/admin-icon.js",
+        "admin/manifest.webmanifest",
+        "admin/branding/light.svg",
+        "admin/branding/dark.svg",
+        "admin/branding/icon-180.png",
+        "admin/branding/icon-192.png",
+        "admin/branding/icon-512.png",
+        "admin/PLATFORM.md"
+      ]
+    },
+    {
+      "code": "VX-072",
+      "name": "AI theme surface repair",
+      "platform": "ai",
+      "since": "1.5.6",
+      "status": "live",
+      "desc": "Make the single AI theme control repaint the entire assistant immediately; preserve site preference, conversations and authorization.",
+      "files": [
+        "shared/ai/ai.js"
+      ],
+      "links": [],
+      "check": [
         "shared/ai/ai.js"
       ]
     }

@@ -1,0 +1,5 @@
+# User Control Panel (admin/)
+Stable platform slug: users-panel. The route hosts the shared ecosystem sign-in and the existing authenticated control panel. Account management, subscriptions, permissions, and ecosystem configuration are handled by the existing panel and hub/cloud integrations. It retains existing role and tenant boundaries.
+
+## VX-071 — Adaptive identity 04 (2026-12-24)
+Approved amber #BF8601 (highlight #C9992A) with the fixed 04 numeral. The existing app visibility controls activate the route-specific presentation; this is not an authorization check. The shared master sign-in screen and root VERTEX mark remain unchanged. After the authenticated panel opens, the nav header, favicon and touch icon use graphite/silver variants according to site or OS theme. On logout the original root icon is restored; install manifest identity is dedicated to the control panel with existing scope/start/id. All other routes and product logic remain unchanged. Safari Home Screen and Favorites cache behavior requires real-device testing.
