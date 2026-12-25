@@ -215,3 +215,7 @@ Every release must add its entry to shared/releases.json → platforms.project-c
 - VX-199/200 (1405/09/17): RULE — never write msp-*.json (index/p-/pinfo/dim/delays) before storePull has read the cloud (GHS.rt) unless the cloud confirmed empty (GHS.empty); never save an empty index over a non-empty one. Incident 12:56: empty index.json + delays.json written to msp-t002 by an early storePush after VX-196 wiped ghHash; earlier copies are in KV doc:msp-t002-*.
 
 - VX-205 (1405/09/17): AI rule — V gets VXHEALTH.text() (per-file real numbers + contradiction flags) for progress/zero/file questions; mkProj replaces a 0% MS Project top row with the leaves weighted progress (root.pFix).
+
+
+### V-CAR initial design record (2026-12-25)
+The owner selected the uppercase hyphenated project name V-CAR and a modern map-first, voice-first secondary interaction, media-second visual direction. Brand Studio records the initial 0.1.0 prototype and authentic browser test captures at brand-studio/v-car-history.html. The prototype accent/icon are not an approved numbered identity; preserve the 17 approved identities and reserved slots. No Home listing or operational integration is implied.
