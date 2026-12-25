@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-07",
   "ecosystem": {
-    "version": "6.62.27",
+    "version": "6.62.28",
     "changelog": [
+      {
+        "v": "6.62.28",
+        "date": "1405/10/04",
+        "title": "V-CAR initial design history",
+        "items": [
+          "Archive the confirmed name, initial interface direction and tested prototype screenshots in Brand Studio without assigning an identity, adding a Home card or changing the approved palette."
+        ]
+      },
       {
         "v": "6.62.27",
         "date": "1405/10/03",
