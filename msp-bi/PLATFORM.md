@@ -160,3 +160,6 @@ The approved 01 red (#FC4447) number and triangle stay fixed; the V switches gra
 ## PC-043 · MSP schedule reports
 Plugin Center → Projects → Open Dashboard opens Schedule report for the chosen version. The report uses only that snapshot, without switching the subscription source. The plugin dashboard source also uses the new progress series for fully baselined schedules.
 Use BaselineStart/Finish (original Baseline), ActualStart/Finish and PercentComplete from active leaf tasks. Use Number4 if all weights are positive, otherwise inclusive baseline calendar days, or equal weights when baselines are incomplete. StatusDate takes precedence over capture and upload dates. Linearly interpolate to each recorded percentage over the actual interval, ending at status for open tasks. This is a reconstruction, not timephased work. Undated progress appears only at cutoff. Incomplete baselines suppress comparisons in Schedule report. Run node msp-bi/plugin-report.test.cjs.
+
+## Manual project registration (4.2.1)
+Project data normalizes Persian and Arabic numeric input. Manual cloud saves update the subscription project information and index without publishing plugin schedules. The form keeps the draft on failure and refreshes the list after acknowledgement.

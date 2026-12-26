@@ -5390,15 +5390,15 @@ try{if(ef.m==='perf'||ef.m==='eff')ef.m='spi'}catch(e){}
 /* VX-030 · Project information settings: enter / edit the «Project_information» data by hand (same store as the uploaded
    Project_information.xlsx → PINFO, pinfo.json). Opened from Settings (gear) and from Upload › Project information. */
 try{(function(){
-var F=[['ID',[['no','Project code','n'],['name','نام پروژه','t'],['stage','Step/status code','t'],['user','user','t'],['pct','درصد پیشرفت','n']]],
+var F=[['ID',[['no','Project code','n'],['name','Project name','t'],['stage','Step/status code','t'],['user','user','t'],['pct','Progress (%)','n']]],
  ['people',[['pm','Project manager','t'],['sup','Supervisor','t'],['emp','the employer','t']]],
- ['Time',[['start','شروع (۱۴۰۵/۰۱/۱۵)','d'],['finish','پایان (۱۴۰۶/۰۶/۰۷)','d'],['months','Program duration (months)','n'],['dur','duration (days)','n'],['contract','Contract period (months)','n']]],
- ['Area and dimensions',[['areaU','Total infrastructure (m²)','n'],['areaE','land area (m²)','n'],['roofs','سقف','n'],['ug','زیرزمین','n'],['park','Parking','n'],['floors','floors','n'],['units','واحدها','n']]],
- ['تأسیسات',[['cool','cooling','t'],['heat','heating','t']]],
+ ['Time',[['start','Start','d'],['finish','Finish','d'],['months','Program duration (months)','n'],['dur','duration (days)','n'],['contract','Contract period (months)','n']]],
+ ['Area and dimensions',[['areaU','Total infrastructure (m²)','n'],['areaE','land area (m²)','n'],['roofs','Roofs','n'],['ug','Basements','n'],['park','Parking','n'],['floors','floors','n'],['units','Units','n']]],
+ ['Facilities',[['cool','cooling','t'],['heat','heating','t']]],
  ['volumes',[['conc','concrete (tons)','n'],['rebar','rebar (tons)','n'],['total','Total','n']]],
- ['طراحی',[['des','Design status','t'],['desN','Sheet delivered','n'],['desT','Whole leaves','n']]]];
+ ['Design',[['des','Design status','t'],['desN','Sheet delivered','n'],['desT','Whole leaves','n']]]];
 function j2gx(jy,jm,jd){jy=+jy;jm=+jm;jd=+jd;var gy=jy<=979?621:1600;jy-=jy<=979?0:979;var days=365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+78+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186);gy+=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}var gd=days+1,sal=[0,31,(gy%4===0&&gy%100!==0)||gy%400===0?29:28,31,30,31,30,31,31,30,31,30,31],gm=0;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return Date.UTC(gy,gm-1,gd)}
-function en(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(c){return '0123456789'.indexOf(c)}).replace(/[٠-٩]/g,function(c){return '0123456789'.indexOf(c)}).trim()}
+function en(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)%16)}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)%16)}).trim()}
 function dIn(v){v=en(v);if(!v)return null;var m=v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);if(!m)return undefined;return +m[1]<1700?j2gx(m[1],m[2],m[3]):Date.UTC(+m[1],m[2]-1,+m[3])}
 function dOut(t){if(!t)return '';var d=new Date(+t),j=g2j(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());return j[0]+'/'+('0'+j[1]).slice(-2)+'/'+('0'+j[2]).slice(-2)}
 var esc2=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -5414,10 +5414,65 @@ function draw(){var L=list();lastF=document.activeElement;
  $('#piNew').onclick=function(){cur='new';draw();var i=sheet.querySelector('input[name=no]');if(i)i.focus()};
  $('#piX').onclick=function(){sheet.classList.remove('vxpi-sh');closeSheet()};
  if($('#piDel'))$('#piDel').onclick=function(){if(!confirm('Project information «'+PINFO.rows[cur].name+'» — delete?'))return;delete PINFO.rows[cur];cur=null;commit('Deleted.')};
- $('#piF').onsubmit=function(e){e.preventDefault();var fm=e.target,o={},bad='';F.forEach(function(g){g[1].forEach(function(f){var v=fm[f[0]].value;if(f[2]==='n'){v=en(v).replace(/,/g,'');o[f[0]]=v===''?null:(isFinite(+v)?+v:(bad=bad||f[1],null))}else if(f[2]==='d'){var t=dIn(v);if(t===undefined)bad=bad||f[1];o[f[0]]=t||null}else o[f[0]]=v.trim()})});
-  if(bad){$('#piMsg').textContent='amount «'+bad+'» not true';return}if(o.no==null||!o.name){$('#piMsg').textContent='Project code and name are required.';return}
-  var key=String(Math.round(o.no));o.no=key;if(cur!==key&&PINFO.rows[key]&&!confirm('A project with code '+key+' there is; be replaced?'))return;
-  var old=(cur&&cur!=='new'&&PINFO.rows[cur])||{};if(cur&&cur!=='new'&&cur!==key)delete PINFO.rows[cur];PINFO.rows[key]=Object.assign({},old,o);cur=key;commit('Saved.')}}
+ $('#piF').onsubmit=function(e){e.preventDefault();var fm=e.target,o={},bad='';F.forEach(function(g){g[1].forEach(function(f){var v=fm.elements.namedItem(f[0]).value;if(f[2]==='n'){v=en(v).replace(/[,٬]/g,'').replace('٫','.');o[f[0]]=v===''?null:(isFinite(+v)?+v:(bad=bad||f[1],null))}else if(f[2]==='d'){var t=dIn(v);if(t===undefined)bad=bad||f[1];o[f[0]]=t||null}else o[f[0]]=v.trim()})});
+  if(bad){$('#piMsg').textContent='Check the value for '+bad+'.';return}if(o.no==null||!o.name){$('#piMsg').textContent='Project code and name are required.';return}
+  if(!Number.isSafeInteger(o.no)||o.no<0){$('#piMsg').textContent='Enter a whole numeric project code.';return}
+  var key=String(o.no);o.no=key;
+  if(cur!==key&&PINFO.rows[key]){$('#piMsg').textContent='This code is already registered. Select the project to edit it.';return}
+  saveProject(fm,cur,key,o)}}
+async function saveProject(fm,from,key,values){
+ if(fm.dataset.saving)return;
+ var msg=$('#piMsg'),controls=sheet.querySelectorAll('input,button');
+ fm.dataset.saving='1';controls.forEach(function(el){el.disabled=true});msg.textContent='Saving…';
+ try{
+  if(window.VXDEMO)throw Error('Demo mode is read-only. Sign in to save projects.');
+  if(!GHS.rt&&!GHS.empty)throw Error('Project data is still loading. Check your connection and try again.');
+  var original=PINFO.rows[from],tenant=CLOUDF&&VX_CLOUD.tenant();
+  function prepare(base){
+   var rows=Object.assign({},base.rows);
+   if(from!==key&&rows[key])throw Error('This project code already exists. Reload to edit it.');
+   if(from!=='new'&&JSON.stringify(rows[from])!==JSON.stringify(original))throw Error('Project information changed. Reload before editing.');
+   if(from!=='new'&&from!==key)delete rows[from];
+   rows[key]=Object.assign({},original,values);
+   return Object.assign({},base,{rows:rows,t:Date.now(),file:base.file||'Manual entry'})
+  }
+  if(CLOUDF){
+   // Share the store queue, but never publish the displayed plugin schedules.
+   var job=GHS.q.then(async function(){
+    function check(){if(tenant!==VX_CLOUD.tenant())throw Error('Workspace changed. Reload the page.')}
+    check();
+    var index=await VX_CLOUD.getDoc('msp-index.json');
+    check();
+    if(!index&&GHS.rt)throw Error('Cannot read the project index. Try again.');
+    var latest=await VX_CLOUD.getDoc('msp-pinfo.json');
+    check();
+    if(latest&&!latest.rows)throw Error('Cannot read project information. Reload and retry.');
+    var pending=fm._pending;
+    var retry=pending&&pending.tenant===tenant&&pending.key===key&&latest&&
+     JSON.stringify(latest.rows[key])===JSON.stringify(pending.row);
+    var next=retry?Object.assign({},latest,{rows:Object.assign({},latest.rows),t:Date.now()}):prepare(latest||(tenant?{rows:{}}:PINFO));
+    if(retry)next.rows[key]=Object.assign({},pending.row,values);
+    fm._pending={tenant:tenant,key:key,row:next.rows[key]};
+    await VX_CLOUD.putDocNow('msp-pinfo.json',next);
+    check();
+    var t=Date.now();
+    await VX_CLOUD.putDocNow('msp-index.json',Object.assign({v:1,files:[]},index,{t:t,why:'project-info'}));
+    check();
+    PINFO=next;GHS.last=t;
+    try{var hashes=JSON.parse(localStorage.getItem('ghHash')||'{}');hashes['pinfo.json']=stHash(JSON.stringify(next));localStorage.setItem('ghHash',JSON.stringify(hashes))}catch(ignore){}
+   });
+   GHS.q=job.catch(function(){});await job
+  }else{
+   var previous=PINFO;PINFO=prepare(previous);
+   try{if(await storePush('project-info')===false||GHS.err)throw Error(GHS.err||'Storage is unavailable. Check your connection and try again.')}
+   catch(err){PINFO=previous;throw err}
+  }
+ }catch(err){msg.textContent='Save not confirmed. '+err.message;return}
+ finally{delete fm.dataset.saving;controls.forEach(function(el){el.disabled=false})}
+ await kvSet('pinfo',PINFO);PXSIG='~';SSIG='~';realSet(true);if(GH_ON)ghostSet(false);
+ if(fm.isConnected&&sheet.classList.contains('on')){cur=key;draw();$('#piMsg').textContent='Project '+key+' saved.'}
+ if(window.VXPDATA)VXPDATA.render()
+}
 function commit(msg){PINFO.t=Date.now();if(!PINFO.file)PINFO.file='Manual entry';PXSIG='~';SSIG='~';
  Promise.resolve().then(function(){return kvSet('pinfo',PINFO)}).then(function(){try{if(FILES.length||pinfoN())realSet(true)}catch(e){}try{return storePush()}catch(e){}}).then(function(){draw();var m=$('#piMsg');if(m)m.textContent=msg+' · '+jdt(PINFO.t);try{var tb=document.querySelector('#nav .tab[aria-selected=true]');if(tb)show(tb.dataset.v)}catch(e){}}).catch(function(e){var m=$('#piMsg');if(m)m.textContent='Not saved: '+(e&&e.message||e)})}
 window.VXPINFO={open:function(k){cur=k||list()[0]||'new';draw()}};
