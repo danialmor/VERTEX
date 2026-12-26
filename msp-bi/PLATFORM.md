@@ -163,3 +163,6 @@ Use BaselineStart/Finish (original Baseline), ActualStart/Finish and PercentComp
 
 ## Manual project registration (4.2.1)
 Project data normalizes Persian and Arabic numeric input. Manual cloud saves update the subscription project information and index without publishing plugin schedules. The form keeps the draft on failure and refreshes the list after acknowledgement.
+
+## Project data and archive (4.2.2)
+Project data owns Active, Archive and Deleted. A confirmed deletion is recoverable. The subscription's msp-archive document stores separate codes and deleted maps. Keep project codes reserved and linked files, information and schedules intact. Restore returns the original project to Active. Both the project information and status editors check document versions on supported cloud servers. Delay records use project IDs and only fall back to unique exact names. Run node msp-bi/tests/project-registration.cjs for offline regression coverage.

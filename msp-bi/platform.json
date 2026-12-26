@@ -3,9 +3,17 @@
  "n": "I",
  "name": "Project Control",
  "path": "msp-bi/",
- "version": "4.2.1",
+ "version": "4.2.2",
  "generated": "2026-12-26",
  "changelog": [
+  {
+   "v": "4.2.2",
+   "date": "1405/10/05",
+   "title": "Project data and archive",
+   "items": [
+    "Separate active, archived and deleted projects. Confirm changes online and match delay records by project code."
+   ]
+  },
   {
    "v": "4.2.1",
    "date": "1405/10/05",

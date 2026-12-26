@@ -1,8 +1,16 @@
 {
   "updated": "2026-12-26",
   "ecosystem": {
-    "version": "6.63.1",
+    "version": "6.63.2",
     "changelog": [
+      {
+        "v": "6.63.2",
+        "date": "1405/10/05",
+        "title": "Project data and archive",
+        "items": [
+          "Separate active, archived and deleted projects. Confirm changes online and match delay records by project code."
+        ]
+      },
       {
         "v": "6.63.1",
         "date": "1405/10/05",
@@ -1302,9 +1310,17 @@
   },
   "platforms": {
     "project-control": {
-      "version": "4.2.1",
+      "version": "4.2.2",
       "path": "msp-bi/",
       "changelog": [
+        {
+          "v": "4.2.2",
+          "date": "1405/10/05",
+          "title": "Project data and archive",
+          "items": [
+            "Separate active, archived and deleted projects. Confirm changes online and match delay records by project code."
+          ]
+        },
         {
           "v": "4.2.1",
           "date": "1405/10/05",

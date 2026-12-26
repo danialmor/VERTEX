@@ -1309,7 +1309,7 @@ html.app-mail #projSel,html.app-mail .pjsel{display:none!important}
 <link rel="manifest" href="manifest.webmanifest">
 <script src="../shared/brand.js"></script>
 <script src="../shared/auth.js?v=1796430007" data-require="project-control"></script>
-<script src="../shared/cloud.js?v=417"></script><script src="../shared/delguard.js?v=1"></script><script src="access.js?v=5m"></script><script src="work.js?v=2"></script><script src="workboard.js?v=2"></script><script src="design-matrix.js?v=2" defer></script><script src="aiscreen.js?v=11"></script><script src="aiask.js?v=16"></script><script src="weather.js?v=11"></script>
+<script src="../shared/cloud.js?v=418"></script><script src="../shared/delguard.js?v=1"></script><script src="access.js?v=5m"></script><script src="work.js?v=2"></script><script src="workboard.js?v=2"></script><script src="design-matrix.js?v=2" defer></script><script src="aiscreen.js?v=11"></script><script src="aiask.js?v=16"></script><script src="weather.js?v=11"></script>
 <style>
 #v-plugin .vx-report svg.chart{width:100%;height:auto;display:block}
 #v-plugin .vx-report .vxpl-kpis{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
@@ -2005,22 +2005,67 @@ function filt(list){var q=sf.q.trim();return list.filter(function(o){if(hidD(o))
 var S0=null,SSIG='~',SREAL=false;
 window.VX_TASKS=function(){try{return dProjects().map(function(p){return {p:p,P:dGetP(p.code)}}).filter(function(x){return x.P&&x.P.tasks&&x.P.tasks.length})}catch(e){return []}};
 /* VX-053 completed projects are archived: hidden from schedule lists, data kept (cloud doc msp-archive); tab on/off per user */
-var ARCH={codes:{},show:false,t:0};(function(){try{var a=JSON.parse(localStorage.getItem('vxArch')||'null');if(a)ARCH.codes=a.codes||{}}catch(e){}if(window.VX_CLOUD)Promise.resolve(VX_CLOUD.ready).then(function(){return VX_CLOUD.getDoc('msp-archive')}).then(function(d){if(d&&d.codes){ARCH.codes=d.codes;ARCH.t=d.t||0;try{localStorage.setItem('vxArch',JSON.stringify({codes:ARCH.codes}))}catch(e){}SSIG='~';try{if(cur==='sched')renderSched()}catch(e){}}}).catch(function(){})})();
-function archSet(code,on){if(on)ARCH.codes[code]=Date.now();else delete ARCH.codes[code];try{localStorage.setItem('vxArch',JSON.stringify({codes:ARCH.codes}))}catch(e){}SSIG='~';if(window.VX_CLOUD)VX_CLOUD.getDoc('msp-archive').then(function(d){var t=d&&d.t||0;return VX_CLOUD.putDoc('msp-archive',{t:Math.max(Date.now(),t+1),codes:ARCH.codes},t||undefined)}).catch(function(){});toast(on?'Project marked complete and archived':'Project restored to the active lists')}
+var ARCH={codes:{},deleted:{},show:false,t:0,loaded:false};
+function projectAllowed(code){
+ return !window.VXACC||VXACC.sees(String(code))
+}
+function refreshProjects(){
+ SSIG=PXSIG='~';
+ try{syncPX();gsPill();RL.home=RL.plan=''}catch(e){}
+ if(window.VXPDATA)VXPDATA.render();
+ if(cur==='sched')renderSched()
+}
+function applyArchive(doc){
+ if(ARCH.loaded&&(doc.t||0)<ARCH.t)return;
+ ARCH.codes=doc.codes||{};ARCH.deleted=doc.deleted||{};ARCH.t=doc.t||0;ARCH.loaded=true;
+ refreshProjects()
+}
+async function loadArchive(){
+ if(window.VXDEMO||!window.VX_CLOUD||!VX_CLOUD.on)return;
+ var tc=VX_CLOUD.tenant();
+ await VX_CLOUD.ready;
+ if(tc!==VX_CLOUD.tenant())return;
+ var doc=await VX_CLOUD.getDoc('msp-archive');
+ if(tc===VX_CLOUD.tenant())applyArchive(doc||{})
+}
+loadArchive().catch(function(){});
+async function changeProject(code,action){
+ if(window.VXDEMO||window.VX_RO||!projectAllowed(code)||GH_ON)throw Error('Switch to a writable live workspace.');
+ if(!CLOUDF)throw Error('Cloud storage is unavailable. Reconnect and try again.');
+ var tc=VX_CLOUD.tenant();
+ var job=GHS.q.then(async function(){
+  var base=await VX_CLOUD.getDoc('msp-archive')||{};
+  if(tc!==VX_CLOUD.tenant())throw Error('Workspace changed. Reload this page.');
+  var codes=Object.assign({},base.codes),deleted=Object.assign({},base.deleted);
+  var t=Math.max(Date.now(),Number(base.t||0)+1);
+  if((deleted[code]||0)!==(ARCH.deleted[code]||0)||(codes[code]||0)!==(ARCH.codes[code]||0)){
+   applyArchive(base);throw Error('Project status changed. Review it and try again.')
+  }
+  if(action==='delete'){deleted[code]=t;delete codes[code]}
+  else if(action==='restore'){delete deleted[code];delete codes[code]}
+  else if(action==='archive'&&!deleted[code])codes[code]=t;
+  else throw Error('Invalid project action.');
+  var next=Object.assign({},base,{t:t,codes:codes,deleted:deleted});
+  await VX_CLOUD.putDocNow('msp-archive',next,base.t||0);
+  if(tc!==VX_CLOUD.tenant())throw Error('Workspace changed. Reload this page.');
+  if(String(GS)===code)gsSet('all');
+  applyArchive(next)
+ });
+ GHS.q=job.catch(function(){});return job
+}
 var TABS_OPT=[['upd','Schedule'],['plan','Planning'],['crit','Critical path'],['base','Baselines'],['cal','Calendar'],['aip','AI Planner']];
 function tabsOff(){try{return JSON.parse(localStorage.getItem('vxTabsOff')||'{}')}catch(e){return {}}}
 function tabsApply(){var o=tabsOff();TABS_OPT.forEach(function(x){document.querySelectorAll('#nav [data-v="'+x[0]+'"]').forEach(function(b){b.textContent=x[1];b.hidden=!!o[x[0]];if(o[x[0]]&&b.getAttribute('aria-selected')==='true'){var h=document.querySelector('#nav [data-v=home]');if(h)h.click()}})});try{window.__navFill&&window.__navFill()}catch(e){}}
 setTimeout(tabsApply,0);setTimeout(tabsApply,1500);
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.vxtab){var o=tabsOff();if(t.checked)delete o[t.dataset.vxtab];else o[t.dataset.vxtab]=1;try{localStorage.setItem('vxTabsOff',JSON.stringify(o))}catch(x){}tabsApply();try{window.VXPREFS&&VXPREFS.push()}catch(x){}var l=t.closest('label');if(l)l.classList.toggle('on',t.checked);return}
- if(t.dataset.vxarch){archSet(t.dataset.vxarch,t.checked);try{renderSched()}catch(x){}return}
- if(t.hasAttribute('data-vxarchshow')){ARCH.show=t.checked;SSIG='~';try{renderSched()}catch(x){}try{renderDash()}catch(x){}}});
+});
 /* first uploaded plan of each project, read once from the online files (code_YYYY-MM-DD.xlsx, earliest date) and cached */
 var FP0={m:null,busy:false};(function(){try{FP0.m=JSON.parse(localStorage.getItem('vxFP0')||'{}')}catch(e){FP0.m={}}})();
 async function fp0Load(){if(FP0.busy||FP0.done||!window.VX_CLOUD)return;FP0.busy=true;try{var L=await VX_CLOUD.listFiles('msp-bi'),first={};(L||[]).forEach(function(x){var m=String(x.name).match(/^(\d{3,6})[_-](\d{4}-\d{2}-\d{2})\.xlsx$/i);if(m&&(!first[m[1]]||m[2]<first[m[1]].d))first[m[1]]={d:m[2],n:x.name}});
  var got=0;for(var c in first){if(FP0.m[c]&&FP0.m[c].__f===first[c].n)continue;try{var r=await fetch(VX_CLOUD.fileUrl('msp-bi',first[c].n),{cache:'force-cache'});if(!r.ok)continue;var sh=await readXlsx(await r.arrayBuffer()),T=null;for(var k=0;k<sh.length&&!T;k++){try{T=normRows(sh[k].rows)}catch(e){}}if(!T)continue;var mp={__f:first[c].n};(T.tasks||T).forEach(function(t){if(t.w!=null&&t.f){mp[String(t.w)]=t.f;if(t.s)mp['s'+t.w]=t.s}});mp.__d=first[c].d;FP0.m[c]=mp;got++}catch(e){}}
  FP0.done=true;if(got){try{localStorage.setItem('vxFP0',JSON.stringify(FP0.m))}catch(e){}try{window.VXBASE&&VXBASE.push()}catch(e){}SSIG='~';if(cur==='sched')try{renderSched()}catch(e){}}}catch(e){}FP0.busy=false}
-var _dPraw=dProjects;dProjects=function(){var L=_dPraw();return ARCH.show?L:L.filter(function(p){return !ARCH.codes[p.code]})};
+var _dPraw=dProjects;dProjects=function(){var L=_dPraw();return L.filter(function(p){return projectAllowed(p.code)&&!ARCH.deleted[p.code]&&(ARCH.show||!ARCH.codes[p.code])})};
 function syncS(){var L=[];try{if(!GH_ON)L=dProjects().filter(function(p){return p.src==='local'||p.src==='server'}).map(function(p){return [p,dGetP(p.code)]}).filter(function(x){return x[1]&&x[1].tasks&&x[1].tasks.length})}catch(e){L=[]}
  var sig=L.map(function(x){return x[0].code+':'+x[1].snap+':'+x[1].tasks.length+':'+x[0].fa}).join('|');if(sig===SSIG)return SREAL;SSIG=sig;if(!S0)S0=S.slice();S.length=0;Object.keys(open).forEach(function(k){delete open[k]});
  if(!L.length){S0.forEach(function(o){S.push(o)});S.forEach(function(o){if(o.kids.length&&(o.l<=1||S.indexOf(o)<30))open[o.id]=true});SREAL=false;return false}
@@ -2155,7 +2200,7 @@ function isAdm(){try{var u=window.__hubUser||(window.__hubBridge&&window.__hubBr
 function drawDisp(){var o=function(k,v,l,ex){return '<button type="button" class="fc'+(DS[k]===v?' on':'')+'" data-ds="'+k+'" data-v="'+v+'"'+(ex||'')+'>'+l+'</button>'};
  var P=PALS[DS.pal]||PALS.mint,cur2=DS.brand||P.brand;
  $('#disp').innerHTML='<div class="dh"><h3>Display settings</h3><button type="button" class="ib2" data-dsx="1" aria-label="Close">✕</button></div><div class="dsc">'
- +'<div class="grp">Theme</div><div class="opts"><button type="button" class="fc" data-vxthemecard>Open the Theme card</button></div>'+'<div class="grp">Motion</div><div class="opts">'+[['smooth','Smooth (all animations)'],['calm','Calm (no jumping when lists refresh)'],['still','Still (no motion)']].map(function(x){return '<button type="button" class="fc'+((document.documentElement.dataset.mo||'calm')===x[0]?' on':'')+'" data-vxmo="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+'<div class="grp">Tabs</div><div class="opts">'+TABS_OPT.map(function(x){var off=tabsOff()[x[0]];return '<label class="fc'+(off?'':' on')+'" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-vxtab="'+x[0]+'"'+(off?'':' checked')+'> '+x[1]+'</label>'}).join('')+'</div>'+'<div class="grp">Completed projects (archive)</div><div class="opts" style="flex-direction:column;align-items:stretch">'+_dPraw().map(function(p){var a=!!ARCH.codes[p.code];return '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-vxarch="'+p.code+'"'+(a?' checked':'')+'> '+p.code+' · '+(p.en||p.fa)+(a?' <small style="opacity:.6">— archived</small>':'')+'</label>'}).join('')+'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;border-top:1px solid var(--line);padding-top:8px"><input type="checkbox" data-vxarchshow'+(ARCH.show?' checked':'')+'> Show archived projects in the lists (review)</label></div>'+(window.VXLANG?'<div class="grp">Language</div><div class="opts">'+Object.keys(VXLANG.LANGS).map(function(l){return '<button type="button" class="fc'+(VXLANG.lang()===l?' on':'')+'" data-vxlang="'+l+'" data-notr>'+VXLANG.LANGS[l][0]+'</button>'}).join('')+'</div>':'')+(window.VXLANG&&VXLANG.CALS?'<div class="grp">Calendar</div><div class="opts">'+Object.keys(VXLANG.CALS).map(function(c){var off=VXLANG.ready&&!VXLANG.ready(c);return '<button type="button" class="fc'+(VXLANG.cal()===c?' on':'')+'"'+(off?' disabled title="Coming in a future version" style="opacity:.4;cursor:not-allowed"':' data-vxcal="'+c+'"')+'>'+VXLANG.CALS[c]+(off?' · soon':'')+'</button>'}).join('')+'</div><small class="mu" style="display:block;margin:4px 0 8px;opacity:.6">Solar Hijri and Gregorian are ready; the other calendars will be added in a future version.</small>':'')+'<div class="grp">Template (token pack)</div><div class="opts">'+Object.keys(PACKS).map(function(k){var x=PACKS[k];return '<button type="button" class="fc'+(DS.pack===k?' on':'')+'" data-pack="'+k+'">'+(x.n||x.name)+'</button>'+(BUILTIN.indexOf(k)<0?'<button type="button" class="ib2" data-packd="'+k+'" aria-label="Remove the template">✕</button>':'')}).join('')+'</div><div class="opts"><button type="button" class="btn light sm" data-packx="1">Export preset (JSON)</button><button type="button" class="btn light sm" data-packi="1">Import preset (JSON)</button><input type="file" id="packIn" accept=".json,application/json" hidden></div>'
+ +'<div class="grp">Theme</div><div class="opts"><button type="button" class="fc" data-vxthemecard>Open the Theme card</button></div>'+'<div class="grp">Motion</div><div class="opts">'+[['smooth','Smooth (all animations)'],['calm','Calm (no jumping when lists refresh)'],['still','Still (no motion)']].map(function(x){return '<button type="button" class="fc'+((document.documentElement.dataset.mo||'calm')===x[0]?' on':'')+'" data-vxmo="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+'<div class="grp">Tabs</div><div class="opts">'+TABS_OPT.map(function(x){var off=tabsOff()[x[0]];return '<label class="fc'+(off?'':' on')+'" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-vxtab="'+x[0]+'"'+(off?'':' checked')+'> '+x[1]+'</label>'}).join('')+'</div>'+(window.VXLANG?'<div class="grp">Language</div><div class="opts">'+Object.keys(VXLANG.LANGS).map(function(l){return '<button type="button" class="fc'+(VXLANG.lang()===l?' on':'')+'" data-vxlang="'+l+'" data-notr>'+VXLANG.LANGS[l][0]+'</button>'}).join('')+'</div>':'')+(window.VXLANG&&VXLANG.CALS?'<div class="grp">Calendar</div><div class="opts">'+Object.keys(VXLANG.CALS).map(function(c){var off=VXLANG.ready&&!VXLANG.ready(c);return '<button type="button" class="fc'+(VXLANG.cal()===c?' on':'')+'"'+(off?' disabled title="Coming in a future version" style="opacity:.4;cursor:not-allowed"':' data-vxcal="'+c+'"')+'>'+VXLANG.CALS[c]+(off?' · soon':'')+'</button>'}).join('')+'</div><small class="mu" style="display:block;margin:4px 0 8px;opacity:.6">Solar Hijri and Gregorian are ready; the other calendars will be added in a future version.</small>':'')+'<div class="grp">Template (token pack)</div><div class="opts">'+Object.keys(PACKS).map(function(k){var x=PACKS[k];return '<button type="button" class="fc'+(DS.pack===k?' on':'')+'" data-pack="'+k+'">'+(x.n||x.name)+'</button>'+(BUILTIN.indexOf(k)<0?'<button type="button" class="ib2" data-packd="'+k+'" aria-label="Remove the template">✕</button>':'')}).join('')+'</div><div class="opts"><button type="button" class="btn light sm" data-packx="1">Export preset (JSON)</button><button type="button" class="btn light sm" data-packi="1">Import preset (JSON)</button><input type="file" id="packIn" accept=".json,application/json" hidden></div>'
  +'<div class="grp">Glass mode</div><div class="opts">'+o('glass','strong','Full glass')+o('glass','soft','Soft')+o('glass','off','Off')+'</div>'
  +'<div class="grp">Page density</div><div class="opts">'+o('density','comfy','Comfortable (like video)')+o('density','normal','Balanced')+o('density','dense','Compact')+'</div>'+'<div class="grp">Dashboard tile density</div><div class="opts">'+o('tdz','0','عادی')+o('tdz','1','Compact')+o('tdz','2','More compact')+o('tdz','3','Maximum compact')+'</div>'
  +'<div class="grp">Project colours</div><div class="opts">'+(function(){var L=[];try{(PX||[]).forEach(function(x){if(x&&x.c&&x.real!==false&&!L.some(function(y){return y[0]===x.c}))L.push([x.c,x.n])})}catch(e){}if(!L.length)L=Object.keys(PC0).map(function(k){return [k,PN[k]]});return L.map(function(z){var k=z[0],nm=String(z[1]||k).split('،')[0],cv=PC[k]||'#2f78c4';return '<label class="pcl" title="'+esc(z[1]||k)+'"><i style="background:'+cv+'"></i><span>'+esc(nm)+'</span><input type="color" value="'+cv+'" data-pcc="'+k+'" aria-label="Colour '+esc(nm)+'"></label>'}).join('')})()+'</div>'
@@ -2358,7 +2403,7 @@ function piA(I,T){var s=+I.start||T,f=+I.finish||T,D=Math.max(DD,f-s),pl=Math.ma
 window.__vxDbg=function(code){code=String(code);var T=dToday(),d=dProjects().filter(function(q){return String(q.code)===code})[0],I=PINFO.rows[code]||null,px=PX.filter(function(q){return String(q.uid)===code})[0],P=null;try{P=dGetP(code)}catch(e){}var cur=d&&d.cur,stale=!!(cur&&I&&I.start&&I.finish&&(T-(cur.d||0))>75*DD&&(+I.pct||0)>(cur.act||0)+1);return {T:T,d:d,I:I,px:px,P:P,cur:cur,stale:stale,piA:I?piA(I,T):null}};
 function syncPX(){var R=[];try{if(!GH_ON)R=dProjects().filter(function(p){return (p.cur||PINFO.rows[p.code])&&p.src!=='ghost'})}catch(e){R=[]}
  var sig=PINFO.t+'#'+R.map(function(p){return p.code+':'+p.last+':'+p.n+':'+p.fa}).join('|');if(sig===PXSIG)return PXREAL;PXSIG=sig;if(!PX0)PX0=PX.slice();PX.length=0;
- if(!R.length){PX0.forEach(function(x){PX.push(x)});PXREAL=false;return false}
+ if(!R.length){if(GH_ON||(!PINFO.t&&!ARCH.t))PX0.forEach(function(x){PX.push(x)});PXREAL=false;return false}
  var T=dToday(),M=30.4*DD,CL=['#1b6f52','#2f78c4','#d6473b','#f2b640','#6b4fbb','#1b9aaa','#c2542d','#7a8b2e','#b13c5b','#4f6af0','#2e7d6b','#a8642a','#5b5f97','#c0398a','#3f8f3a'];
  R.forEach(function(p,i){var I=PINFO.rows[p.code]||null,c=pxCode(p.code),old=PX0.filter(function(x){return x.c===c})[0]||{},P=null,st='—';
   var stale=!!(p.cur&&I&&I.start&&I.finish&&(T-(p.cur.d||0))>75*DD&&(+I.pct||0)>(p.cur.act||0)+1),a=(!p.cur||stale)&&I?piA(I,T):(p.cur||{plan:0,act:0,s:T,bs:T,bf:T,f:T,d:0,spi:null}),nos=!p.cur;try{P=dGetP(p.code)}catch(e){}
@@ -3170,10 +3215,11 @@ function stBadge(){var e=$('#ghState');if(e)e.textContent=GHS.busy?'Saving in Gi
 async function storePull(){if(window.VXDEMO||GHS.pulled)return;GHS.pulled=true;var idx=await ghRead('index.json');if(!idx||!idx.t){GHS.pulled=false;GHS.retry=(GHS.retry||0)+1;/* VX-200: quick retries while the cloud connection is starting (before: 8 s, 16 s, 24 s…) */if(GHS.retry<14)setTimeout(storePull,Math.min(6000,400*GHS.retry*GHS.retry));return}GHS.rt=idx.t;GHS.rfiles=(idx.files||[]).length;var lt=(await kvGet('storeT'))||0;if(idx.t<=lt)return;
  var got=await Promise.all((idx.files||[]).map(function(c){return ghRead('p-'+c+'.json')})),dim=await ghRead('dim.json'),pi=await ghRead('pinfo.json'),dl=await ghRead('delays.json');
  FILES.length=0;HIST={};got.forEach(function(x){if(!x)return;try{var P=mkProj(x.file,x.t.map(rowToT));P.code=x.code;P.snap=x.snap;HIST[P.code]=(x.hist||[]).filter(function(h){return h.d!==P.snap});FILES.push(P)}catch(e){}});
- if(!(dim&&dim.projects)&&!(window.VX_CLOUD&&VX_CLOUD.tenant&&VX_CLOUD.tenant())){try{var d2=await (await fetch('data/store/dim.json',{cache:'no-store'})).json();if(d2&&d2.projects)dim=d2}catch(e){}}if(!(pi&&pi.rows&&Object.keys(pi.rows).length)&&!(window.VX_CLOUD&&VX_CLOUD.tenant&&VX_CLOUD.tenant())){try{var p2=await (await fetch('data/store/pinfo.json',{cache:'no-store'})).json();if(p2&&p2.rows)pi=p2}catch(e){}}
- if(dim&&dim.projects){META.projects=dim.projects;META.snaps=dim.snaps||null;META.src='local'}if(pi&&pi.rows&&Object.keys(pi.rows).length)PINFO=pi;if(dl){window.__dlRemote=dl;dlApplyRemote(dl)}
+ if(!(dim&&dim.projects)&&!(window.VX_CLOUD&&VX_CLOUD.tenant&&VX_CLOUD.tenant())){try{var d2=await (await fetch('data/store/dim.json',{cache:'no-store'})).json();if(d2&&d2.projects)dim=d2}catch(e){}}if(!(pi&&pi.rows)&&!(window.VX_CLOUD&&VX_CLOUD.tenant&&VX_CLOUD.tenant())){try{var p2=await (await fetch('data/store/pinfo.json',{cache:'no-store'})).json();if(p2&&p2.rows)pi=p2}catch(e){}}
+ if(dim&&dim.projects){META.projects=dim.projects;META.snaps=dim.snaps||null;META.src='local'}if(pi&&pi.rows&&(!PINFO.t||!pi.t||+pi.t>=+PINFO.t))PINFO=pi;if(dl){window.__dlRemote=dl;dlApplyRemote(dl)}
  PXSIG='~';SSIG='~';if(FILES.length||pinfoN()){realSet(true);if(GH_ON)ghostSet(false)}await saveFiles();await kvSet('pinfo',PINFO);await kvSet('storeT',idx.t);
  var H={};stPayloadHashes(H);try{localStorage.setItem('ghHash',JSON.stringify(H))}catch(e){}
+ if(window.VXPDATA)refreshProjects();
  /* VX-198: after the cloud data arrives, redraw Home and every summary that was drawn before it (before: Home kept the empty first drawing) */try{if(typeof RL!=='undefined'){for(var _k in RL)RL[_k]=''}if(typeof rlHome==='function')rlHome();if(typeof renderNeeds==='function')renderNeeds()}catch(e){}try{window.VXBOOT&&VXBOOT.lift();document.documentElement.classList.remove('vx-wait')}catch(e){}toast(((typeof CLOUDF!=='undefined'&&CLOUDF)?'Fresh data is fetched from the online server · ':'Fresh data from the repository GitHub was taken · ')+jdt(idx.t));try{if(cur==='dash')renderDash();else if(cur==='sched')drawSched();else if(cur==='files')dcSoft();else if(typeof show==='function')show(cur)}catch(e){}}
 function stPayloadHashes(H){var o=stPayload();Object.keys(o).forEach(function(k){H[k]=stHash(JSON.stringify(o[k]))})}
 function dlApplyRemote(list){if(!MD||!MD.dl)return;var keep=MD.dl.filter(function(x){return x.sim||!(x.src==='xlsx'||x.src==='form'||/^d\d{10,}$/.test(String(x.id)))});MD.dl=keep.concat(list);try{mdSave()}catch(e){}}
@@ -3211,7 +3257,7 @@ function histOf(code){return dHist(code)}
 var ENX={'Dowran':'Dowran','هزار جریب':'Hezar Jarib','هشت بهشت':'Hasht Behesht','رویال':'Royal Height'};
 function faKey(t){return String(t||'').replace(/[\u200c\s()‌]/g,'').replace(/ي/g,'S').replace(/ك/g,'K').replace(/همت/,'')}
 function enOf(fa){var k=faKey(fa);if(!k)return '';for(var x in ENX)if(faKey(x)===k)return ENX[x];var L=(META.projects||[]).concat(DEFMETA.map(function(r){return {name:r[1],client:r[2]}}));for(var i=0;i<L.length;i++)if(faKey(L[i].client)===k)return String(L[i].name||'').trim();return ''}
-function metaList(){var L=META.projects;if(!GH_ON&&pinfoN()){if(!L||!L.length)L=Object.keys(PINFO.rows).map(function(k){var r=PINFO.rows[k];return {uid:r.no,name:enOf(r.name)||r.name,client:r.name,sup:r.sup,active:true}});else{L=L.map(function(m){var r=PINFO.rows[String(m.uid)];return r?{uid:m.uid,name:enOf(r.name)||m.name,client:r.name||m.client,sup:r.sup||m.sup,active:m.active}:m});Object.keys(PINFO.rows).forEach(function(k){if(!L.some(function(m){return String(m.uid)===k})){var r=PINFO.rows[k];L.push({uid:r.no,name:enOf(r.name)||r.name,client:r.name,sup:r.sup,active:true})}})}/* VX-186: Project data is the centre of all projects — a project exists only if it has project information or uploaded schedule data; extra rows from DimProject (e.g. 1011–1015) no longer appear in any list */L=L.filter(function(m){var c=String(m.uid);return PINFO.rows[c]||FILES.some(function(P){return P.code===c})||(HIST[c]&&HIST[c].length)||(REM.hist&&REM.hist[c]&&REM.hist[c].length)||(REM.idx&&REM.idx.projects&&REM.idx.projects.some(function(p){return String(p.uid)===c}))});return L}if(GH_ON||!L||!L.length){var gu=GP.map(function(g){return g[0]});L=DEFMETA.filter(function(r){return !GH_ON||gu.indexOf(r[0])>=0}).map(function(r){return {uid:r[0],name:r[1],client:r[2],sup:r[3],active:true}})}return L}
+function metaList(){var L=META.projects;if(!GH_ON&&pinfoN()){if(!L||!L.length)L=Object.keys(PINFO.rows).map(function(k){var r=PINFO.rows[k];return {uid:r.no,name:enOf(r.name)||r.name,client:r.name,sup:r.sup,active:true}});else{L=L.map(function(m){var r=PINFO.rows[String(m.uid)];return r?{uid:m.uid,name:enOf(r.name)||r.name||m.name,client:r.name||m.client,sup:r.sup||m.sup,active:m.active}:m});Object.keys(PINFO.rows).forEach(function(k){if(!L.some(function(m){return String(m.uid)===k})){var r=PINFO.rows[k];L.push({uid:r.no,name:enOf(r.name)||r.name,client:r.name,sup:r.sup,active:true})}})}/* VX-186: Project data is the centre of all projects — a project exists only if it has project information or uploaded schedule data; extra rows from DimProject (e.g. 1011–1015) no longer appear in any list */L=L.filter(function(m){var c=String(m.uid);return PINFO.rows[c]||FILES.some(function(P){return P.code===c})||(HIST[c]&&HIST[c].length)||(REM.hist&&REM.hist[c]&&REM.hist[c].length)||(REM.idx&&REM.idx.projects&&REM.idx.projects.some(function(p){return String(p.uid)===c}))});return L}if(GH_ON||!L||!L.length){var gu=GP.map(function(g){return g[0]});L=DEFMETA.filter(function(r){return !GH_ON||gu.indexOf(r[0])>=0}).map(function(r){return {uid:r[0],name:r[1],client:r[2],sup:r[3],active:true}})}return L}
 function dProjects(){var L=metaList().map(function(m){var c=String(m.uid),H=dHist(c),sn=GH_ON?GH.files.filter(function(P){return P.code===c}):dSnaps(c),cur=H[H.length-1]||null,prv=H.length>1?H[H.length-2]:null,rm=REM.idx&&REM.idx.projects.filter(function(p){return String(p.uid)===c})[0];return {code:c,uid:m.uid,en:(m.name||'').trim(),fa:(m.client||m.name||'').trim(),sup:(m.sup||'').trim(),active:m.active!==false,H:H,cur:cur,prv:prv,n:H.length,last:cur?cur.d:null,src:GH_ON?'ghost':(sn.length?'local':(H.length?'server':'none')),exp:rm?rm.listed:0,miss:rm?rm.missing:[],hasP:GH_ON||!!sn.length||!!REM.P[c]||false}});
  if(!GH_ON){var have={};L.forEach(function(p){have[p.code]=1});FILES.forEach(function(P){if(!have[P.code]){have[P.code]=1;var H=dHist(P.code);L.push({code:P.code,uid:P.code,en:P.name,fa:P.name,sup:'',active:true,H:H,cur:H[H.length-1]||null,prv:H[H.length-2]||null,n:H.length,last:H.length?H[H.length-1].d:null,src:'local',exp:0,miss:[],hasP:true})}})}return L}
 function dCodes(){return dProjects().filter(function(p){return p.n>0}).map(function(p){return p.code})}
@@ -3395,7 +3441,7 @@ function xlD(v){return typeof v==='number'?Math.round((v-25569)*864e5):(v?new Da
 function lowRow(r){return (r||[]).map(function(x){return String(x==null?'':x).trim().toLowerCase()})}
 async function ingest(list){if(window.VX_RO){try{toast('Only your company admins can upload files.')}catch(e){}return}var prog=$('#dcProg'),bar=$('#dcBar'),n=list.length,ok=0,bad=0;if(prog)prog.hidden=false;
  for(var i=0;i<n;i++){var f=list[i];if(prog){$('#dcPt').textContent='Reading '+fa(i+1)+' from '+fa(n)+' · '+f.name;bar.style.width=(i/n*100)+'%'}await new Promise(function(r){setTimeout(r,0)});
-  try{var ext=f.name.split('.').pop().toLowerCase(),T=null,sh=null;if(ext==='xlsx'){sh=await readXlsx(await f.arrayBuffer());if(dlIsForms(sh)){var dr=await dlImportXlsx(f,true);if(dr&&dr.err)throw new Error(dr.err);dlog('ok','Report delays: '+fa(dr?dr.add:0)+' New report'+(dr&&dr.skip?' · '+fa(dr.skip)+' repetitive':'')+' · '+f.name);ok++;continue}var pin=pinfoParse(sh);if(pin){PINFO={rows:pin,t:Date.now(),file:f.name};PXSIG='~';await kvSet('pinfo',PINFO);dlog('ok','Project information: '+fa(Object.keys(pin).length)+' projects · '+f.name);ok++;continue}var h0=lowRow((sh[0]&&sh[0].rows[0])||[]);
+  try{var ext=f.name.split('.').pop().toLowerCase(),T=null,sh=null;if(ext==='xlsx'){sh=await readXlsx(await f.arrayBuffer());if(dlIsForms(sh)){var dr=await dlImportXlsx(f,true);if(dr&&dr.err)throw new Error(dr.err);dlog('ok','Report delays: '+fa(dr?dr.add:0)+' New report'+(dr&&dr.skip?' · '+fa(dr.skip)+' repetitive':'')+' · '+f.name);ok++;continue}var pin=pinfoParse(sh);if(pin){PINFO={rows:Object.assign({},PINFO.rows,pin),t:Date.now(),file:f.name};PXSIG='~';await kvSet('pinfo',PINFO);dlog('ok','Project information: '+fa(Object.keys(pin).length)+' projects · '+f.name);ok++;continue}var h0=lowRow((sh[0]&&sh[0].rows[0])||[]);
     if(h0.indexOf('projectuid')>=0&&h0.indexOf('projectname')>=0&&h0.indexOf('isactive')>=0){var ix=function(k){return h0.indexOf(k)},R=sh[0].rows.slice(1).filter(function(r){return r&&r[0]!=null&&r[0]!==''});META.projects=R.map(function(r){return {uid:String(Math.round(+r[ix('projectuid')])),name:String(r[ix('projectname')]||'').trim(),client:String(r[ix('client')]||'').trim(),sup:'',active:r[ix('isactive')]===true||String(r[ix('isactive')]).toLowerCase()==='true'||+r[ix('isactive')]===1}});META.src='local';dlog('ok','DimProject: '+fa(META.projects.length)+' پروژه');ok++;continue}
     if(h0.indexOf('snapshotdate')>=0){var j=function(k){return h0.indexOf(k)},sp=sh[0].rows.slice(1).filter(function(r){return r&&r[0]!=null&&r[0]!==''&&r[j('snapshotdate')]!=null});META.snaps=sp.map(function(r){return {uid:String(Math.round(+r[0])),date:xlD(r[j('snapshotdate')]),file:String(r[j('snapshotname')]||'').trim(),sup:String(r[j('superviser name')]||r[j('supervisername')]||'').trim()}});var sup={};sh[0].rows.slice(1).forEach(function(r){if(r&&r[10]!=null&&r[12])sup[String(Math.round(+r[10]))]=String(r[12]).trim()});if(!META.projects)META.projects=metaList().map(function(m){return {uid:String(m.uid),name:m.name,client:m.client,sup:'',active:true}});META.projects.forEach(function(p){if(sup[p.uid])p.sup=sup[p.uid]});META.src='local';dlog('ok','DimSnapshot: '+fa(META.snaps.length)+' Listed version');ok++;continue}
     var err=null;for(var k=0;k<sh.length&&!T;k++){try{T=normRows(sh[k].rows)}catch(e){err=e}}if(!T&&err&&err.code==='cols'&&window.VXSTRUCT){if(prog)prog.hidden=true;var cm=await VXSTRUCT.mapColumns(err.rows,f.name);if(prog)prog.hidden=false;if(cm)T=normRows(err.rows)}if(!T)throw err||new Error('Version sheet not found')}
@@ -5403,31 +5449,44 @@ function dIn(v){v=en(v);if(!v)return null;var m=v.match(/^(\d{4})[\/\-.](\d{1,2}
 function dOut(t){if(!t)return '';var d=new Date(+t),j=g2j(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());return j[0]+'/'+('0'+j[1]).slice(-2)+'/'+('0'+j[2]).slice(-2)}
 var esc2=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var cur=null;
-function list(){return Object.keys(PINFO.rows||{}).sort(function(a,b){return (+a)-(+b)})}
+function list(){return Object.keys(PINFO.rows||{}).filter(function(k){return projectAllowed(k)&&!ARCH.deleted[k]&&!ARCH.codes[k]}).sort(function(a,b){return (+a)-(+b)})}
 function form(r){r=r||{};return F.map(function(g){return '<fieldset class="vxpi-g"><legend>'+g[0]+'</legend>'+g[1].map(function(f){var v=r[f[0]];if(f[2]==='d')v=dOut(v);return '<label><span>'+f[1]+'</span><input name="'+f[0]+'" '+(f[2]==='n'?'inputmode="decimal" dir="ltr"':f[2]==='d'?'dir="ltr" placeholder="1405/01/15"':'dir="auto"')+' value="'+esc2(v==null?'':v)+'"'+(f[0]==='no'?' required':'')+'></label>'}).join('')+'</fieldset>'}).join('')}
-function draw(){var L=list();lastF=document.activeElement;
+function draw(){var L=list(),opened=PINFO.rows[cur];lastF=document.activeElement;
  sheet.innerHTML='<h3 id="shT">Project information</h3><div class="sb">Same file information Project_information — Project code, people, time, area, facilities and volumes. Changes are saved for all users of this subscription and are used in the dashboard, projects card and all tabs.</div>'+
   '<div class="vxpi"><div class="vxpi-l"><button type="button" class="btn dark" id="piNew">+ New project</button>'+L.map(function(k){var r=PINFO.rows[k];return '<button type="button" class="vxpi-i'+(k===cur?' on':'')+'" data-pi="'+esc2(k)+'"><b dir="ltr">'+esc2(r.no)+'</b> '+esc2(r.name)+'</button>'}).join('')+(L.length?'':'<p class="mut">No project has been registered yet.</p>')+'</div>'+
-  '<form class="vxpi-f" id="piF">'+form(cur&&PINFO.rows[cur]||(cur==='new'?{}:null)||{})+'<p class="mut" id="piMsg" role="status"></p><div class="ac"><button class="btn dark">Save</button>'+(cur&&cur!=='new'?'<button type="button" class="btn light" id="piDel">Delete this project</button>':'')+'<button type="button" class="btn light" id="piX">Close</button></div></form></div>';
+  '<form class="vxpi-f" id="piF">'+form(PINFO.rows[cur]||(cur==='new'?{}:{no:cur}))+'<p class="mut" id="piMsg" role="status"></p><div class="ac"><button class="btn dark">Save</button>'+(cur&&cur!=='new'?'<button type="button" class="btn light" id="piDel">Delete this project</button>':'')+'<button type="button" class="btn light" id="piX">Close</button></div></form></div>';
  sheet.classList.add('on','vxpi-sh');scrim.classList.add('on');
  sheet.querySelectorAll('[data-pi]').forEach(function(b){b.onclick=function(){cur=b.dataset.pi;draw()}});
  $('#piNew').onclick=function(){cur='new';draw();var i=sheet.querySelector('input[name=no]');if(i)i.focus()};
  $('#piX').onclick=function(){sheet.classList.remove('vxpi-sh');closeSheet()};
- if($('#piDel'))$('#piDel').onclick=function(){if(!confirm('Project information «'+PINFO.rows[cur].name+'» — delete?'))return;delete PINFO.rows[cur];cur=null;commit('Deleted.')};
+ var codeInput=sheet.querySelector('input[name=no]');
+ if(cur!=='new'&&codeInput)codeInput.readOnly=true;
+ if($('#piDel'))$('#piDel').onclick=async function(){
+  var code=cur;
+  try{
+   if(!await window.VXPDATA.remove(code))return;
+   if(cur===code&&$('#piX'))$('#piX').click()
+  }catch(e){if($('#piMsg'))$('#piMsg').textContent='Delete failed. '+e.message}
+ };
  $('#piF').onsubmit=function(e){e.preventDefault();var fm=e.target,o={},bad='';F.forEach(function(g){g[1].forEach(function(f){var v=fm.elements.namedItem(f[0]).value;if(f[2]==='n'){v=en(v).replace(/[,٬]/g,'').replace('٫','.');o[f[0]]=v===''?null:(isFinite(+v)?+v:(bad=bad||f[1],null))}else if(f[2]==='d'){var t=dIn(v);if(t===undefined)bad=bad||f[1];o[f[0]]=t||null}else o[f[0]]=v.trim()})});
   if(bad){$('#piMsg').textContent='Check the value for '+bad+'.';return}if(o.no==null||!o.name){$('#piMsg').textContent='Project code and name are required.';return}
   if(!Number.isSafeInteger(o.no)||o.no<0){$('#piMsg').textContent='Enter a whole numeric project code.';return}
   var key=String(o.no);o.no=key;
+  if(cur!=='new')key=o.no=cur;
+  if(ARCH.deleted[key]||ARCH.codes[key]){$('#piMsg').textContent='This code is in Archive or Deleted. Restore it first.';return}
+  if(cur==='new'&&projectRegistry().some(function(x){return x.uid===key&&!PINFO.rows[key]})){$('#piMsg').textContent='This code has a schedule. Open the project to add its information.';return}
   if(cur!==key&&PINFO.rows[key]){$('#piMsg').textContent='This code is already registered. Select the project to edit it.';return}
-  saveProject(fm,cur,key,o)}}
-async function saveProject(fm,from,key,values){
+  saveProject(fm,cur,key,o,opened)}}
+async function saveProject(fm,from,key,values,original){
  if(fm.dataset.saving)return;
  var msg=$('#piMsg'),controls=sheet.querySelectorAll('input,button');
  fm.dataset.saving='1';controls.forEach(function(el){el.disabled=true});msg.textContent='Saving…';
  try{
+  if(window.VX_RO||!projectAllowed(key))throw Error('You cannot edit this project.');
   if(window.VXDEMO)throw Error('Demo mode is read-only. Sign in to save projects.');
+  if(!GHS.rt&&!GHS.empty&&CLOUDF&&VX_CLOUD.on)await storePull();
   if(!GHS.rt&&!GHS.empty)throw Error('Project data is still loading. Check your connection and try again.');
-  var original=PINFO.rows[from],tenant=CLOUDF&&VX_CLOUD.tenant();
+  var tenant=CLOUDF&&VX_CLOUD.tenant();
   function prepare(base){
    var rows=Object.assign({},base.rows);
    if(from!==key&&rows[key])throw Error('This project code already exists. Reload to edit it.');
@@ -5444,6 +5503,9 @@ async function saveProject(fm,from,key,values){
     var index=await VX_CLOUD.getDoc('msp-index.json');
     check();
     if(!index&&GHS.rt)throw Error('Cannot read the project index. Try again.');
+    var status=await VX_CLOUD.getDoc('msp-archive');
+    check();
+    if(status&&((status.deleted||{})[key]||(status.codes||{})[key]))throw Error('Project is archived or deleted. Restore it first.');
     var latest=await VX_CLOUD.getDoc('msp-pinfo.json');
     check();
     if(latest&&!latest.rows)throw Error('Cannot read project information. Reload and retry.');
@@ -5453,10 +5515,11 @@ async function saveProject(fm,from,key,values){
     var next=retry?Object.assign({},latest,{rows:Object.assign({},latest.rows),t:Date.now()}):prepare(latest||(tenant?{rows:{}}:PINFO));
     if(retry)next.rows[key]=Object.assign({},pending.row,values);
     fm._pending={tenant:tenant,key:key,row:next.rows[key]};
-    await VX_CLOUD.putDocNow('msp-pinfo.json',next);
+    next.t=Math.max(Date.now(),Number(latest&&latest.t||0)+1);
+    await VX_CLOUD.putDocNow('msp-pinfo.json',next,latest&&latest.t||0);
     check();
-    var t=Date.now();
-    await VX_CLOUD.putDocNow('msp-index.json',Object.assign({v:1,files:[]},index,{t:t,why:'project-info'}));
+    var t=Math.max(Date.now(),Number(index&&index.t||0)+1);
+    await VX_CLOUD.putDocNow('msp-index.json',Object.assign({v:1,files:[]},index,{t:t,why:'project-info'}),index&&index.t||0);
     check();
     PINFO=next;GHS.last=t;
     try{var hashes=JSON.parse(localStorage.getItem('ghHash')||'{}');hashes['pinfo.json']=stHash(JSON.stringify(next));localStorage.setItem('ghHash',JSON.stringify(hashes))}catch(ignore){}
@@ -5471,10 +5534,8 @@ async function saveProject(fm,from,key,values){
  finally{delete fm.dataset.saving;controls.forEach(function(el){el.disabled=false})}
  await kvSet('pinfo',PINFO);PXSIG='~';SSIG='~';realSet(true);if(GH_ON)ghostSet(false);
  if(fm.isConnected&&sheet.classList.contains('on')){cur=key;draw();$('#piMsg').textContent='Project '+key+' saved.'}
- if(window.VXPDATA)VXPDATA.render()
+ if(window.VXPDATA){try{syncPX()}catch(e){}VXPDATA.selectSaved(key)}
 }
-function commit(msg){PINFO.t=Date.now();if(!PINFO.file)PINFO.file='Manual entry';PXSIG='~';SSIG='~';
- Promise.resolve().then(function(){return kvSet('pinfo',PINFO)}).then(function(){try{if(FILES.length||pinfoN())realSet(true)}catch(e){}try{return storePush()}catch(e){}}).then(function(){draw();var m=$('#piMsg');if(m)m.textContent=msg+' · '+jdt(PINFO.t);try{var tb=document.querySelector('#nav .tab[aria-selected=true]');if(tb)show(tb.dataset.v)}catch(e){}}).catch(function(e){var m=$('#piMsg');if(m)m.textContent='Not saved: '+(e&&e.message||e)})}
 window.VXPINFO={open:function(k){cur=k||list()[0]||'new';draw()}};
 var st=document.createElement('style');st.textContent='#sheet.vxpi-sh{width:min(1040px,96vw)!important;max-height:90vh;overflow:auto}.vxpi{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;margin-top:10px}@media(max-width:760px){.vxpi{grid-template-columns:1fr}}.vxpi-l{display:flex;flex-direction:column;gap:6px;max-height:64vh;overflow:auto}.vxpi-i{text-align:start;border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:8px 10px;cursor:pointer;color:var(--ink);font:inherit}.vxpi-i.on{border-color:#1b6f52;background:#1b6f5214}.vxpi-f{display:grid;gap:10px}.vxpi-g{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.vxpi-g legend{font-weight:700;padding:0 6px}.vxpi-g label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.vxpi-f .ac{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;padding-top:4px}.vxpi-f .ac .btn{flex:1 1 0!important;width:auto!important;height:auto!important;min-height:40px}.vxpi-g label{min-width:0}.vxpi-g input{width:100%!important;min-width:0;max-width:none!important;height:auto!important;margin:0!important;box-sizing:border-box;position:static!important;-webkit-appearance:none;appearance:none;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--glass);color:var(--ink);font:inherit;font-size:13.5px}';document.head.appendChild(st);
 /* project information moved to the Project data tab */
@@ -5578,13 +5639,61 @@ window.vxStructChanged=function(){try{SSIG='~';if(cur==='sched')drawSched();if(c
 /* VX-189: data for the 3D activity model (build3d.js) */
 window.VX3D_SRC={code:function(){try{var x=gsX();if(x)return String(x.uid)}catch(e){}try{return String((gsList()[0]||{}).uid||'')}catch(e){return ''}},name:function(c){try{var x=gsList().filter(function(q){return String(q.uid)===String(c)})[0];return x?x.n:c}catch(e){return c}},
  tasks:function(c){try{var L=FILES.filter(function(P){return P.code===String(c)}).sort(function(a,b){return (b.snap||0)-(a.snap||0)});return L.length?(L[0].tasks||[]):[]}catch(e){return []}},list:function(){try{return gsList().map(function(x){return {c:String(x.uid),n:x.n}})}catch(e){return []}},set:function(v){try{gsSet(v)}catch(e){}}};
-var PDSEL='';window.VX_PD={/* VX-186: every registered project (schedule, information only, or archived) — the Project data tab is the centre */all:function(){try{var A=(typeof ARCH!=='undefined'&&ARCH.codes)||{},G={};gsList().forEach(function(x){G[String(x.uid)]=x});return metaList().map(function(m){var c=String(m.uid),x=G[c];return x?{uid:c,c:x.c,n:x.n,en:x.en||'',pr:x.pr,pl:x.pl,dl:x.dl,end:x.end,endD:x.endD,arch:!!A[c]}:{uid:c,n:(m.client||m.name||c),en:(m.name||''),arch:!!A[c],nosched:1}})}catch(e){return this.list()}},list:function(){try{return gsList().map(function(x){return {uid:String(x.uid),c:x.c,n:x.n,en:x.en||'',pr:x.pr,pl:x.pl,dl:x.dl,end:x.end,endD:x.endD}})}catch(e){return []}},
- sel:function(){try{var x=gsX();return x?String(x.uid):PDSEL}catch(e){return PDSEL}},set:function(v){PDSEL=(v&&v!=='all')?String(v):'';try{gsSet(v)}catch(e){}},
+function projectRegistry(){
+ var seen=Object.create(null),out=[];
+ function add(c,label,other,sched){
+  c=String(c);
+  if(seen[c]||!projectAllowed(c))return;
+  seen[c]=true;
+  var r=PINFO.rows[c],name=r&&r.name||label||other||c;
+  out.push({uid:c,n:name,en:!r&&other&&other!==name?other:'',arch:!!ARCH.codes[c],deleted:!!ARCH.deleted[c],nosched:!sched})
+ }
+ if(!GH_ON)_dPraw().forEach(function(p){
+  if(PINFO.rows[p.code]||p.n||p.hasP||p.exp)add(p.code,p.fa,p.en,p.n||p.hasP)
+ });
+ Object.keys(PINFO.rows).forEach(function(k){add(k)});
+ Object.keys(ARCH.deleted).forEach(function(k){add(k)});
+ return out
+}
+function projectDelays(c,projects){
+ var names=Object.create(null),ids=Object.create(null);
+ (projects||projectRegistry()).forEach(function(p){
+  ids[p.uid]=ids[pxCode(p.uid)]=p.uid;
+  [p.n,p.en].filter(Boolean).forEach(function(n){
+   var k=dlNorm(n);
+   names[k]=names[k]===undefined||names[k]===p.uid?p.uid:null
+  })
+ });
+ return dlRealRows().filter(function(row){
+  var id=String(row.p||'');
+  if(ids[id])return ids[id]===c;
+  if(/^(?:P)?[0-9]+$/i.test(id))return false;
+  return names[dlNorm(row.pn||id.replace(/^x:/,''))]===c
+ }).map(function(x){return {act:x.act,days:x.days,cause:x.cause,date:x.date,st:x.st,src:x.src}})
+}
+window.VX_PD={
+ all:projectRegistry,
+ change:changeProject,
+ reload:async function(){
+  await loadArchive();
+  if(!CLOUDF||window.VXDEMO||GH_ON)return;
+  var tc=VX_CLOUD.tenant();
+  await GHS.q;
+  var latest=await VX_CLOUD.getDoc('msp-pinfo.json');
+  if(tc!==VX_CLOUD.tenant()||!latest||!latest.rows||!(latest.t>PINFO.t))return;
+  PINFO=latest;await kvSet('pinfo',latest);refreshProjects()
+ },
+ review:function(on){ARCH.show=on;refreshProjects()},
+ reviewing:function(){return ARCH.show},
+ ready:function(){return ARCH.loaded},
+ sel:function(){return GS==='all'?'':String(GS)},
+ set:function(v){gsSet(v||'all')},
+list:function(){try{return gsList().map(function(x){return {uid:String(x.uid),c:x.c,n:x.n,en:x.en||'',pr:x.pr,pl:x.pl,dl:x.dl,end:x.end,endD:x.endD}})}catch(e){return []}},
  info:function(c){try{return PINFO.rows[c]||null}catch(e){return null}},infoSrc:function(){try{return PINFO.file||''}catch(e){return ''}},
  edit:function(c){try{VXPINFO.open(c)}catch(e){}},
  sched:function(c){try{var H=dHist(c)||[],F=FILES.filter(function(P){return P.code===c}).map(function(P){return {file:P.file,snap:P.snap,n:(P.tasks||[]).length}});return {hist:H.map(function(a){return {d:a.d,pr:a.pr,pl:a.pl}}),files:F}}catch(e){return {hist:[],files:[]}}},
  files:function(c){try{if(!INB.files)inboxPull();var L=INB.files||null;return L===null?null:L.filter(function(x){var m=/^(\d{3,6})[_-]/.exec(x.name);return m&&m[1]===String(c)}).map(function(x){return {name:x.name,by:x.by||'',ts:x.ts||0}})}catch(e){return null}},
- delays:function(c){try{var u=gsList().filter(function(x){return String(x.uid)===String(c)})[0];if(!u)return [];var K=[u.n,u.en].filter(Boolean).map(dlNorm);return (dlReal()?dlRealRows():[]).filter(function(x){var n=dlNorm(dlPName(x)||'');if(String(x.p)===String(u.uid)||String(x.p)===String(u.c))return true;return !!n&&K.some(function(k){return k&&(n.indexOf(k)>=0||k.indexOf(n)>=0)})}).map(function(x){return {act:x.act,days:x.days,cause:x.cause,date:x.date,st:x.st,src:x.src}})}catch(e){return []}},
+ delays:projectDelays,
  jd:function(t){try{return Math.abs(t)>1e7?jdn(t):jd(t)}catch(e){return ''}},jdt:function(t){try{return jdt(t)}catch(e){return ''}}};
 window.VX_DATA=function(){try{return PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return {n:x.n,en:x.en||'',pr:Math.round(x.pr||0),pl:Math.round(x.pl||0),dl:Math.round(x.dl||0),end:String(x.end||''),endD:String(x.endD||''),est:!!x.est}})}catch(e){return []}};
 window.VX_CTX=function(){try{var f=function(v){return v==null||v===''?'-':(typeof v==='number'?Math.round(v):String(v))};var L=PX.filter(function(x){return x.real!==false&&!x.ns}).map(function(x){return x.n+' ('+(x.en||'')+'): '+f(x.pr)+'% done, plan '+f(x.pl)+'%, late '+f(x.dl)+'d, end '+f(x.end)+'→'+f(x.endD)});var A=PX.filter(function(x){return x.real!==false&&!x.ns});var mx=A.slice().sort(function(a,b){return (b.dl||0)-(a.dl||0)})[0],lo=A.slice().sort(function(a,b){return ((a.pr||0)-(a.pl||0))-((b.pr||0)-(b.pl||0))})[0];return 'Today '+jd(0)+'\nMost delayed project: '+(mx?mx.n+' ('+f(mx.dl)+' days)':'-')+'. Furthest behind plan: '+(lo?lo.n+' ('+f(lo.pr)+'% vs '+f(lo.pl)+'%)':'-')+'. Projects: '+A.length+'.\n'+L.join('\n')}catch(e){return ''}};
@@ -5777,7 +5886,7 @@ var o0=false;try{o0=localStorage.getItem(K)==='1'}catch(e){}set(o0);t.onclick=fu
 </script>
 <script src="ai-plan.js?v=35"></script>
 <script src="understand.js?v=2"></script>
-<script src="pdata.js?v=5"></script>
+<script src="pdata.js?v=6"></script>
 <script src="datekind.js?v=4"></script>
 <script>/* VX-051 sortable tables: click any column header of a table.vxsort (number-aware, Persian digits, %, signs) */
 (function(){var css=document.createElement('style');css.textContent='table.vxsort th{cursor:pointer;user-select:none;white-space:nowrap}table.vxsort th:hover{color:var(--brand,#2f78c4)}table.vxsort th[aria-sort]::after{content:" ↓";font-size:11px}table.vxsort th[aria-sort=ascending]::after{content:" ↑"}';document.head.appendChild(css);
